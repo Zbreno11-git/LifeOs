@@ -5,6 +5,43 @@
 > sessão fecha, o que era narrativa vai para o diário, lição para `docs/erros.md`, decisão para
 > `docs/decisoes.md`, e este bloco passa a apontar para a próxima sessão.
 
+## ▶️ W1 EM CURSO — o PC Windows como máquina principal (aberta em 2026-11-30, ~15:15Z, pelo Claude Code do PC, D74; o plano é a tabela do `sessoes.md`, "Sessão W1")
+
+A **H2m2 segue aberta no Mac** (o bloco abaixo): o C5 daqui espera o C6 e o C7 dela, e o ok do dono.
+
+**Medido na abertura (2026-11-30 ~15:15Z):** HEAD `ad1fa73` (1 à frente de `7d93bc2`), CI `success`
+(`portoes` 3.12 e 3.13). O PC estava sem o WSL. O `wsl --install -d Ubuntu-24.04` do dono instalou só o WSL
+(3.0.5); a distribuição entrou depois do reinício, com `wsl --install -d Ubuntu-24.04 --no-launch`, sem admin.
+
+| C | Fecha quando | Estado |
+|---|---|---|
+| C0 | Ubuntu no WSL 2, `mirrored`, ~4 GB | ✅ 2026-11-30: Ubuntu 24.04.5, versão 2; `wslinfo --networking-mode` = `mirrored`; `free -m` dá 3.915 de total; o `.wslconfig` como a tabela manda |
+| C1 | os portões do `AGENTS.md` com 0 falhas, sem `w/crlf` | ✅ 2026-11-30: `uv` 0.11.24 e `gh` 2.106.0 (o tarball com o sha256 do release conferido) em `~/.local/bin`, sem sudo; o clone em `~/LifeOs`, `git ls-files --eol` com 0 `w/crlf`. `2966 passed, 468 skipped`; ruff limpo; `218 files already formatted`; mypy `no issues found in 59 source files`; gitleaks `no leaks found` (289 commits). Pulados: 466 do emulador do Firestore (sem Java 21 aqui; o CI os roda) e 2 do clone do Jev (W1b). Na primeira rodada eram 475: os 7 do `test_gitleaks.py` pulam até o `gitleaks.sh` baixar o binário no `~/.cache`, e o pytest rodou antes dele |
+| C2 | uma sessão nova no WSL lê o `CLAUDE.md` e a memória; `ssh home-server` do WSL | 🟡 2026-11-30: o Claude Code 2.1.332 no WSL e a extensão WSL do VS Code; a memória do Mac (5 arquivos) na pasta do projeto do WSL; o `ssh home-server` responde **de dentro do WSL** com uma chave nova do WSL, autorizada no laptop pelo dono (o `known_hosts` veio do Windows). **Falta:** o login do Claude Code no WSL e a sessão nova |
+| C3 | `serve.ps1` serve a XIAO; o WSL alcança a 4000; a rede de casa não | ✅ sem a placa, 2026-11-30: `~/esp32-win` (fora do repo) com venv (Python 3.12.10, `esptool` 5.4.0, `pyserial` 3.5), o `rfc2217_local.py` e o `.cfg` do Mac, e um `serve.ps1` (a COM pelo VID `303A` com o status OK, recomeça quando a placa some, `ESPTOOL_CFGFILE`, log com teto); uma tarefa no logon do usuário (Agendador), rodando. Com uma porta falsa (`loop://`): escuta só em `127.0.0.1:4000`; do WSL, `nc -z` conecta; pelo IP da rede de casa, recusado. O "servindo COMn" fica para o C5 |
+| C4 | as 4 impressões; `pio run -e xiao_s3` SUCCESS; o `nm -S` igual ao do Mac | ✅ 2026-11-30: o PlatformIO pelo instalador oficial (pediu o `python3-venv`: o sudo foi do dono), com o código igual ao do Mac (o sha256 dos `.py` ordenados, `1a3d9437…`; o "6.2.0.post1" é o `VERSION` de dentro do 6.2.0 do PyPI, que não tem um post1). `buscar_libs.sh` 2 rodadas com as 4 impressões do Mac; o `viking_v1/` e o `~/viking-wakeword/` do Mac (os 480 arquivos com o sha256 igual); `modelo.h` pelo `--so-modelo`; o `segredos.h` pelo `montar_segredos.sh` (o dono, nunca lido). `pio run -e xiao_s3 -j 4` do zero: SUCCESS, 0 avisos, **88.076 de RAM** (igual) e **1.354.324 de flash**, 128 a menos que o do Mac (1.354.452); os **9.191 pares (símbolo, tamanho) do `nm -S` iguais** aos do ELF do Mac (de 27/11, com o checkout dele em `ad1fa73`; o firmware não muda desde `a4d47bf`). Os 128 bytes estão fora dos símbolos: **não medido**; a hipótese é o caminho dos fontes nas strings dos asserts (o do Mac é mais longo) |
+| C5 | **ok do dono**, depois do C6 e do C7 da H2m2 → a placa no PC: PRONTO, a escuta, uma fala, um "Hey Viking" | ⬜ |
+| C6 | os docs (`CLAUDE.md` "Quando a sessão roda no PC", `AGENTS.md`, o diário, a barra), commit, push, CI | ⬜ |
+
+**O que o C6 tem de levar aos docs (medido hoje):**
+- Sem `-j`, o `pio run` abre 16 compilações e o teto de 4 GB do WSL mata o `cc1plus` (o kernel registrou 6
+  `Out of memory: Killed process`, de 330 a 390 MB cada). Com `-j 4`, do zero em 46 s.
+- O SSH do macOS **não lê o `~/Desktop`** ("Operation not permitted", a proteção de privacidade do macOS): do
+  Mac só se copia o que está fora dele, ou o dono copia antes (o ELF foi assim).
+- O `tar` do macOS põe um `._*` ao lado de cada arquivo com atributo estendido (251 no `viking-wakeword`, 6 na
+  memória): apagados depois de conferir os 480 hashes.
+- O `ssh.exe` do Windows chamado do WSL come a entrada padrão do script que o chama: `< /dev/null` em cada
+  chamada, ou o script por arquivo. O `ssh` do Git Bash não usa o agente do Windows; o OpenSSH do Windows usa.
+- `wsl -- comando` passa pelo shell do usuário e expande o `$` duas vezes: `wsl -e bash script.sh`.
+
+**Estado do mundo (2026-11-30 ~16:00Z):** a placa segue no Mac, com o firmware de uso. No PC, a tarefa do
+`serve.ps1` roda à espera da placa. Os segredos (W1b) não vieram: no PC só o `segredos.h` do firmware.
+
+**Próximo passo exato:** o dono abre o Claude Code no WSL (`claude` num terminal do Ubuntu, em `~/LifeOs`) e
+faz o login; a sessão nova confere que lê o `CLAUDE.md` e a memória (fecha o C2). Depois do C6 e do C7 da
+H2m2 no Mac, com o ok do dono, o C5: a placa sai da USB do Mac para a do PC, e o `serve.ps1` tem de dizer
+"servindo COMn" antes de gravar.
+
 ## ▶️ H2m2 EM CURSO — a escuta contínua (aberta em 2026-11-27, ~22:45Z, logo depois da H2m1; o plano está no `sessoes.md`, "### H2m2", com as respostas do dono)
 
 **Medido na abertura (2026-11-27 ~22:40Z):** HEAD `ea5414f`, igual ao remoto, CI `success`; a placa com o uso
