@@ -4,6 +4,8 @@ A ordem é a regra:
 1. **o interruptor do HA**, antes de qualquer coisa: desligado (ou o HA fora), nada sai daqui;
 2. **ouvir** no motor (o áudio → o texto);
 3. **o HA primeiro**: o que o agente local dele reconhece, ele faz, e o Viking nem fica sabendo;
+   se ele não reconhece e a fala começa por um chamamento ("Vicky, …"), ele é perguntado de novo
+   sem o chamamento (a transcrição erra o nome); o Viking recebe a fala inteira;
 4. **o turno do Viking** pelo canal da voz, com a conversa desta sessão (o histórico e a nota
    ficam aqui, em memória, como no terminal do Mac; zeram depois de `INATIVA_S` sem falar);
 5. **a fala**: o que só o dono vê (`ao_dono`, já sem o código: o motor tirou) e a resposta.
@@ -34,6 +36,18 @@ JANELA_S = 60  # os dois toques valem por 1 min depois de o Viking pedir
 MAX_FALA = 2_000  # o teto do `/voz/falar` (`assistant/voz.MAX_TEXTO_FALADO`)
 _SO_ENFEITE = re.compile(r"^[\s\W_]*$")  # uma linha de "────" ou de "•" não se fala
 _CODIGO = re.compile(r"\d{4}")  # a forma de um código de aprovação (`confirmacao.DIGITOS`)
+# O chamamento no começo da fala: uma ou duas palavras e uma pontuação ("Vicky, ", "Ô Viking, ").
+# A transcrição escreve o nome de vários jeitos (medido em 2026-11-30: "Vicky" no lugar de
+# "Viking"), e o agente do HA casa a frase inteira, sem palavra a mais: sem o chamamento, ele acha.
+_CHAMAMENTO = re.compile(r"^\s*(?:[^\W\d_]+\s+)?[^\W\d_]+\s*[,;:!.]+\s*(?P<resto>\S.*)$", re.DOTALL)
+
+
+def sem_chamamento(texto: str) -> str:
+    """A fala sem o chamamento do começo, ou "" se ela não começa por um."""
+    achado = _CHAMAMENTO.match(texto)
+    return achado.group("resto").strip() if achado else ""
+
+
 NAO_LI_INTEIRO = (
     "Essa proposta é longa demais para eu ler inteira em voz alta, então não abri a aprovação: "
     "nada foi feito. Peça pelo chat."
@@ -189,6 +203,8 @@ class Ponte:
             if not texto:
                 return Resultado("vazio")
             do_ha = self.ha.conversar(texto)
+            if do_ha is None and (resto := sem_chamamento(texto)):
+                do_ha = self.ha.conversar(resto)  # "Vicky, acende…" → "acende…"
             if do_ha is not None:
                 self._dizer(do_ha.fala)
                 return Resultado("ok", "ha", do_ha.fala)

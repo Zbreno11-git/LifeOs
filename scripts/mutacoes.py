@@ -4015,6 +4015,20 @@ MUTACOES = [
     ),
     # --- Sessão H2m2: a escuta contínua (a mesma conta que o teste provado igual ao Python) -------
     Mutacao(
+        "casa: o HA não é perguntado de novo sem o chamamento",
+        "src/lifeos/casa/ponte.py",
+        "            if do_ha is None and (resto := sem_chamamento(texto)):\n",
+        "            if False and (resto := sem_chamamento(texto)):\n",
+        "tests/test_casa.py::test_o_chamamento_que_a_transcricao_erra_nao_tira_a_fala_do_ha",
+    ),
+    Mutacao(
+        "casa: o HA perguntado duas vezes mesmo sem chamamento",
+        "src/lifeos/casa/ponte.py",
+        "            if do_ha is None and (resto := sem_chamamento(texto)):\n",
+        "            if do_ha is None and (resto := sem_chamamento(texto) or texto):\n",
+        "tests/test_casa.py::test_sem_chamamento_o_ha_e_perguntado_uma_vez_so",
+    ),
+    Mutacao(
         "escuta: o frontend do uso com outra banda que o do teste",
         "firmware/viking-voz/src/escuta.cpp",
         "  c.filterbank.upper_band_limit = 7500.0f;",

@@ -67,6 +67,13 @@ Claude Code do PC. O túnel ao PC (alias `pc`) é o Tailscale do Mac: estava par
   ligar e desligar as luzes, inclusive "ascende" e "Vikings" da transcrição. A ponte manda ao Viking o que
   o HA não reconhece, e **o Viking da nuvem não alcança o HA**: dar a ele o controle da casa é uma sessão
   a decidir com o dono. Os apelidos do HA 2026 ficam em `aliases_v2`, não em `aliases`.
+- **A causa medida** (o log de depuração da conversa do HA, ligado das 13:15 às ~13:22 e desligado pelo
+  reinício): a transcrição escreveu **"Vicky, acende as luzes de Natal."**, e o HA, que casa a frase
+  inteira, não reconheceu. O conserto em 3 camadas: (1) os nomes errados no arquivo de frases do HA (no ar,
+  testado no HA de verdade); (2) a ponte pergunta de novo ao HA **sem o chamamento** do começo
+  (`ponte.sem_chamamento`, com testes e 2 mutações); vale no laptop depois de `git pull` e do reinício do
+  `viking-casa`, com o ok do dono; (3) **pendente:** dizer à transcrição que o assistente se chama Viking
+  (`assistant/voz.PEDIDO_DE_TRANSCRICAO`), que pede um deploy do motor pelo VPS.
 
 | C | Fecha quando | Estado |
 |---|---|---|

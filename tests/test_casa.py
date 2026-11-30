@@ -146,6 +146,53 @@ def test_o_que_o_ha_nao_reconhece_vai_ao_viking():
     assert tocados == [b"Amanh\xc3\xa3 voc\xc3\xaa tem dentista \xc3\xa0s tr\xc3\xaas."]
 
 
+def test_o_chamamento_que_a_transcricao_erra_nao_tira_a_fala_do_ha():
+    # Medido em 2026-11-30: a transcrição escreveu "Vicky" no lugar de "Viking", e o HA, que casa a
+    # frase inteira, devolveu "não entendi"; a frase foi ao Viking, que não alcança a casa.
+    ha = _HA(reconhece={"acende as luzes de Natal.": RespostaDoHA("Ligado", fez=True)})
+    motor = _Motor(ouvido="Vicky, acende as luzes de Natal.")
+    p, tocados = _ponte(motor, ha)
+    resultado = p.falou(WAV)
+    assert (resultado.estado, resultado.origem) == ("ok", "ha")
+    assert ha.ouviu == ["Vicky, acende as luzes de Natal.", "acende as luzes de Natal."]
+    assert motor.pedidos == [] and tocados == [b"Ligado"]
+
+
+def test_sem_o_chamamento_o_ha_tambem_nao_entende_e_o_viking_recebe_a_fala_inteira():
+    ha = _HA()
+    motor = _Motor(ouvido="Ô Vicky, que horas são?", respostas=[_resposta()])
+    p, _ = _ponte(motor, ha)
+    assert p.falou(WAV).origem == "viking"
+    assert ha.ouviu == ["Ô Vicky, que horas são?", "que horas são?"]
+    (pedido,) = motor.pedidos
+    assert pedido["mensagem"] == "Ô Vicky, que horas são?"
+
+
+def test_sem_chamamento_o_ha_e_perguntado_uma_vez_so():
+    ha = _HA()
+    motor = _Motor(ouvido="acende as luzes de Natal", respostas=[_resposta()])
+    p, _ = _ponte(motor, ha)
+    p.falou(WAV)
+    assert ha.ouviu == ["acende as luzes de Natal"]
+
+
+@pytest.mark.parametrize(
+    ("texto", "resto"),
+    [
+        ("Vicky, acende as luzes de Natal.", "acende as luzes de Natal."),
+        ("Ô Viking, apaga a árvore", "apaga a árvore"),
+        ("Viking! Liga a tomada", "Liga a tomada"),
+        ("acende as luzes de Natal.", ""),
+        ("Vicky,", ""),
+        ("Vicky, ", ""),
+        ("Eu acho que, liga a luz", ""),  # mais de duas palavras antes da vírgula não é chamamento
+        ("3, 2, 1", ""),
+    ],
+)
+def test_o_que_conta_como_chamamento(texto, resto):
+    assert ponte.sem_chamamento(texto) == resto
+
+
 def test_sem_fala_nada_vai_ao_turno():
     motor = _Motor(ouvido="   ")
     p, _ = _ponte(motor, _HA())
