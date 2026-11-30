@@ -1752,6 +1752,22 @@ O pedido dele, para o firmware que roda o modelo:
 - **Ideia, a medir:** a ponte de casa como "mãos" do HA (como o `viking maos` do navegador): uma
   intenção tipada e de uma lista fechada de domínios, executada no laptop pela API REST local;
   nunca o HA aberto para a internet.
+- **Confirmado pelo dono em 2026-11-30 (D75):** "quero que o Viking tenha controle do HA". O que
+  aconteceu no dia: uma tomada (Tuya, "Tomada - Natal") entrou no HA; a voz ligou as luzes pelo agente
+  local, mas toda frase que ele não casava ia ao Viking da nuvem, que respondia "não tenho acesso".
+  **A ordem fica:** o HA primeiro, sempre; o que ele não reconhece vai ao Viking **com a lista dos
+  aparelhos expostos** ao Assist; o Viking devolve uma ação tipada (o domínio, o serviço, a entidade
+  da lista), e **a ponte a executa** no HA local. A nuvem nunca entra na rede de casa.
+- **Primeiro a voz, depois o chat:** pela voz, a ação volta na resposta do `/voz/responder` (a ponte já
+  está no meio). Pelo chat (`viking chat --nuvem`, o app), a ponte pega a ação numa fila, como o
+  `viking maos` (D61).
+- **Junto, porque também é deploy do motor:** dizer à transcrição que o assistente se chama Viking
+  (`assistant/voz.PEDIDO_DE_TRANSCRICAO`): em 2026-11-30 ela escreveu "Vicky". A ponte já pergunta de
+  novo ao HA sem o chamamento (`ponte.sem_chamamento`), e o HA aceita os nomes errados no
+  `custom_sentences/pt-BR/viking_natal.yaml` (fora do repo, no laptop).
+- **Perguntas ao dono na abertura:** quais domínios entram (só `switch`/`light`, ou também
+  `climate`, `media_player`…); o que pede confirmação (desligar algo que não pode desligar sozinho); se o
+  chat entra nesta sessão ou numa segunda; e o que a ponte diz quando a ação não sai.
 
 ## Sessão 15 — coach 1: registrar (planejada em 2026-09-28)
 
