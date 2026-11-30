@@ -57,6 +57,17 @@ ESP-NN se ele não compilar ou passar de 3 de diferença; a versão do pacote fi
 fecha no Mac antes** (o "vai" dele ainda não veio). Depois do C7, a **Sessão W1** (`sessoes.md`), aberta pelo
 Claude Code do PC. O túnel ao PC (alias `pc`) é o Tailscale do Mac: estava parado e foi religado em 2026-11-30.
 
+**Fora do plano, em 2026-11-30 (pedido do dono, com o ok para mexer no HA):**
+- **A placa:** o firmware de uso **com a escuta** foi gravado (o passo 1 do C6). PRONTO às ~15:58Z, com
+  `escuta: ligada, limiar 0.970`. As contagens do C6 (10 vezes e 30 min) esperam o dono, e o C6 segue aberto.
+- **A tomada:** uma tomada Tuya (Nova Digital TW-BR, protocolo 3.3) entrou no HA do laptop pelo
+  **`tuya-local` 2026.11.1**, posto à mão em `custom_components/` por versão fixa. Ela é o "Tomada - Natal",
+  com controle local, e o HA já vem com o Marketplace (o antigo HACS) desde a 2026.11.
+- **As frases da voz:** `custom_sentences/pt-BR/viking_natal.yaml` no HA ensina as formas naturais de
+  ligar e desligar as luzes, inclusive "ascende" e "Vikings" da transcrição. A ponte manda ao Viking o que
+  o HA não reconhece, e **o Viking da nuvem não alcança o HA**: dar a ele o controle da casa é uma sessão
+  a decidir com o dono. Os apelidos do HA 2026 ficam em `aliases_v2`, não em `aliases`.
+
 | C | Fecha quando | Estado |
 |---|---|---|
 | C0 | o plano aqui; o `platform` fixo na 61.04.00; o uso igual (o critério dos 69 bytes) | ✅ 2026-11-27, **com uma correção**: a comparação foi entre duas compilações incrementais (os objetos de 23/11), e não separava. Do zero, o HEAD dá 1.125.028 de flash, 8 bytes a menos que o que está na placa (1.125.036): a diferença é compilar do zero, não a versão (os dois pacotes de plataforma instalados são a mesma 61.04.00, sem um arquivo diferente) |
