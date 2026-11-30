@@ -25,6 +25,8 @@ com o freio de clique destrutivo — ver Sessão 4b).
   que reconheceu 1 de 2), a **H1b** (o som no aparelho, quando o MAX98357A chegar), a **H3** e a **15 —
   coach 1**. A H1 fechou no Mac em 2026-11-22 (D70); a 14b, em 2026-11-21, e os alertas dela estão no ar
   desde 2026-11-22 ~22:55Z. A 11b (formulários) segue na fila, sem posição decidida.
+- **Depois da H2m2 (o C6 no Mac, decidido em 2026-11-30): a Sessão W1**, o PC Windows como máquina
+  principal, com os segredos (D74). O plano está na seção "Sessão W1", e o Claude Code do PC a abre.
 - **Fora do repo, no estúdio:** o som do laptop sai pela Scarlett 2i2 (`~/.asoundrc` no laptop);
   sem ela plugada, a voz falha com erro no LED. A luz NEEWER RGB62 precisa de uma ESP32 com o
   ESPHome (o laptop não tem Bluetooth).
@@ -1784,6 +1786,45 @@ O pedido dele, para o firmware que roda o modelo:
     diagnostica, ajusta o treino e sugere profissional se persistir. Não fica a critério do
     modelo.
 - **Libs/repos a reaproveitar:** nenhuma.
+
+## Sessão W1 — o PC Windows como máquina principal (criada em 2026-11-30, D74; depois do C6 e do C7 da H2m2)
+
+**Objetivo verificável:** no PC, dentro do WSL, a suíte passa como no CI, e a placa ligada na USB do PC
+recebe o mesmo firmware de uso que saiu do Mac e mostra as mesmas linhas no serial. Depois, os segredos,
+o chat e o navegador (W1b). **Quem roda:** o Claude Code do PC, com o dono; o Claude do Mac alcança o PC
+pelo alias `pc` (Tailscale) só para medir, nunca para instalar.
+
+**Medido no PC em 2026-11-30 (só leitura, pelo túnel):** Windows 11 Pro 25H2 (build 26200), virtualização
+ligada, 862 GB livres; Git 2.56.1 com `core.autocrlf=true` no `gitconfig` do sistema; Python 3.12.10; VS
+Code; Claude Code; `gh`; Tailscale; Chrome. **Sem** WSL, `uv`, PlatformIO, `gcloud` nem `usbipd`. O
+`~/.ssh/config` do Windows tem `home-server` e `mac`, e os dois respondem por chave (`BatchMode`).
+
+**As versões do Mac em 2026-11-30, para o PC repetir:** `uv` 0.11.24; PlatformIO Core 6.2.0.post1, com a
+plataforma fixa no `platformio.ini` (61.04.00); o servidor da placa (`~/esp32-mac`) com `esptool==5.4.0` e
+`pyserial` 3.5 numa venv própria (Python 3.13.5 no Mac; 3.12 serve).
+
+| C | Faz | ✅ Checkpoint | 🐞 Previsto → depurar |
+|---|---|---|---|
+| C0 | **o dono, num PowerShell de administrador:** `wsl --install -d Ubuntu-24.04`, reiniciar, criar o usuário do Linux; depois `%UserProfile%\.wslconfig` com `[wsl2]` e `networkingMode=mirrored`, e `wsl --shutdown` | `wsl -l -v` mostra o Ubuntu na versão 2; dentro dele, `wslinfo --networking-mode` diz `mirrored` | o instalador pede outro reinício → reiniciar e repetir o `-l -v` |
+| C1 | no WSL: `git`, o `uv` 0.11.24, o `gh` (login do dono); o clone em `~/LifeOs` (**no disco Linux**, nunca em `/mnt/c`); `uv sync --locked --extra dev --extra nuvem`; `bash scripts/instalar_hooks.sh` | `git ls-files --eol` sem nenhum `w/crlf`; os portões de "Comandos" do `AGENTS.md` (pytest, ruff, format, mypy, gitleaks) verdes, lidos pela linha literal, com **0 falhas** e os pulados explicados | uma falha só no WSL → é notícia: abrir `docs/erros.md` antes de mexer |
+| C2 | o Claude Code **dentro do WSL** (o VS Code com a extensão WSL, abrindo `~/LifeOs`); a memória do Claude copiada do Mac (`scp mac:` da pasta `memory/` do projeto) para a pasta do projeto no WSL | uma sessão nova lê o `CLAUDE.md` e a memória; o `ssh home-server` responde **de dentro do WSL** (uma chave nova do WSL, autorizada no laptop pelo dono, ou pelo Windows, que já tem acesso) | — |
+| C3 | a placa no Windows: uma pasta `esp32-win` com uma venv e o `esptool==5.4.0`; o `rfc2217_local.py` e o `esptool-usbjtag.cfg` copiados do `~/esp32-mac` (`scp mac:`); um `serve.ps1` que faz o que o `serve.sh` faz (acha a COM da XIAO pelo VID `303A`, serve em 127.0.0.1:4000, recomeça quando a placa reenumera) e liga no logon (Agendador de Tarefas) | com a placa na USB do PC, `serve.ps1` diz "servindo COMn"; do WSL, `nc -z 127.0.0.1 4000` conecta; da rede de casa, a 4000 **não** responde | o WSL não alcança o 127.0.0.1 do Windows → conferir o `mirrored` (C0) antes de abrir a porta para outra interface |
+| C4 | no WSL: o PlatformIO 6.2.0.post1 pelo instalador oficial; `bash firmware/viking-voz/buscar_libs.sh`; o modelo (`viking_v1/`) e `~/viking-wakeword/` copiados do Mac (`scp -r mac:`; fora do repo, D73); `gerar_modelo.py gerar --so-modelo`; o `segredos.h` pelo `montar_segredos.sh` (o SSH ao laptop; **nunca lido**) | as 4 impressões do `buscar_libs.sh` iguais às do Mac (`f0d1618f…`, `5e4cdbd5…`, `00ed23cc…`, `79dd472d…`); `pio run -e xiao_s3` SUCCESS, e os símbolos do ELF (`nm -S`) com os mesmos tamanhos que o do Mac do mesmo commit | impressão diferente → CRLF ou outro commit: `git ls-files --eol` e o `rev-parse` das fontes |
+| C5 | **com o ok do dono:** a placa sai da USB do Mac para a do PC, e se grava o `xiao_s3` | o serial mostra o PRONTO e `escuta: ligada, limiar 0.970 (...)`; uma fala pelo botão responde; um "Hey Viking" acende o LED | a gravação falha no reset → o `esptool-usbjtag.cfg` não chegou ao servidor (`ESPTOOL_CFGFILE` no `serve.ps1`) |
+| C6 | os docs: no `CLAUDE.md`, "Quando a sessão roda no PC" (o que mora lá, o que fica no VPS, o servidor da placa); `AGENTS.md` (o `.gitattributes`), o diário, a barra; commit, push | CI `success` do SHA | — |
+
+**W1b — os segredos, o chat e o navegador (~1h30, outra sessão, logo depois):**
+- **Os segredos, com o ok do dono na hora:** `scp` **do WSL** puxando do Mac o `.env`, o `secrets/` e o
+  `data/viking.db`, e o `.env` do clone do Jev (o clone se refaz do fork, ramo `viking-openrouter`). Nada se
+  imprime: os nomes se conferem com `grep -o '^[A-Z_]*=' .env`. O `gcloud` se instala no WSL e o **dono**
+  faz o login (`gcloud auth login` e o ADC); a pasta de credenciais do Mac não se copia.
+- **O que prova, sem gastar:** `viking lembretes --nuvem` (lê), `viking registro` (o banco copiado), o
+  `CLAUDE.md` com a lista do que não roda sem pedido. Um `viking chat --nuvem` gasta: só com o pedido do dono.
+- **O navegador:** o Jev e o Browser Harness no WSL, o Chrome do Windows (o que tem os logins do dono) pela
+  porta de depuração em 127.0.0.1, que o modo espelhado alcança. **Não medido**: `viking browser --doctor`
+  diz se funciona; se não, a decisão volta ao dono (Chrome dentro do WSL, sem os logins, ou ficar no Mac).
+- **Uma máquina só com o `viking maos`** (as duas pegariam a mesma fila). O Mac sai de uso quando o dono
+  disser; até lá, uma chave trocada se troca nas duas máquinas.
 
 ## Sessão 17 — app 1 (planejada em 2026-09-28)
 

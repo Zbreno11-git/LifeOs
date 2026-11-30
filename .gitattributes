@@ -1,0 +1,5 @@
+# O repo é de Linux e de Mac (o CI, o VPS, o WSL): fim de linha LF sempre, também num clone
+# feito no Windows, onde o Git vem com autocrlf=true (medido em 2026-11-30, D74). Com CRLF, os
+# scripts bash quebram e as impressões do firmware/viking-voz/buscar_libs.sh não batem.
+* text=auto eol=lf
+*.docx binary

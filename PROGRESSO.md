@@ -15,6 +15,10 @@
 **As respostas do dono (2026-11-27):** o LED aceso 1 s ao acordar; o teste ao vivo (10 vezes e 30 min); sem o
 ESP-NN se ele não compilar ou passar de 3 de diferença; a versão do pacote fixa.
 
+**Decidido pelo dono em 2026-11-30 (D74):** o PC Windows vira a máquina principal, com os segredos; o **C6
+fecha no Mac antes** (o "vai" dele ainda não veio). Depois do C7, a **Sessão W1** (`sessoes.md`), aberta pelo
+Claude Code do PC. O túnel ao PC (alias `pc`) é o Tailscale do Mac: estava parado e foi religado em 2026-11-30.
+
 | C | Fecha quando | Estado |
 |---|---|---|
 | C0 | o plano aqui; o `platform` fixo na 61.04.00; o uso igual (o critério dos 69 bytes) | ✅ 2026-11-27, **com uma correção**: a comparação foi entre duas compilações incrementais (os objetos de 23/11), e não separava. Do zero, o HEAD dá 1.125.028 de flash, 8 bytes a menos que o que está na placa (1.125.036): a diferença é compilar do zero, não a versão (os dois pacotes de plataforma instalados são a mesma 61.04.00, sem um arquivo diferente) |
