@@ -5,6 +5,92 @@
 > sessão fecha, o que era narrativa vai para o diário, lição para `docs/erros.md`, decisão para
 > `docs/decisoes.md`, e este bloco passa a apontar para a próxima sessão.
 
+## ▶️ RETOMAR AQUI — 2026-11-30, ~20:40Z (17:40 de São Paulo) — antes de um compact (sessão do Mac)
+
+**Estado do repositório:** árvore limpa · HEAD = o commit deste bloco (o anterior, `f3f1798`, com CI
+`success`) · travas: nenhuma · execuções em background: nenhuma.
+
+**Estado do mundo (medido 2026-11-30 ~20:35Z):**
+- **A placa** (na USB do Mac, agora `/dev/cu.usbmodem14501`; o `com.esp32.serve` foi reiniciado com o ok do
+  dono): o firmware de uso **com a escuta** (ESP-NN, o `viking_v1` de brinquedo no `src/modelo.h`), PRONTO,
+  ponte ok. A voz do estúdio funciona.
+- **O laptop:** a ponte no `dc99502` (o `sem_chamamento`), `viking-casa` ativo; o HA 2026.11.2 com o
+  `tuya-local` 2026.11.1 em `custom_components/` (posto à mão, versão fixa) e o
+  `custom_sentences/pt-BR/viking_natal.yaml` (as frases naturais das luzes); o log de depuração da conversa
+  já desligado (pelo reinício do HA).
+- **O Drive** (pasta `viking-wakeword`): `2026-11-23_c1.zip.p00`–`p11` e `2026-11-23_c2.zip.p00`–`p11`,
+  `p12a`, `p12b`, `p13`, `p14` (o conector aceita ~7 MB; o sha256 juntado confere: c1 `e0e8c33f…`, c2
+  `d1ef3ef9…`), e `corte_40a70s.wav` (sha256 `ee4291e0…`). Cópias e pedaços no scratchpad da sessão
+  (temporários).
+- **O Colab:** o **v1 de verdade já está pronto** (dito pelo dono antes do compact); a mensagem dele chega
+  colada depois do compact. A paridade longa (`paridade_longa_v1.zip`) foi pedida; não se sabe se veio.
+- **O PC (W1, bloco abaixo):** C0–C4 ✅ pelo Claude do PC; C5 (a placa no PC) espera o C6 e o C7 da H2m2.
+
+**Objetivo em curso:** fechar a H2m2 com um modelo que reconheça a voz do dono: o v1 na placa, provado
+igual ao Python, e o teste ao vivo (10 "Hey Viking" e, se o dono quiser, 30 min sem a palavra).
+
+**Próximo passo exato:** ler a mensagem do Colab sobre o v1 e conferir o que ele afirma (o tamanho, o sha256,
+as ops, o recall nos takes reais, o limiar e a janela do `.json`). Depois: o `.tflite`+`.json` fora do repo
+(D73; o `viking_v1/` do repo é o de brinquedo e fica ignorado); `python3 -I firmware/viking-voz/gerar_modelo.py
+gerar --tflite <v1> --sha256 <sha> --paridade ~/viking-wakeword/parity_v2` para o teste do modelo (as 13 ops
+podem mudar: o programa de teste e a escuta registram 13, e o teste
+`test_a_escuta_faz_a_mesma_conta_que_o_teste_provado_igual_ao_python` prende as duas listas iguais), e
+**com o ok do dono** gravar o `xiao_s3_modelo_nn` (carrega? arena? a paridade de 2 s e as 65 saídas contra o
+Python do Colab). Só então `gerar --so-modelo` para o uso e, com outro ok, o `xiao_s3` e os 10 "Hey Viking".
+
+**Reler, nesta ordem:**
+1. `CLAUDE.md` e `AGENTS.md` (o Mac, os segredos, os oks).
+2. Este bloco, o da W1 e o da H2m2 abaixo.
+3. `sessoes.md`: "### H2m2" (o plano C0–C7), "### H2v1", "Sessão H3" (atualizada hoje) e "Sessão W1".
+4. `docs/decisoes.md` D73–D76; `docs/erros.md` (o índice; as classes 2 e 8 ganharam casos hoje).
+5. `docs/diario-de-bordo.md`, a entrada de 2026-11-30.
+6. Skills `esp32-development`, `testes-que-provam`, `evidencia`.
+7. `firmware/viking-voz/gerar_modelo.py`, `src/escuta.cpp`, `src/teste_modelo/main.cpp`, `platformio.ini`.
+8. A memória do Claude (`h2-wake-word.md`, `testes-com-o-dono-no-hardware.md`).
+
+**Decisões desta conversa (e onde ficaram escritas):**
+- ESP-NN no uso (C5: diferença 0, Invoke 1,56 ms) — agente, pelo critério do dono — `platformio.ini`, PROGRESSO.
+- O PC Windows principal, com segredos; C6 no Mac antes; o PC na rede de casa — dono — D74, "Sessão W1".
+- O Viking controla a casa pelo HA, HA primeiro, a ponte como mãos — dono (o quê), agente (como) — D75, "Sessão H3".
+- O cérebro segue no Gemini; a troca pelo Claude espera um gatilho — recomendação do agente — D76.
+- Pode mexer no HA do laptop (o `tuya-local`, as frases, reiniciar) — dono, 2026-11-30 — este bloco.
+
+**Não pode ser esquecido (só existe aqui ou no chat):**
+- O `viking_v1` (62.304 bytes, sha `c96061bf…`) é o **teste de fumaça** do Colab: 0% de recall em Python nos
+  86 takes. Não serve para medir acerto.
+- **A discrepância de ~20×:** na placa, o máximo por minuto da média de 5 ficou em 20–25/255, falando ou em
+  silêncio; o Python do Colab, na gravação da própria placa, deu pico ~1,3/255 (0,005). A paridade da H2m1
+  foi de 2 s; a longa (30 s, `corte_40a70s.wav`) é o teste que separa "caminho ao vivo" de "estado do modelo
+  em muitas invocações". O firmware de teste **não sabe** ainda injetar um WAV que não seja o da paridade
+  (`gerar_modelo.ler_wav` confere o sha `8016ee17…`): é código a escrever, com teste.
+- O transiente do boot (o Colab: `91 70 44 31 21`): a escuta já ignora 33 invocações (1 s) depois de ligar e
+  de cada recomeço (`AQUECIMENTO` em `escuta.cpp`).
+- `coleta.py sala` grava em `real_negative/`: uma gravação com a palavra vai para `~/viking-wakeword/diag/`
+  (a de hoje já está lá).
+- O HA 2026 guarda os apelidos em `aliases_v2`. O HA de pt-BR casa a frase inteira (sem casamento aproximado;
+  a pesquisa do dia), e a pontuação ele tira.
+- A placa reenumera em outra porta USB; o serve só a acha de novo com o kickstart (só com o ok do dono).
+- `serial_log.py` reinicia a placa ao abrir a porta; para seguir uma fala, ler o log da ponte no laptop
+  (`journalctl --user -u viking-casa`), que não guarda o texto falado.
+- O macOS não tem `timeout`; o conector do Drive aceita referência de arquivo só do scratchpad, até ~7 MB.
+
+**Depende do dono:**
+- Os 30 min sem a palavra no C6: recomendei deixar para o v1 (com o de brinquedo a contagem daria 0 sem
+  provar nada); ele não respondeu.
+- O ok para cada gravação da placa (o teste do v1, o uso com o v1) e para o kickstart do serve.
+- A W1 C5 (a placa no PC) depois do C7 da H2m2; as perguntas de abertura da H3; se os US$ 100 do Claude são
+  crédito de API (D76).
+
+**Riscos do próximo passo:** gravar a placa desliga a voz até o uso voltar (reversível). Um v1 com outra
+lista de operações quebra o `registrar()` (o teste avisa antes). Nada custa dinheiro.
+
+**Antes de confiar neste bloco, confira:**
+- `git status` limpo e o HEAD igual ao `origin/master`; `gh run list --commit <HEAD>` em `success`.
+- `ssh -o BatchMode=yes home-server 'systemctl --user is-active viking-casa; cd ~/LifeOs && git log --oneline -1'`
+  → `active` e `dc99502` ou mais novo.
+- `ls /dev/cu.usbmodem*` e `tail -3 ~/esp32-mac/logs/serve.log` → a placa servida em 127.0.0.1:4000.
+- `git log --oneline origin/master -5`: o Claude do PC pode ter comitado a W1 enquanto isso.
+
 ## ▶️ W1 EM CURSO — o PC Windows como máquina principal (aberta em 2026-11-30, ~15:15Z, pelo Claude Code do PC, D74; o plano é a tabela do `sessoes.md`, "Sessão W1")
 
 A **H2m2 segue aberta no Mac** (o bloco abaixo): o C5 daqui espera o C6 e o C7 dela, e o ok do dono.

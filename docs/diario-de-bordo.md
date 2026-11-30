@@ -1046,6 +1046,34 @@ calendário passaram a fixar Brasília no dublê. 5 mutações novas, 5 mortas; 
 **Erro meu:** a rodada de mutações do conserto foi com o `timeout` da ferramenta (classe 6,
 segunda vez; terminou sem estrago).
 
+### 2026-11-30 — H2m2 em parte, o PC Windows, e a tomada de Natal pela voz
+
+**Por quê.** O dia começou pelo C5 da H2m2 e virou quatro frentes, todas pedidas pelo dono.
+
+**Feito.**
+- **H2m2 C5** (ok do dono): o ESP-NN deu as 65 saídas iguais às de referência (diferença 0) e o Invoke caiu
+  de 13,8 para 1,56 ms; o firmware de uso passou a ele. **C6 em parte:** a escuta roda com folga na Wi-Fi
+  (2.000 invocações por minuto, ~1,95 ms cada, a maior volta 8 ms contra 90, o heap parado), mas o acerto foi
+  0: o `viking_v1` não reage à voz do dono. Uma gravação pela coleta provou o microfone na faixa do treino, e
+  o Colab confirmou em Python: 0% nos 86 takes reais. Ele era só o teste de fumaça (300 sintéticos, 500
+  passos). O v1 de verdade foi treinado em seguida.
+- **D74, a Sessão W1:** o PC Windows vira a máquina principal, com os segredos, depois do C6 no Mac. O Claude
+  do PC fez o C0–C4 no mesmo dia (o WSL, os portões, o mesmo firmware que o Mac pelo `nm -S`).
+- **A tomada:** uma Nova Digital TW-BR (Tuya 3.3) entrou no HA do laptop pelo `tuya-local` 2026.11.1, com
+  controle local. A voz ligava as luzes só com a frase exata: o HA casa a frase inteira, e a transcrição
+  escreveu **"Vicky"** no lugar de "Viking" (visto no log de depuração do HA). O conserto: as frases naturais
+  no `custom_sentences/pt-BR/` do HA e a ponte perguntando de novo sem o chamamento (`sem_chamamento`,
+  `dc99502`), no ar no laptop.
+- **D75:** o Viking vai controlar a casa pelo HA, com o HA primeiro e a ponte como mãos (a Sessão H3).
+  **D76:** o cérebro segue no Gemini; o Claude volta à mesa por um gatilho.
+
+**Aprendido.** O conector do Drive deste lado aceita ~7 MB por arquivo: os zips das coletas subiram em
+pedaços de 6 MB, conferidos pelo sha256 juntos. A paridade de 2 s da H2m1 não prova a escuta de horas: o
+máximo da média de 5 na placa (20–25/255) ficou ~20× acima do pico do Python na mesma gravação (~1,3/255),
+e a paridade longa foi pedida ao Colab.
+
+**Não medido.** A taxa de falsas (os 30 min esperam um modelo que reconheça). A causa dos ~20× acima.
+
 ### 2026-11-27 — Sessão H2m1: o modelo da wake word roda na placa
 
 **Por quê.** A pergunta do Colab desde 23/11: o TFLM carrega o `viking_v1` no nosso firmware? O plano era o

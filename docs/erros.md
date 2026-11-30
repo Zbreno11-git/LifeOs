@@ -17,13 +17,13 @@
 | Nº | Classe | Ocorrências | Antídoto em uma linha |
 |---|---|---|---|
 | 1 | Comando para o Mac que não roda como escrito | 10 | cada linha só roda se a anterior deu certo (`&&`, ou `cd … || return`); caminho real `~/Desktop/LifeOs` (medido em 2026-11-21; antes estava anotado `~/LifeOs`), `git pull && git log --oneline -1` antes de tudo, URL com `?` entre aspas, `which python` depois do `source`, sem `#` na linha, `python -m`, nunca imprimir segredo |
-| 2 | Afirmei sem abrir o lugar onde estaria | 32 | *quem mediu isto, quando, com qual comando?* — e `grep`/`git log` antes de afirmar |
+| 2 | Afirmei sem abrir o lugar onde estaria | 33 | *quem mediu isto, quando, com qual comando?* — e `grep`/`git log` antes de afirmar |
 | 3 | Estimei em vez de medir | 13 | medir no mesmo processo; nunca régua de caractere por token; medir a linha antes de quebrar; limite do terceiro lido antes de desenhar; medir o que um campo quer dizer, não só a forma |
 | 4 | Teste que não separava o certo do errado | 31 | desfazer o conserto e ver **o** teste cair; dimensionar a entrada pela diferença, não pelo caso; `or` numa asserção = separar em dois testes; asserção de ausência só nos campos que poderiam carregar o dado |
 | 5 | A ferramenta fez outra coisa do que eu li | 20 | escapes gerados por script; varredura de caracteres de controle antes do commit; conferir a mudança no disco antes de ler um verde |
 | 6 | Conserto que cobriu um ponto e não o vizinho | 21 | *onde mais esta falha pode nascer?* antes de dar por pronto |
 | 7 | Regra de reconhecimento desenhada pelo caso típico | 15 | antes da regra, listar por escrito os vizinhos legítimos e os disfarces, e testar os dois |
-| 8 | Comando que escreve com alcance maior que a mudança | 7 | formatador e afins só nos arquivos que eu editei, nomeados um a um; `--fix` nunca com `--select` de uma regra só; conferir com `git status` do repo inteiro depois; script que move ou grava: *e na segunda rodada?* |
+| 8 | Comando que escreve com alcance maior que a mudança | 9 | formatador e afins só nos arquivos que eu editei, nomeados um a um; `--fix` nunca com `--select` de uma regra só; conferir com `git status` do repo inteiro depois; script que move ou grava: *e na segunda rodada?* |
 
 ---
 
@@ -315,6 +315,13 @@ local), e o envio pela voz é registrado na nuvem (Firestore); a `/fumaca/regist
 confere que o registro funciona, não lista. Pego antes de o dono rodar; a prova passou a ser a
 caixa de entrada e os Enviados. O que tem de novo: um passo de verificação num plano também é uma
 afirmação sobre o código, e se abre antes de entrar no plano.
+
+**2026-11-30 (HA da tomada) — disse ao dono que o apelido não tinha sido salvo, lendo o campo velho.**
+Conferi o `core.entity_registry` do HA e vi `aliases: []`; afirmei que o apelido "luz de natal" não
+existia. O dono mandou a tela com os dois apelidos. O HA 2026 os guarda em `aliases_v2`; o `aliases`
+ficou vazio por compatibilidade. Um `grep` pelo texto no arquivo teria mostrado o campo certo antes.
+O antídoto: para dizer que um dado **não** está num arquivo de terceiro, procurar o valor (o texto),
+não o nome de campo que eu conheço.
 
 ### 3. Estimei em vez de medir
 
@@ -1093,3 +1100,10 @@ que a mutação devia provar), o teste caiu como esperado, e o arquivo ficou no 
 restaura o código, não o que o código mutado escreveu. Visto no `git status` antes do commit, e
 apagado. Agora o teste apaga o alvo num `finally`. O antídoto: um teste de uma guarda de escrita
 limpa o que a escrita **deixaria** se a guarda falhasse, porque a mutação vai fazê-la falhar.
+
+**2026-11-30 (H2m2, C6) — duas escritas e uma leitura com alcance maior do que eu queria.** (1) O
+`coleta.py sala` grava em `real_negative/` (é para isso que ele existe), e a gravação de diagnóstico
+tinha "Hey Viking": um negativo com a palavra contaminaria o treino. Movida para `diag/` logo depois,
+antes de qualquer pacote. (2) Rodei `scripts/gitleaks.sh dir .`, que lê também os arquivos fora do git
+(`.env`, `secrets/`): só a linha do resumo saiu, mas o modo certo é `git .`. O antídoto: antes de um
+script que grava, ler **onde** ele grava para aquele modo; o scanner, sempre no modo `git`.
