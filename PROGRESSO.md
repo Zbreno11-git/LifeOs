@@ -40,10 +40,15 @@ não depende de nada além da P2.
 
 **Dívidas em aberto (nenhuma bloqueia):**
 - O painel instalado como app do Chrome ("Instalar página como app") não foi testado: é um clique do dono.
-- A atualização da faixa a cada 30 s foi lida no código e não exercida no navegador (o teste do servidor
-  cobre a rota `/faixa`; o JS que a troca, não). Medir na abertura da próxima etapa.
-- Fora do repo, ainda vivo: `~/viking-painel/RETOMAR.md` (o bloco antigo, atendido por este) pode ser
-  apagado; `~/viking-painel/venv` é a do Playwright e fica.
+- ~~A faixa a cada 30 s não exercida no navegador~~ **fechada em 2026-12-03 ~16:35Z:** a conferência
+  ganhou o passo 5 (61 s no relógio de verdade). Os pedidos saíram aos 27,5 s e aos 55 s, contados a
+  partir do fim do carregamento. O 1º trocou os resumos com o "casa" aberto e ainda aberto; o 2º, com o
+  mesmo HTML, não trocou. Com o `painel.js` mutado (sem preservar o aberto e sem comparar com o último),
+  a régua deu 3 problemas. 0 problemas no código de verdade.
+- `~/viking-painel/RETOMAR.md` apagado (era só um ponteiro para este bloco); `~/viking-painel/venv` é a
+  do Playwright e fica.
+- **Desde ~16:35Z, outro agente trabalha no mesmo clone** (a W1 C5, a H2v1, o plano da W2): a coordenação
+  é pelo `handoff.md` da raiz (cada um, a sua seção). Commit só dos próprios arquivos, nomeados um a um.
 
 **Não pode ser esquecido:**
 - Só 127.0.0.1 (nunca todas as interfaces); só `GET` na V1; todo texto de fonte escapado em `tela.py`.

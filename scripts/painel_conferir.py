@@ -14,6 +14,7 @@ Mede e imprime, sem julgar por amostra:
 - o movimento reduzido: a esfera desenhada e parada;
 - o contraste WCAG de cada texto sobre o fundo **composto** de onde ele está (pisos: 4,5:1 texto,
   3:1 componente);
+- a faixa a cada 30 s no relógio de verdade (61 s; `--sem-faixa` pula): troca e mantém o aberto;
 - erros e avisos do console.
 Saída 0 = tudo dentro; 1 = algo fora (a linha diz o quê).
 """
@@ -22,9 +23,10 @@ from __future__ import annotations
 
 import json
 import sys
+import time
 from pathlib import Path
 
-from playwright.sync_api import Page, sync_playwright
+from playwright.sync_api import Browser, Page, sync_playwright
 
 URL = "http://127.0.0.1:8770/"
 CDP = "http://127.0.0.1:9333"
@@ -98,6 +100,41 @@ def fixar_voz(page: Page, voz: str) -> None:
     page.route(
         "**/agora", lambda r: r.fulfill(status=200, content_type="application/json", body=corpo)
     )
+
+
+def conferir_faixa(navegador: Browser) -> list[str]:
+    problemas: list[str] = []
+    ctx = navegador.new_context(viewport={"width": 1920, "height": 1080})
+    page = ctx.new_page()
+    pedidos: list[float] = []
+    page.on("request", lambda r: pedidos.append(time.monotonic()) if "/faixa" in r.url else None)
+    page.goto(URL)
+    inicio = time.monotonic()
+    page.click("details[data-chave=casa] summary")
+    # a marca vive só no nó velho: se ele for trocado, ela some
+    marcar = "document.querySelector('#faixa details').dataset.velho = '1'"
+    page.evaluate(marcar)
+    for volta in (1, 2):
+        alvo = inicio + 30 * volta + 1.5
+        while time.monotonic() < alvo:
+            page.wait_for_timeout(250)
+        trocou = page.evaluate("!document.querySelector('#faixa details').dataset.velho")
+        aberto = page.evaluate("document.querySelector('details[data-chave=casa]').open")
+        print(
+            f"faixa, volta {volta}: pedidos={len(pedidos)}"
+            f" (em {[round(t - inicio, 1) for t in pedidos]} s) trocou={trocou} casa aberta={aberto}"
+        )
+        if len(pedidos) != volta:
+            problemas.append(f"a faixa foi pedida {len(pedidos)} vezes em {30 * volta} s")
+        if volta == 1 and not trocou:
+            problemas.append("a 1ª atualização da faixa não trocou os resumos")
+        if volta == 2 and trocou:
+            problemas.append("a 2ª atualização trocou os resumos com o mesmo HTML")
+        if not aberto:
+            problemas.append(f"o detalhe aberto fechou na volta {volta} da faixa")
+        page.evaluate(marcar)
+    ctx.close()
+    return problemas
 
 
 def main(saida: Path) -> int:
@@ -219,6 +256,11 @@ def main(saida: Path) -> int:
         if a != b or vazio:
             problemas.append("com movimento reduzido a esfera se mexe ou não aparece")
         ctx.close()
+
+        # 5. a faixa a cada 30 s, no relógio de verdade (61 s): a 1ª pergunta troca os resumos e
+        # mantém aberto o que estava aberto; a 2ª, com o mesmo HTML, não troca nada.
+        if "--sem-faixa" not in sys.argv:
+            problemas += conferir_faixa(navegador)
 
     # a folha de contato dos 6 estados
     from PIL import Image
