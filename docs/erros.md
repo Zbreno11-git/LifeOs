@@ -18,7 +18,7 @@
 |---|---|---|---|
 | 1 | Comando para o Mac que não roda como escrito | 11 | cada linha só roda se a anterior deu certo (`&&`, ou `cd … || return`); caminho real `~/Desktop/LifeOs` (medido em 2026-11-21; antes estava anotado `~/LifeOs`), `git pull && git log --oneline -1` antes de tudo, URL com `?` entre aspas, `which python` depois do `source`, sem `#` na linha, `python -m`, nunca imprimir segredo |
 | 2 | Afirmei sem abrir o lugar onde estaria | 33 | *quem mediu isto, quando, com qual comando?* — e `grep`/`git log` antes de afirmar |
-| 3 | Estimei em vez de medir | 14 | medir no mesmo processo; nunca régua de caractere por token; medir a linha antes de quebrar; limite do terceiro lido antes de desenhar; medir o que um campo quer dizer, não só a forma |
+| 3 | Estimei em vez de medir | 15 | medir no mesmo processo; nunca régua de caractere por token; medir a linha antes de quebrar; limite do terceiro lido antes de desenhar; medir o que um campo quer dizer, não só a forma |
 | 4 | Teste que não separava o certo do errado | 34 | desfazer o conserto e ver **o** teste cair; dimensionar a entrada pela diferença, não pelo caso; `or` numa asserção = separar em dois testes; asserção de ausência só nos campos que poderiam carregar o dado |
 | 5 | A ferramenta fez outra coisa do que eu li | 22 | escapes gerados por script; varredura de caracteres de controle antes do commit; conferir a mudança no disco antes de ler um verde |
 | 6 | Conserto que cobriu um ponto e não o vizinho | 21 | *onde mais esta falha pode nascer?* antes de dar por pronto |
@@ -438,6 +438,19 @@ bloco do `PROGRESSO.md` e no `handoff.md`. O `date -u` dizia ~17:45Z. Corrigi an
 dia, o agente do painel errou do mesmo jeito, em 20 min. O que tem de novo: uma hora num documento de
 estado é um número como outro qualquer. Ela sai do `date -u` rodado na hora de escrever, nunca da conta
 de quanto tempo passou.
+
+**2026-12-03 (W1b, 1ª metade) — o mesmo erro, de novo, no mesmo dia.** Escrevi no `PROGRESSO.md` e no
+`handoff.md` 23:15Z, 23:20Z, 23:25Z, ~23:35Z, ~23:40Z e ~23:45Z para os passos 2 a 5 e para o push. As horas
+medidas são outras:
+- o `tar`, o `ls` e o download marcam 20:05–20:07 de São Paulo;
+- o gitleaks do commit marca 20:11.
+
+Ou seja, de ~23:05Z a 23:11Z. Contei uns 5 min por mensagem, e cada passo levou 1 ou 2. Achei no
+pre-compact, quando o `date -u` disse 23:13Z, e corrigi no commit seguinte (o `057d34c` subiu com as
+horas erradas). O que tem de novo: a regra de cima estava escrita e não bastou, porque escrevi a hora
+sem rodar nenhum comando. **Antídoto:** cada hora entra na mesma chamada que a mede (`date -u
++%H:%MZ` junto do comando do passo) ou sai do `mtime` do que o passo produziu. Sem um dos dois, escreva
+"depois de X", sem hora.
 
 ### 4. Teste que não separava o certo do errado
 

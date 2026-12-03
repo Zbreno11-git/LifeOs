@@ -1046,6 +1046,40 @@ calendário passaram a fixar Brasília no dublê. 5 mutações novas, 5 mortas; 
 **Erro meu:** a rodada de mutações do conserto foi com o `timeout` da ferramenta (classe 6,
 segunda vez; terminou sem estrago).
 
+### 2026-12-03 — W1b, 1ª metade: os segredos e o `gcloud` no PC
+
+**Por quê.** O painel (P2) e a W2 precisam do `.env`, dos tokens do Google e do `gcloud` no PC (D74). O
+navegador fica para a 2ª metade.
+
+**Como foi.** Cada passo teve o ok do dono, e nenhum arquivo de segredo foi lido.
+1. **No Mac, pelo dono.** O SSH do macOS não lê o `~/Desktop`, então o dono empacotou no terminal do
+   Mac:
+   - fez a cópia do banco com `sqlite3 .backup`;
+   - montou o pacote com `COPYFILE_DISABLE=1 tar` (o `.env`, o `secrets/` e a cópia do banco), modo 600;
+   - mandou o `shasum` e a lista de nomes.
+2. **No PC, a cópia.**
+   - O pacote veio pelo `ssh.exe mac 'cat …' < /dev/null`, com o mesmo sha256. Os 8 caminhos, todos
+     relativos.
+   - O banco do PC virou `data/viking.db.pc-antes-w1b`. O pacote foi extraído sem `-v`, com o `.env` e os
+     JSON em 600 e o `secrets/` em 700.
+   - Os nomes foram conferidos por `grep -o '^[A-Z_]*='`; o banco, pelo `integrity_check`.
+   - O pacote foi apagado no PC e no Mac.
+3. **O `gcloud`, sem sudo:**
+   - o arquivo oficial, com o sha256 igual ao da página de versões do Google;
+   - a instalação em `~/google-cloud-sdk`;
+   - os dois logins, feitos pelo dono com `--no-launch-browser`;
+   - **sem projeto padrão**: o padrão seria outro projeto dele.
+4. **As provas, sem gastar.** `viking lembretes --nuvem` saiu com 0 e trouxe 4 lembretes; `viking
+   registro` saiu com 0.
+
+**Aprendido.**
+- O `tar` do Mac grava os atributos `com.apple.provenance`; o GNU tar os ignora com um aviso.
+- O WebFetch desta sessão não pôde ler `docs.cloud.google.com`; o `curl` leu.
+- Escrevi as horas dos passos de cabeça, de novo (`docs/erros.md`, classe 3). Elas foram corrigidas pelo
+  `mtime` dos arquivos e pelo gitleaks.
+
+**Falta:** a 2ª metade (o Jev, o Chrome do Windows e `viking browser --doctor`).
+
 ### 2026-12-03 — Sessão W1 fechada: o PC é a máquina da placa (e a voz ficou sem som)
 
 **Por quê.** Pela D74, o PC passa a ser a máquina principal, e o Mac parou. A W1 leva ao PC o repo, a
