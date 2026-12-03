@@ -1112,6 +1112,10 @@ nuvem = [
     { name = "starlette", marker = "sys_platform == 'linux'" },
     { name = "uvicorn", marker = "sys_platform == 'linux'" },
 ]
+painel = [
+    { name = "starlette" },
+    { name = "uvicorn" },
+]
 
 [package.metadata]
 requires-dist = [
@@ -1131,10 +1135,12 @@ requires-dist = [
     { name = "ruff", marker = "extra == 'dev'" },
     { name = "starlette", marker = "sys_platform == 'linux' and extra == 'nuvem'" },
     { name = "starlette", marker = "extra == 'casa'" },
+    { name = "starlette", marker = "extra == 'painel'" },
     { name = "uvicorn", marker = "sys_platform == 'linux' and extra == 'nuvem'" },
     { name = "uvicorn", marker = "extra == 'casa'" },
+    { name = "uvicorn", marker = "extra == 'painel'" },
 ]
-provides-extras = ["dev", "nuvem", "hardware", "casa"]
+provides-extras = ["dev", "nuvem", "hardware", "casa", "painel"]
 
 [[package]]
 name = "markdown-it-py"

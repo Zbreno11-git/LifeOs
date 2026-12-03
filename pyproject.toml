@@ -31,6 +31,9 @@ hardware = ["pyserial"]
 # A ponte de casa da voz do estúdio (Sessão H1, D70): roda no laptop de casa (Debian), serve o
 # aparelho por HTTPS e fala com o motor. Sem Firestore: ela nunca toca o banco.
 casa = ["starlette", "uvicorn", "cryptography", "requests"]
+# O painel do Viking no PC (D77): uma página local, só em 127.0.0.1. Starlette e uvicorn já chegam
+# pelo `mcp` (medido em 2026-12-03); aqui ficam explícitos porque o painel os usa direto.
+painel = ["starlette", "uvicorn"]
 
 [project.scripts]
 viking = "lifeos.cli:main"
@@ -77,6 +80,7 @@ files = [
     "src/lifeos/registro_firestore.py",
     "src/lifeos/firestore_comum.py",
     "src/lifeos/custos.py",
+    "src/lifeos/painel",
     "src/lifeos/assistant/turno.py",
     "src/lifeos/assistant/na_nuvem.py",
     "src/lifeos/confirmacao.py",
