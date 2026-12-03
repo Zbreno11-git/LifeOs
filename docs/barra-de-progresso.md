@@ -4,21 +4,39 @@
 > explicado na hora. Atualizada ao fechar cada sessão, com data; os números são contados na hora,
 > não copiados da versão anterior.
 >
-> **Como contar:** uma sessão só está "fechada" quando funcionou no Mac do dono, não quando o
-> código foi enviado. Se parte dela ainda não foi testada lá, ela conta como parcial.
+> **Como contar:** uma sessão só está "fechada" quando funcionou na máquina do dono (o Mac até
+> 2026-12-03, o PC desde então), não quando o código foi enviado. Se parte dela ainda não foi testada lá, ela conta como parcial.
 
-**Última atualização: 2026-12-03 (o painel do PC fechado: P1).**
+**Última atualização: 2026-12-03 (o PC é a máquina do aparelho: W1).**
 
-`████████████░░░░░░░░ 33 de 55 sessões fechadas`
+`████████████░░░░░░░░ 34 de 58 sessões fechadas`
 
 Contagem (em `sessoes.md`): fechadas 1, 2, 3, 3b, 4, 4b, Gmail, Gmail 2, Pluggy, 5, 6, 7, 8, 8b, 9,
-10, 10b, 10c, 11, 11c, 11d, 12, 13, 13b, 14, 14b, H1, H2c1, H2c2, H2m1, H2m2, P0 (a marca do painel) e P1 (o painel de exemplo no Chrome); parciais: a H2 (a palavra de ativação:
+10, 10b, 10c, 11, 11c, 11d, 12, 13, 13b, 14, 14b, H1, H2c1, H2c2, H2m1, H2m2, P0 (a marca do painel), P1 (o painel de exemplo no Chrome) e W1 (o PC como a máquina do aparelho); parciais: a H2 (a palavra de ativação:
 as coletas 1 e 2, o modelo no aparelho e a escuta feitos), a H2v1 (o modelo de verdade no aparelho; falta o dia
-de uso) e a W1 (o PC: 5 de 7 passos); na fila: H2c3, H2m3 e H2r (a palavra), H1b (o som no aparelho),
+de uso, que começou hoje); na fila: W1b (os segredos no PC), W2 (a voz pelo PC), H2c3, H2m3 e H2r (a palavra), H1b (o som no aparelho),
 H1h (o reforço da voz), H3 (o Viking mandando no Home Assistant), P2 a P6 (o painel do PC), 15 a 21, 11b (formulários) e a sessão
 final (o repo privado de novo). O total passou de 36 para 40 em 2026-11-22 (a H1b, a H2 e a H3 já estavam
 no roteiro desde 21/11 e não tinham entrado na conta, e a H1h nasceu no dia); de 40 para 44 no mesmo dia
-(as 4 coletas); e de 44 para 48 em 2026-11-23: a coleta 4 saiu, e entraram H2m1, H2m2, H2m3, H2v1 e H2r. De 48 para 55 em 2026-12-03: as 7 do painel do PC (P0 a P6).
+(as 4 coletas); e de 44 para 48 em 2026-11-23: a coleta 4 saiu, e entraram H2m1, H2m2, H2m3, H2v1 e H2r. De 48 para 55 em 2026-12-03: as 7 do painel do PC (P0 a P6). De 55 para 58 no mesmo dia, contado na hora: a W1 (criada em 2026-11-30, listada como parcial, mas fora do total), a W1b (os segredos no PC) e a W2 (a voz pelo PC).
+
+## 2026-12-03 — o PC virou a máquina do aparelho (W1)
+
+**O que aconteceu:**
+- O aparelho do estúdio está na USB do PC. Ele foi gravado daqui com a palavra de ativação de verdade, e
+  um "Hey Viking" o acordou.
+- Começou o dia de uso, que conta os alarmes falsos até você dormir.
+- Os documentos agora dizem como trabalhar no PC.
+- A conta da barra foi corrigida, de 55 para 58. Faltavam três sessões do PC: a W1 (esta), a W1b (os
+  segredos) e a W2 (a voz).
+
+**O que ficou para trás:** a voz está sem som. A Scarlett foi para o PC, e o laptop "toca" num alto-falante
+que não existe e diz que deu certo. **Até a W2, não aprove nada pela voz.**
+
+**O que vem:**
+- a W1b, que traz os seus segredos para o PC, com o seu ok a cada passo, e destrava o painel com os seus
+  dados;
+- a W2, que leva a voz inteira para o PC e para os monitores.
 
 ## 2026-12-03 — o painel do PC fechado (P1): com ícone, e testado clique a clique
 

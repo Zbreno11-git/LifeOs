@@ -1046,6 +1046,54 @@ calendário passaram a fixar Brasília no dublê. 5 mutações novas, 5 mortas; 
 **Erro meu:** a rodada de mutações do conserto foi com o `timeout` da ferramenta (classe 6,
 segunda vez; terminou sem estrago).
 
+### 2026-12-03 — Sessão W1 fechada: o PC é a máquina da placa (e a voz ficou sem som)
+
+**Por quê.** Pela D74, o PC passa a ser a máquina principal, e o Mac parou. A W1 leva ao PC o repo, a
+placa e a wake word. Os segredos vêm na W1b.
+
+**Feito.**
+- **C0–C4 (2026-11-30):**
+  - o WSL com o Ubuntu 24.04, no modo espelhado;
+  - os portões verdes no PC;
+  - o Claude Code e a memória no WSL;
+  - o servidor da placa do lado do Windows;
+  - o PlatformIO com as 4 impressões do Mac e o mesmo ELF: os 9.191 pares do `nm -S` iguais.
+- **C5 (hoje, com o "vai" e o ok de gravar do dono):**
+  - a placa na USB do PC (COM3), gravada daqui com o v1 de verdade (`e3b2b546`), em 94 s;
+  - no boot, o PRONTO e o modelo;
+  - um "Hey Viking" a acordou, com 0,992.
+- **C6:**
+  - o `CLAUDE.md` ganhou "Quando a sessão roda no PC";
+  - o `AGENTS.md` ganhou o `.gitattributes` e uma armadilha nova: o `aplay` que sai com 0 sem alto-falante;
+  - o `BRINGUP.md` ganhou "No PC";
+  - a nota da skill `esp32-development`.
+- **Junto da W1:**
+  - O dia de uso da H2v1 começou às 17:41Z, no PC. A contagem fecha quando o dono for dormir.
+  - A W2 (a voz pelo PC, D78) ficou planejada.
+  - O `handoff.md` coordena os dois agentes que trabalham no mesmo clone.
+
+**Aprendido.**
+- **A tarefa do Agendador que servia a placa morre quando a placa reinicia:** código `0xC000013A`, 3
+  vezes. Rodado direto, de um `powershell.exe` do WSL, o mesmo servidor aguentou 4 reinícios e a
+  gravação. A causa não foi medida, e o conserto é da W2.
+- **A fala pelo botão chegou à ponte, `fala: ok ha`, e o dono não ouviu nada.** A Scarlett está no PC, e o
+  laptop toca numa saída vazia e diz que deu certo. Nesse estado, uma aprovação pela voz abriria a janela
+  dos dois toques sem o dono ouvir. Até a W2, nenhuma aprovação pela voz. O dono decidiu levar a voz
+  inteira ao PC (a D78).
+- **O acesso ao Mac:** do WSL, o `ssh mac` é recusado, e o `ssh.exe` entra. O SSH do macOS não lê o
+  `~/Desktop`.
+
+**Erros meus.**
+- Uma hora escrita de cabeça no bloco (classe 3).
+- Um log em segundo plano que saiu vazio pelo buffer do `tr` (classe 5).
+- No bloco do checkpoint, uma conferência errada: um `nc` na 4000 "recusado, esperado". Ela trocaria a
+  leitura aberta de lugar na fila do servidor. Corrigida antes do commit.
+
+**Não medido.**
+- A causa da morte da tarefa do Agendador.
+- Os 128 bytes de diferença no flash entre o ELF do PC e o do Mac (fora dos símbolos; a hipótese são os
+  caminhos nas strings dos asserts).
+
 ### 2026-12-03 — Painel P2 (parcial): os dados de verdade escritos e provados com dublês; falta o ao vivo
 
 A P2 troca os dados inventados do painel pelos do dono, só lendo. O dono decidiu três coisas: a Casa mostra

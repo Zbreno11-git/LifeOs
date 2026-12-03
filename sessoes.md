@@ -16,11 +16,12 @@ com o freio de clique destrutivo — ver Sessão 4b).
 
 ## ▶️ Começar a próxima sessão por aqui
 
-- **Sessão:** **W1 — o PC Windows como máquina principal** (D74), pelo Claude Code do PC: o C0–C5 fecharam
-  (o C5 em 2026-12-03: a placa na USB do PC, gravada de lá com o v1, e um "Hey Viking" a acordou); falta o
-  C6 (os docs). **O dia de uso da H2v1 está correndo desde 2026-12-03 17:41Z** (a leitura do serial no PC,
-  até o dono dormir). Depois, a **W2 — a voz pelo PC** (D78, escrita abaixo da W1): até ela, a voz fica sem
-  som (a Scarlett está no PC) e **nenhuma aprovação pela voz**.
+- **Sessão:** a **W1** (o PC Windows como máquina principal, D74) **fechou em 2026-12-03**: a placa na USB
+  do PC, gravada de lá com o v1, um "Hey Viking" a acordou, e os docs ("Quando a sessão roda no PC", no
+  `CLAUDE.md`). **O dia de uso da H2v1 está correndo desde 2026-12-03 17:41Z** (a leitura do serial no PC,
+  até o dono dormir). **Agora: a W1b** (os segredos do Mac para o PC, com o ok do dono a cada passo; a 1ª
+  metade destrava a P2). Depois, a **W2 — a voz pelo PC** (D78, escrita abaixo da W1): até ela, a voz fica
+  sem som (a Scarlett está no PC) e **nenhuma aprovação pela voz**.
   A **H2m2 fechou em 2026-12-03** no Mac, com o v1 de verdade na placa: 20 ativações em 21 tentativas ao vivo
   (a que falhou foi com outra voz por cima) e 0 em 11 min de casa normal. Da **H2v1** já está feito o v1 na
   placa, com a paridade e o ESP-NN (maior diferença 0); falta fechar **o dia de uso** (as horas ligadas ÷ as
@@ -31,11 +32,12 @@ com o freio de clique destrutivo — ver Sessão 4b).
   que reconheceu 1 de 2), a **H1b** (o som no aparelho, quando o MAX98357A chegar), a **H3** e a **15 —
   coach 1**. A H1 fechou no Mac em 2026-11-22 (D70); a 14b, em 2026-11-21, e os alertas dela estão no ar
   desde 2026-11-22 ~22:55Z. A 11b (formulários) segue na fila, sem posição decidida.
-- **A Sessão W1** (o PC Windows como máquina principal, com os segredos; D74): o plano está na seção
-  "Sessão W1", e o Claude Code do PC a segue. A H2m2, que vinha antes dela, fechou em 2026-12-03.
+- **A W1b** (os segredos, o chat e o navegador; D74): o plano está no fim da seção "Sessão W1". A 1ª metade
+  (o `.env`, o `secrets/`, o `data/viking.db` e o `gcloud` com o login do dono) começou em 2026-12-03; o
+  navegador e o Jev ficam para a 2ª.
 - **Em paralelo, no PC: o painel do Viking** (D77, as "Sessões P0–P6"). A P0 (a marca, a paleta Líquen,
-  os docs) fechou em 2026-12-03; a **P1** fechou no mesmo dia; a próxima é a **P2**, que espera a W1b (a
-  parte sem segredo pode andar antes). A P3 depende da W2 (a ponte passa ao PC). Os dois agentes do PC se
+  os docs) fechou em 2026-12-03; a **P1** fechou no mesmo dia; a **P2** tem pronto tudo o que não depende de
+  segredo, e a medida com os dados do dono espera a W1b. A P3 depende da W2 (a ponte passa ao PC). Os dois agentes do PC se
   coordenam pelo `handoff.md`, na raiz.
 - **Fora do repo, no estúdio:** a Scarlett 2i2 está no PC, ligada aos monitores (2026-12-03). **Sem ela, o
   laptop toca numa saída vazia e diz "ok"** (medido; a W2 conserta). A luz NEEWER RGB62 precisa de uma ESP32 com o
@@ -46,7 +48,8 @@ com o freio de clique destrutivo — ver Sessão 4b).
   - As 4 perguntas que tocavam decisões do dono foram respondidas no mesmo dia e já estão nas
     seções: a memória, que aprende sozinha só do dono (13, D48), o repo privado no começo da 10 (D50), o deploy sem
     credencial fixa (10, D47) e o relógio pelo Strava (21, D54).
-- **Agora (2026-10-09):** 25 de 33 sessões fechadas (a 13b entrou na abertura da 13). O dono ainda não usa o Viking ativamente
+- **Agora (2026-12-03):** 34 de 58 sessões fechadas (a conta em `docs/barra-de-progresso.md`). Em
+  2026-10-09: O dono ainda não usa o Viking ativamente
   ("só vou usar ativo quando eu tiver ele em hardware ou em app/site com ele completo") e decidiu
   **manter a ordem**: 11d, 12–16 e então o app (17–18).
 - **Ao abrir qualquer sessão (D45, desde a 7):** `uv lock --upgrade --dry-run` — há versão nova?
@@ -1823,7 +1826,7 @@ O pedido dele, para o firmware que roda o modelo:
     modelo.
 - **Libs/repos a reaproveitar:** nenhuma.
 
-## Sessão W1 — o PC Windows como máquina principal (criada em 2026-11-30, D74; depois do C6 e do C7 da H2m2)
+## Sessão W1 — o PC Windows como máquina principal (criada em 2026-11-30, D74; ✅ fechada em 2026-12-03, no PC)
 
 **Objetivo verificável:** no PC, dentro do WSL, a suíte passa como no CI, e a placa ligada na USB do PC
 recebe o mesmo firmware de uso que saiu do Mac e mostra as mesmas linhas no serial. Depois, os segredos,

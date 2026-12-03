@@ -8,8 +8,14 @@ trabalhar neste repo a partir de uma sessão do Claude Code.
 
 ## Como o trabalho acontece aqui
 
-O ambiente do Claude Code neste projeto é um **VPS Linux sem tela**. Isso significa que há uma
-classe inteira de coisas que **não dá para validar aqui**, só escrever:
+**Onde uma sessão roda.** Desde 2026-12-03, a máquina principal é o **PC do dono**, um Windows 11 com o
+WSL2 (D74). A placa está nele, e os segredos chegam com a W1b. O Mac deixou de ser usado, e o VPS segue
+existindo. O texto logo abaixo descreve o VPS. As seções "Quando a sessão roda no PC" e "Quando a sessão
+roda no Mac" dizem o que muda em cada máquina. Antes de seguir uma regra daqui, confira onde você está:
+um `uname -r` com `microsoft` é o WSL do PC.
+
+No **VPS**, um Linux sem tela, há uma classe inteira de coisas que **não dá para validar**, só
+escrever:
 
 - qualquer chamada ao OpenRouter (a chave do Jev vive no Mac do dono);
 - qualquer coisa que toque um Chrome de verdade (o Browser Harness exige um clique humano em "Allow
@@ -42,7 +48,58 @@ do push**: até lá o trabalho não chegou na máquina onde ele roda.
 Quando algo precisar de validação ao vivo, monte o comando completo para o dono colar no terminal do
 Mac e peça a saída — não presuma o resultado. Vários bugs desta base só apareceram assim.
 
-## Quando a sessão roda no Mac (desde 2026-11-22)
+## Quando a sessão roda no PC (desde 2026-12-03, D74)
+
+O PC é um Windows 11 com o WSL2: Ubuntu 24.04, `networkingMode=mirrored`, com teto de 4 GB. O repo mora
+em `~/LifeOs`, no disco Linux, nunca em `/mnt/c`. O Claude Code roda dentro do WSL (o VS Code com a
+extensão WSL). A placa e o som ficam do lado do Windows.
+
+- **Os segredos:** a W1b os traz do Mac: o `.env`, o `secrets/` e o `data/viking.db`. O `gcloud` entra
+  com um login novo do dono. Com eles aqui, valem as regras da seção do Mac, abaixo: nada de `viking chat`,
+  `gmail`, `financas`, `maos`, `backup`, `prova-*` ou outro comando que gaste, envie, apague ou arquive sem
+  o dono pedir, e arquivo de segredo nunca se lê.
+- **O terminal:** o bash do Ubuntu, sem conda. A venv do `uv` fica em `.venv` (Python 3.12), e é sempre
+  `python -m`. O `pyserial` **não** está na `.venv`: o `serial_log.py` e o que fala com a placa rodam pelo
+  `~/.platformio/penv/bin/python`.
+- **A placa:**
+  - Fica na USB do Windows (uma COM, VID `303A`) e é servida em `127.0.0.1:4000` pelo `rfc2217_local.py`
+    da pasta `esp32-win` do usuário do Windows. Os comandos estão em `firmware/viking-voz/BRINGUP.md`,
+    "No PC".
+  - Um cliente por vez. Abrir uma conexão reinicia a placa (o servidor liga RTS/DTR), também sem
+    `--reset`.
+  - **A tarefa do Agendador que serve a placa no logon (`serve.ps1`) morre quando a placa reinicia:**
+    código `0xC000013A`, sem linha no log, 3 vezes em 2026-12-03. Até a W2 consertar, o servidor roda
+    direto, de um `powershell.exe` chamado do WSL.
+  - O servidor se confere pelos processos do Windows (`Get-CimInstance Win32_Process`, com `rfc2217` na
+    linha de comando). Nunca com `nc` na 4000 enquanto uma leitura está aberta.
+- **Compilar:**
+  - `pio run -e xiao_s3 -j 4`. Sem o `-j`, o PlatformIO abre 16 compilações e o teto de 4 GB mata o
+    `cc1plus` (6 `Out of memory` no kernel, 2026-11-30).
+  - `env -u ESPTOOL_CFGFILE` em todo `pio` e em todo Python da placa: o `.cfg` é só do servidor.
+- **O Mac:**
+  - Do WSL, `ssh mac` é recusado (publickey). O `ssh.exe mac`, o OpenSSH do Windows com o agente dele,
+    entra.
+  - O `ssh.exe` come a entrada padrão do script que o chama: `< /dev/null` em cada chamada.
+  - O SSH do macOS não lê o `~/Desktop` ("Operation not permitted", a privacidade do macOS). O que mora lá
+    (o repo, os segredos) o dono empacota antes, no terminal do Mac.
+  - O `tar` do macOS precisa de `COPYFILE_DISABLE=1`: sem ele, sai um `._*` ao lado de cada arquivo.
+- **Do Windows para o WSL:** `wsl -e bash script.sh`. O `wsl -- comando` passa pelo shell e expande o `$`
+  duas vezes.
+- **O laptop de casa:**
+  - `ssh home-server` responde de dentro do WSL, com uma chave do WSL autorizada lá. As regras do laptop,
+    na seção do Mac, valem igual.
+  - **A Scarlett 2i2 está no PC desde 2026-12-03.** O laptop ficou sem saída de som, e o `aplay` de lá
+    sai com 0 numa saída vazia do PulseAudio: a ponte diz `fala: ok` e ninguém ouve.
+  - Até a W2 (D78) levar a ponte ao PC: **nenhuma aprovação pela voz**.
+- **O som no WSL:** sai pelo PulseAudio do WSLg (`/mnt/wslg/PulseServer`). O `pulseaudio-utils` (`paplay`,
+  `pactl`) foi instalado pelo dono em 2026-12-03; o `aplay` não está instalado.
+- **Dois agentes no mesmo clone**, o do painel e o da placa e da voz, desde 2026-12-03:
+  - o `handoff.md` da raiz diz quem toca o quê;
+  - commit só dos próprios arquivos, nomeados um a um;
+  - nunca `git add -A`, `stash`, `checkout --` nem `reset --hard`.
+- O nome do usuário do Windows e os caminhos `C:\Users\…` não vão para o repo: escreva `<dono>`.
+
+## Quando a sessão roda no Mac (desde 2026-11-22; parado desde 2026-12-03)
 
 Para o hardware da H1 o dono passou a abrir o Claude Code também no Mac (o repo em
 `~/Desktop/LifeOs`): lá a XIAO está na USB e o laptop de casa se alcança pelo túnel do Mac. O
@@ -78,7 +135,9 @@ quadro muda, e o que está acima sobre o VPS vale para o VPS:
 
 ## Ao propor comandos para o dono rodar
 
-Ele usa zsh no macOS, com conda base ativo junto do venv. Consequências práticas estão em
+No PC, o terminal é o bash do Ubuntu no WSL, sem conda; o que roda do lado do Windows vai num
+PowerShell, e o comando diz qual (de administrador ou não). No Mac, ele usa zsh, com conda base ativo
+junto do venv. Consequências práticas estão em
 `AGENTS.md` ("Armadilhas já pagas"): sem comentário `#` na mesma linha do comando, instalar com
 `uv sync --locked --extra dev`, testar com `python -m pytest` (e `uv pip`, não `python -m pip`, para
 mexer na venv), e nunca mandar imprimir arquivo de segredo.
@@ -97,6 +156,7 @@ O `README.md` de lá diz quando usar cada uma. As que valem sempre aqui:
 
 ## Memória entre sessões
 
-Há memória em `/root/.claude/projects/-root-LifeOs/memory/` com preferências de trabalho do dono
+Há memória na pasta do projeto do Claude de cada máquina: no VPS,
+`/root/.claude/projects/-root-LifeOs/memory/`; no PC, a do WSL, copiada do Mac na W1. Ela guarda preferências de trabalho do dono
 (fluxo de entrega, estilo de resumo, decisões de produto do Viking). Vale reler antes de assumir
 como ele prefere trabalhar — ela existe justamente porque este repo atravessa várias sessões.

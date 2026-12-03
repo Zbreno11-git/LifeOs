@@ -190,7 +190,7 @@ a auditoria que saiu dele estão em `docs/historico/` (entregues e respondidos; 
     `documentos` da resposta, a linha 📄), `servico.py` (as rotas `/documentos*`) e
     `terminal.py` (`viking documentos`: o arquivo conferido no Mac, só o nome sem a pasta sobe)
   - `casa/` — a ponte de casa da voz do estúdio (Sessão H1, D70), **no laptop de casa do dono**
-    (Debian, Home Assistant em Docker): `servidor.py` (HTTPS na rede de casa, só o aparelho, com
+    (Debian, Home Assistant em Docker; a W2 a leva ao WSL do PC, D78): `servidor.py` (HTTPS na rede de casa, só o aparelho, com
     o token dele em tempo constante como primeira instrução; a fala é aceita na hora, 202, e o
     aparelho pergunta `GET /estado`), `ponte.py` (o interruptor `input_boolean.viking_voz` do HA
     antes de tudo, fechado se o HA cair; ouvir no motor; o agente local do HA primeiro; só o
@@ -199,8 +199,8 @@ a auditoria que saiu dele estão em `docs/historico/` (entregues e respondidos; 
     `remoto.py` (as `/voz/*` com o token da `viking-casa@`, assinado pela chave deste laptop),
     `som.py` (`aplay`), `config.py` (a pasta `~/.config/viking-casa/`, 700/600, recusada se aberta)
     e `terminal.py` (`viking casa`). O firmware do aparelho mora em `firmware/viking-voz/`
-    (desde 2026-11-22; antes no git local do VPS), e se grava do Mac (`BRINGUP.md`, "No Mac"; a
-    pinagem em `ESQUEMA.md`); o `segredos.h` dele sai do `montar_segredos.sh` (o token e o
+    (desde 2026-11-22; antes no git local do VPS), e se grava do PC desde 2026-12-03 (`BRINGUP.md`,
+    "No PC"; antes, do Mac, "No Mac"; a pinagem em `ESQUEMA.md`); o `segredos.h` dele sai do `montar_segredos.sh` (o token e o
     certificado do laptop por SSH, nada impresso), e o teto da fala (30 s) fica preso ao `MAX_WAV`
     da ponte e do motor por `tests/test_firmware_voz.py`
   - `painel/` — o painel do Viking no PC (D77, Sessões P0–P6; `docs/painel/`): `servidor.py`
@@ -284,6 +284,9 @@ a auditoria que saiu dele estão em `docs/historico/` (entregues e respondidos; 
 - `.github/workflows/testes.yml` — CI a cada push: os portões de "Comandos" + `pip-audit` do lock;
   só leitura, sem segredo, actions por SHA (`tests/test_ci_workflow.py` prende isso).
 - `.git-blame-ignore-revs` — commits só de formatação, que o blame pula.
+- `.gitattributes` — fim de linha LF em tudo, também num clone feito no Windows, onde o Git vem com
+  `autocrlf=true` (D74). Com CRLF, os scripts bash quebram e as impressões do `buscar_libs.sh` não
+  batem. `git ls-files --eol` sem nenhum `w/crlf` é o portão.
 - `sessoes.md` — roadmap em sessões de ~1h30, com o bloco "▶️ Começar a próxima sessão por aqui".
 - `PROGRESSO.md` — estado da sessão em curso e "retomar aqui" (atualizado a cada etapa; é o que
   sobrevive a um `/compact`).
@@ -713,6 +716,14 @@ pedido de um token novo falha com `RefreshError` e nada chega ao motor; sem rein
 falando até o token vencer. O desligar imediato é o interruptor do HA (`input_boolean.viking_voz`),
 que a ponte confere antes de cada pedido. A ponte só registra o estado de cada fala, nunca o
 motivo do erro: para ver o motivo, `viking casa --conferir` no laptop (não gasta).
+
+**O `aplay` sai com 0 sem alto-falante.** A regra da aprovação pela voz confia no fim do tocador: a
+janela dos dois toques abre depois do último pedaço tocado. Em 2026-12-03 a Scarlett saiu do laptop e foi
+para o PC. Sem ela, o ALSA do laptop caiu no plugin do PulseAudio (`aplay -v` diz "ALSA <-> PulseAudio PCM
+I/O Plugin"), que toca numa saída vazia e sai com 0. A ponte registrou `fala: ok ha`, e o dono não ouviu
+nada. Nesse estado, uma proposta abriria a janela sem o dono ter ouvido. "O processo terminou bem" não
+prova que alguém ouviu. A W2 (D78) confere a saída de verdade antes de tocar, e uma saída vazia é
+`ErroDoSom`. Até lá, nenhuma aprovação pela voz.
 
 **No motor, o stdout e o stderr são o log do Cloud Run.** Um `print` do código de aprovação ali
 iria para o log, não ao dono. Por isso o que só o dono vê passa por `ao_dono.mostrar`, que no

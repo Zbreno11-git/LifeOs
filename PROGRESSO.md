@@ -5,9 +5,9 @@
 > sessão fecha, o que era narrativa vai para o diário, lição para `docs/erros.md`, decisão para
 > `docs/decisoes.md`, e este bloco passa a apontar para a próxima sessão.
 
-## ▶️ RETOMAR AQUI (W1/H2v1/W2) — 2026-12-03, ~17:45Z (14:45 de São Paulo) — antes de um compact; a W1 C5 fechou, o dia de uso corre
+## ▶️ RETOMAR AQUI (W1b/H2v1/W2) — 2026-12-03, 22:39Z (19:39 de São Paulo) — a W1 fechou; a W1b espera o dono; o dia de uso corre
 
-**Estado do repositório:** a árvore fica limpa depois do commit deste bloco ("Checkpoint: a W1 C5…"); HEAD =
+**Estado do repositório:** a árvore fica limpa depois do commit deste bloco ("W1 fechada: …"); HEAD =
 esse commit, igual ao remoto. Travas: nenhuma. **Execuções em background (as duas importam):**
 1. **O servidor da placa**, rodado por esta sessão, e não pela tarefa do Agendador: um `powershell.exe`
    que roda `C:\Users\<dono>\esp32-win\.venv\Scripts\python.exe rfc2217_local.py -v -p 4000 COM3`
@@ -28,18 +28,43 @@ esse commit, igual ao remoto. Travas: nenhuma. **Execuções em background (as d
 - **O laptop:** a ponte `viking-casa` ativa, no `dc99502`.
 - **O outro agente do PC** (o painel) segue pelo `handoff.md`. A P1 fechou; a dele é a P2.
 
-**Objetivo em curso:** fechar a W1 (C6: os docs), contar o dia de uso da H2v1 até o dono dormir, e deixar
-a W2 (a voz pelo PC, D78) pronta para abrir.
+**Atualização de 22:39Z (19:39 de São Paulo), depois de um compact:**
+- **A W1 fechou:** o C6 (os docs) foi no commit "W1 fechada: …"; o CI do SHA está registrado no `handoff.md`.
+- **A barra é 34 de 58,** contada na hora. A W1, a W1b e a W2 estavam fora do total de 55.
+- **A leitura do dia de uso:** 298 linhas de status, 0 ativações.
+- **O `pulseaudio-utils` está instalado** pelo dono (`paplay` e `pactl`, a versão 1:16.1). É o
+  pré-requisito do C2 da W2.
+- **O agente do painel espera a W1b** para o C5 da P2.
 
-**Próximo passo exato:** o **C6 da W1**, escrito sem tocar na placa:
-- `CLAUDE.md`, seção nova "Quando a sessão roda no PC" (a lista está no bloco da W1, "O que o C6 tem de
-  levar aos docs", e no "Não pode ser esquecido" abaixo);
-- `AGENTS.md` (o `.gitattributes`; `casa/` e o firmware gravam do PC);
-- `firmware/viking-voz/BRINGUP.md` "No PC";
-- a entrada no diário;
-- a barra: de 33 para **34 de 55** (a P1 já contou), avisando no `handoff.md` antes;
-- a tabela da W1 com o C6 ✅.
-Depois: os portões, o commit só desses arquivos, `git pull --rebase`, o push e o CI do SHA.
+**Objetivo em curso:** a **W1b, 1ª metade**: o `.env`, o `secrets/` e o `data/viking.db` do Mac no PC, e o
+`gcloud` com o login do dono. Ela destrava a P2. Junto dela: contar o dia de uso da H2v1 até o dono dormir.
+Depois, a W2.
+
+**A W1b, 1ª metade (o roteiro dado ao dono às 22:35Z; cada passo espera o anterior e o ok dele):**
+1. **O dono, no terminal do Mac:** o SSH do macOS não lê o `~/Desktop` (medido de novo hoje: "Operation not
+   permitted"). Por isso ele empacota os arquivos com
+   `cd ~/Desktop/LifeOs && test -f data/viking.db && sqlite3 data/viking.db ".backup data/w1b-viking.db" && COPYFILE_DISABLE=1 tar -czf ~/w1b.tgz .env secrets data/w1b-viking.db && rm data/w1b-viking.db && chmod 600 ~/w1b.tgz && cd ~ && shasum -a 256 w1b.tgz && tar -tzf w1b.tgz`,
+   e manda a saída: o sha256 e os nomes.
+2. **Eu, com o ok dele:**
+   - puxo o pacote com `ssh.exe mac 'cat w1b.tgz' < /dev/null` para o scratchpad;
+   - confiro o sha256 contra o dele;
+   - guardo o `data/viking.db` do PC (45.056 bytes, de 13:17 de São Paulo) como
+     `data/viking.db.pc-antes-w1b`;
+   - extraio no `~/LifeOs` sem abrir nada (o `.env` 600, o `secrets/` 700 com os arquivos 600, e o
+     `w1b-viking.db` vira `data/viking.db`);
+   - confiro os nomes com `grep -o '^[A-Z_]*=' .env`;
+   - apago o pacote do scratchpad e, com o ok dele, o `~/w1b.tgz` do Mac.
+3. **Eu, com o ok dele:** o `gcloud` no WSL pelo arquivo oficial, sem sudo, em `~/google-cloud-sdk`, com o
+   sha256 conferido.
+4. **O dono, no terminal do WSL:** `gcloud auth login` e `gcloud auth application-default login`. O
+   `nuvem/cliente.py` usa o `google.auth.default`, que é o ADC.
+5. **Eu, sem gastar:**
+   - `viking lembretes --nuvem` (só lê);
+   - `viking registro` (o banco copiado);
+   - o `.env` com o `VIKING_JEV_DIR` do Mac: o navegador fica para a 2ª metade.
+   Depois escrevo no `handoff.md` "W1b 1ª metade fechada", com o que foi provado.
+
+**Próximo passo exato:** esperar a saída do passo 1 do dono e o "vai" do passo 2.
 
 **Quando o dono avisar que vai dormir:**
 1. `pkill -f 'serial_log.py 43200'` (só a leitura; o servidor fica);
@@ -48,7 +73,7 @@ Depois: os portões, o commit só desses arquivos, `git pull --rebase`, o push e
 4. a mensagem ao Colab, para o dono colar;
 5. `sessoes.md` "### H2v1" e este bloco.
 
-**Checkpoints da W1:** C0–C5 ✅ · C6 ⬜. **Dia de uso:** 🔵 em curso. **W2:** plano escrito (`sessoes.md`,
+**Checkpoints da W1:** C0–C6 ✅ (fechada). **W1b 1ª metade:** passo 1 (o dono) ⬜. **Dia de uso:** 🔵 em curso. **W2:** plano escrito (`sessoes.md`,
 "Sessão W2"), nada construído.
 
 **Reler, nesta ordem:**
@@ -84,8 +109,7 @@ Depois: os portões, o commit só desses arquivos, `git pull --rebase`, o push e
 
 **Depende do dono:**
 - avisar quando for dormir (fecha a contagem);
-- a W1b (os segredos do Mac para o PC), com o ok dele, a cada passo;
-- `sudo apt install pulseaudio-utils` no WSL (o C2 da W2);
+- os passos 1 e 4 da W1b, e o ok dos passos 2 e 3;
 - as respostas de abertura da P2, que o outro agente pediu;
 - a data da H2c3.
 
@@ -354,7 +378,7 @@ lista de operações quebra o `registrar()` (o teste avisa antes). Nada custa di
 - `ls /dev/cu.usbmodem*` e `tail -3 ~/esp32-mac/logs/serve.log` → a placa servida em 127.0.0.1:4000.
 - `git log --oneline origin/master -5`: o Claude do PC pode ter comitado a W1 enquanto isso.
 
-## ▶️ W1 EM CURSO — o PC Windows como máquina principal (aberta em 2026-11-30, ~15:15Z, pelo Claude Code do PC, D74; o plano é a tabela do `sessoes.md`, "Sessão W1")
+## W1 FECHADA em 2026-12-03 — o PC Windows como máquina principal (aberta em 2026-11-30, ~15:15Z, pelo Claude Code do PC, D74; o plano é a tabela do `sessoes.md`, "Sessão W1")
 
 A **H2m2 segue aberta no Mac** (o bloco abaixo): o C5 daqui espera o C6 e o C7 dela, e o ok do dono.
 
@@ -370,7 +394,7 @@ A **H2m2 segue aberta no Mac** (o bloco abaixo): o C5 daqui espera o C6 e o C7 d
 | C3 | `serve.ps1` serve a XIAO; o WSL alcança a 4000; a rede de casa não | ✅ sem a placa, 2026-11-30: `~/esp32-win` (fora do repo) com venv (Python 3.12.10, `esptool` 5.4.0, `pyserial` 3.5), o `rfc2217_local.py` e o `.cfg` do Mac, e um `serve.ps1` (a COM pelo VID `303A` com o status OK, recomeça quando a placa some, `ESPTOOL_CFGFILE`, log com teto); uma tarefa no logon do usuário (Agendador), rodando. Com uma porta falsa (`loop://`): escuta só em `127.0.0.1:4000`; do WSL, `nc -z` conecta; pelo IP da rede de casa, recusado. O "servindo COMn" fica para o C5 |
 | C4 | as 4 impressões; `pio run -e xiao_s3` SUCCESS; o `nm -S` igual ao do Mac | ✅ 2026-11-30: o PlatformIO pelo instalador oficial (pediu o `python3-venv`: o sudo foi do dono), com o código igual ao do Mac (o sha256 dos `.py` ordenados, `1a3d9437…`; o "6.2.0.post1" é o `VERSION` de dentro do 6.2.0 do PyPI, que não tem um post1). `buscar_libs.sh` 2 rodadas com as 4 impressões do Mac; o `viking_v1/` e o `~/viking-wakeword/` do Mac (os 480 arquivos com o sha256 igual); `modelo.h` pelo `--so-modelo`; o `segredos.h` pelo `montar_segredos.sh` (o dono, nunca lido). `pio run -e xiao_s3 -j 4` do zero: SUCCESS, 0 avisos, **88.076 de RAM** (igual) e **1.354.324 de flash**, 128 a menos que o do Mac (1.354.452); os **9.191 pares (símbolo, tamanho) do `nm -S` iguais** aos do ELF do Mac (de 27/11, com o checkout dele em `ad1fa73`; o firmware não muda desde `a4d47bf`). Os 128 bytes estão fora dos símbolos: **não medido**; a hipótese é o caminho dos fontes nas strings dos asserts (o do Mac é mais longo) |
 | C5 | **ok do dono**, depois do C6 e do C7 da H2m2 → a placa no PC: PRONTO, a escuta, uma fala, um "Hey Viking" | ✅ 2026-12-03 (o "vai" e o ok de gravar do dono). A placa na USB do PC = COM3 (o `USB Serial Device`, VID 303A, status OK). Antes de gravar, o boot com o firmware do Mac: PRONTO e `escuta: ligada, limiar 0.950 (do modelo), arena 26540 bytes, modelo e3b2b546`. O v1 copiado do Mac pelo `ssh.exe mac` (o `ssh` do WSL é recusado pelo Mac): `.tflite` `e3b2b546…` e `.json` `f47e9f6f…` conferidos, 0 `._*` (o `COPYFILE_DISABLE=1` no `tar`). `gerar --so-modelo` pela `.venv` 3.12: sha novo, LIMIAR 950, JANELA 5, nada novo no `git status`. `pio run -e xiao_s3 -j 4`: SUCCESS, RAM 88.076, flash 1.354.324. `-t upload`: os 4 blocos com "Hash of data verified", SUCCESS em 94 s. Depois: PRONTO, `modelo e3b2b546`, a ponte `saude -> ok`. **A fala:** pelo botão chegou à ponte, `fala: ok ha` (o HA respondeu), **mas não se ouviu nada**: a Scarlett está no PC (ver o ▶️). **O "Hey Viking":** 14:35:55 de São Paulo, `media 253/255 = 0.992`. O serial do teste em `~/viking-wakeword/h2v1/serial_pc_passo7_2026-12-03.txt`. **O defeito do servidor da placa:** a tarefa do Agendador morre quando a placa reinicia (3 vezes, código `0xC000013A`, sem linha no log); o mesmo servidor rodado direto sobreviveu a 4 reinícios e à gravação |
-| C6 | os docs (`CLAUDE.md` "Quando a sessão roda no PC", `AGENTS.md`, o diário, a barra), commit, push, CI | ⬜ |
+| C6 | os docs (`CLAUDE.md` "Quando a sessão roda no PC", `AGENTS.md`, o diário, a barra), commit, push, CI | ✅ 2026-12-03: `CLAUDE.md` (o topo diz onde uma sessão roda; a seção nova "Quando a sessão roda no PC"; o terminal do PC em "Ao propor comandos"; a memória por máquina), `AGENTS.md` (o `.gitattributes`; `casa/` e o firmware a partir do PC; a armadilha nova do `aplay` que sai com 0 sem alto-falante), `BRINGUP.md` "No PC", a nota da skill `esp32-development`, o diário, `docs/erros.md` (classes 3 e 5), e a barra: **34 de 58** (o total contado na hora: a W1, a W1b e a W2 estavam fora dele). O commit e o CI do SHA estão no ▶️ do topo |
 
 **O que o C6 tem de levar aos docs (medido hoje):**
 - Sem `-j`, o `pio run` abre 16 compilações e o teto de 4 GB do WSL mata o `cc1plus` (o kernel registrou 6

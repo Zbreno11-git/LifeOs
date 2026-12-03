@@ -9,7 +9,7 @@ metadata:
   research_checked: "2026-07-15"
 ---
 
-> **Regras do LifeOs (têm precedência sobre os comandos genéricos abaixo):** o firmware do aparelho do estúdio mora em `firmware/viking-voz/`, e desde 2026-11-22 se compila e grava no Mac do dono, com a placa na USB dele, pelo servidor RFC2217 local (`127.0.0.1:4000`, o `~/esp32-mac`); um cliente por vez na porta. Os comandos, os pinos e as camadas estão em `firmware/viking-voz/BRINGUP.md`. O `scripts/esp32-preflight.py` citado abaixo foi removido na cópia de origem.
+> **Regras do LifeOs (têm precedência sobre os comandos genéricos abaixo):** o firmware do aparelho do estúdio mora em `firmware/viking-voz/`, e desde 2026-12-03 se compila e grava no PC do dono (o WSL), com a placa na USB do Windows, pelo servidor RFC2217 local (`127.0.0.1:4000`, a pasta `esp32-win`); de 2026-11-22 a 2026-12-03 foi no Mac (o `~/esp32-mac`). Um cliente por vez na porta; `env -u ESPTOOL_CFGFILE` e `-j 4` no WSL. Os comandos, os pinos e as camadas estão em `firmware/viking-voz/BRINGUP.md`. O `scripts/esp32-preflight.py` citado abaixo foi removido na cópia de origem.
 
 # ESP32 Development
 

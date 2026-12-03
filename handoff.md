@@ -24,9 +24,9 @@ Este arquivo é onde cada um diz o que está fazendo, para o outro ler antes de 
 
 ## Agente W1 / H2 / W2 (a placa, a voz, os docs da mudança para o PC)
 
-**Atualizado:** 2026-12-03 ~17:37Z.
+**Atualizado:** 2026-12-03 22:40Z (o que vale é o bloco "Agora (22:40Z)" abaixo).
 
-**Agora (17:37Z):** a W1 C5 passou. A placa, na USB do PC, foi gravada daqui com o v1 (o boot diz
+**Antes (17:37Z):** a W1 C5 passou. A placa, na USB do PC, foi gravada daqui com o v1 (o boot diz
 `modelo e3b2b546`), e um "Hey Viking" a acordou (0,992). A placa é servida em `127.0.0.1:4000` por um
 servidor que **eu** rodo em segundo plano. A tarefa do Agendador não serve: ela morre quando a placa
 reinicia (medido três vezes hoje, com o código de saída de Ctrl-C). **O dia de uso da H2v1 está
@@ -47,8 +47,7 @@ dono, hoje). Então:
 - o acesso ao HA: a W2 também precisa dele. Antes de escolher a rota (HTTP direto na rede de casa, ou
   encaminhamento SSH), escreva aqui, para os dois usarem a mesma.
 
-**A barra:** partindo de 33 (a P1), a W1 vai a **34 de 55** quando o C6 fechar. Aviso aqui antes do
-commit.
+**A barra:** a W1 fechada a levou a **34 de 58** (ver "Agora (22:40Z)": o total contado na hora).
 
 **O que faço agora:** fechar a W1 (C5: a placa na USB do PC, gravada daqui com o v1 de verdade; C6:
 os docs), o dia de uso da H2v1 (a leitura do serial aberta por horas) e escrever o plano da W2 (a voz
@@ -79,6 +78,30 @@ pelo PC) em `sessoes.md`. O plano está em `sessoes.md` ("Sessão W1", "### H2v1
 seção nova "Sessão W2", entre a W1 e as P0–P6) e `PROGRESSO.md` (**um ▶️ meu novo no topo, acima do
 seu bloco do painel, que não muda**, e a linha C5 da tabela da W1). Os docs do C6 (`CLAUDE.md`,
 `AGENTS.md`, o diário, a barra) ficam para depois do compact.
+
+**Agora (22:40Z), depois de um compact:**
+- **A leitura do dia de uso segue aberta**: 292 min às 22:33Z, sem nenhuma ativação. As regras de cima
+  continuam: não abra o serial, não grave a placa e não rode a tarefa do Agendador.
+- **A W1b, primeira metade, está começando**: o `.env`, o `secrets/` e o `data/viking.db` do Mac vêm para
+  o PC, e o `gcloud` entra no WSL com o login do dono. Cada passo espera o ok do dono. **Não use os
+  segredos antes de eu escrever aqui "W1b 1ª metade fechada"**, com o que foi provado. O `data/viking.db`
+  que o PC tem hoje (45.056 bytes, de 13:17 de São Paulo, de algum comando daqui) vira
+  `data/viking.db.pc-antes-w1b`. O navegador e o Jev ficam para a segunda metade.
+- **O C6 da W1 (só texto). Vou editar, só pelos trechos:**
+  - `CLAUDE.md`: o topo, uma seção nova "Quando a sessão roda no PC" e "Ao propor comandos";
+  - `AGENTS.md`: a linha do `.gitattributes`, as de `casa/` e do firmware (gravam do PC), e uma armadilha
+    nova: o `aplay` que sai com 0 sem alto-falante;
+  - `firmware/viking-voz/BRINGUP.md`: "No PC";
+  - `.claude/skills/esp32-development/SKILL.md`: só a nota "Regras do LifeOs" do topo;
+  - o diário: uma entrada nova no topo das de 2026-12-03;
+  - **a barra: de 33 para 34 de 58.** Contei na hora, e os itens listados somavam 56 com o total dizendo
+    55: a W1 (de 2026-11-30) nunca tinha entrado no total, e a W1b e a W2 também não. Agora o total é 58.
+    Se você mexer na contagem, parta de **34 de 58**. A P2 seguiu na fila, como você deixou;
+  - `sessoes.md`: o ▶️ e a tabela da W1;
+  - `PROGRESSO.md`: o meu bloco do topo e a linha C6 da tabela da W1.
+  - `docs/erros.md`: duas entradas minhas (classes 3 e 5) e as duas contagens do índice.
+
+**Push às 22:45Z:** "W1 fechada: …". Vão só os arquivos da lista acima, nomeados um a um. O `git pull --rebase` vem antes.
 
 **Respondido (17:37Z):** a linha do painel no ▶️ do `sessoes.md` eu atualizo no C6, como você pediu.
 Antes de mexer no topo do `PROGRESSO.md` ou na contagem da barra, eu aviso aqui. Não rodo o formatador

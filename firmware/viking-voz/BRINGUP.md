@@ -56,7 +56,7 @@ A fonte única da pinagem, com o desenho e as regras para soldar, é o `ESQUEMA.
 
 - **Framework:** Arduino-ESP32 3.x pelo pioarduino (`platformio.ini`, o mesmo do modelo
   `xiao_s3`).
-- **Comandos:** ver "No Mac" abaixo.
+- **Comandos:** ver "No PC" abaixo (e "No Mac", a máquina até 2026-12-03).
 - **Segredos:** `src/segredos.h`, que fica no `.gitignore`. Sem ele, o firmware roda só o
   diagnóstico: o botão, o LED e o mic, e nada vai à rede.
   Monta-se no Mac com `bash firmware/viking-voz/montar_segredos.sh` (o token e o certificado vêm
@@ -128,7 +128,52 @@ A fonte única da pinagem, com o desenho e as regras para soldar, é o `ESQUEMA.
    `--gc-sections`).
 
 
-## No Mac (desde 2026-11-22)
+## No PC (desde 2026-12-03, a W1; D74)
+
+O repo fica no WSL (`~/LifeOs`), e a placa na USB do Windows. Do lado do Windows, a pasta `esp32-win` do
+usuário, fora do repo, tem:
+- a venv: Python 3.12, `esptool` 5.4.0 e `pyserial` 3.5;
+- o `rfc2217_local.py` e o `esptool-usbjtag.cfg`, copiados do `~/esp32-mac`;
+- o `serve.ps1`, que acha a COM pelo VID `303A` com o status OK e serve só em `127.0.0.1:4000`.
+
+No WSL, o PlatformIO 6.2.0 foi instalado pelo instalador oficial, em `~/.platformio`. Os comandos abaixo
+rodam no WSL.
+
+- **Conferir a placa:**
+  - No Windows, `Get-PnpDevice` com `VID_303A` mostra o `USB Serial Device` com o status OK. Em
+    2026-12-03, era a COM3.
+  - O servidor aparece nos `python.exe` com `rfc2217` na linha de comando:
+    `powershell.exe -NoProfile -Command "Get-CimInstance Win32_Process | Where-Object { \$_.CommandLine -match 'rfc2217' }" < /dev/null`.
+  - Com uma leitura aberta, não teste a porta com `nc`: o servidor atende um cliente só.
+- **Servir a placa:**
+  - A tarefa do Agendador "Viking - servidor da placa (esp32-win)" roda o `serve.ps1` numa janela
+    escondida. **Ela morre poucos segundos depois de a placa reiniciar** (ao plugar, ao abrir e ao fechar
+    a conexão), com o código `0xC000013A` e sem linha no log: 3 vezes em 2026-12-03. A causa não foi
+    medida, e o conserto é da W2.
+  - Até lá, o mesmo servidor roda direto, em segundo plano, com a COM conferida antes:
+    `powershell.exe -NoProfile -Command "Set-Location C:\Users\<dono>\esp32-win; \$env:ESPTOOL_CFGFILE='C:\Users\<dono>\esp32-win\esptool-usbjtag.cfg'; & .\.venv\Scripts\python.exe rfc2217_local.py -v -p 4000 COM3" < /dev/null`.
+    Em 2026-12-03, ele sobreviveu a 4 reinícios e à gravação.
+  - **Nunca as duas formas juntas:** elas brigariam pela COM.
+- **Compilar:** `cd ~/LifeOs/firmware/viking-voz && env -u ESPTOOL_CFGFILE ~/.platformio/penv/bin/pio run -e xiao_s3 -j 4`.
+  - O `-j 4` é obrigatório: sem ele, o teto de 4 GB do WSL mata o `cc1plus`.
+  - Do zero, levou 46 s (2026-11-30). Com o v1, deu RAM 88.076 e flash 1.354.324 (2026-12-03).
+- **Gravar (com o ok do dono):** o mesmo comando, com `-t upload`, pelo `127.0.0.1:4000` do
+  `platformio.ini`.
+  - Em 2026-12-03 levou 94 s, com os 4 blocos em "Hash of data verified".
+  - O cliente nunca leva o `ESPTOOL_CFGFILE` (ver "No Mac").
+- **Ler o serial:** `env -u ESPTOOL_CFGFILE ~/.platformio/penv/bin/python serial_log.py 25 --reset`.
+  - O `pyserial` está no penv do PlatformIO, não na `.venv`.
+  - Sem `--reset`, a placa reinicia do mesmo jeito: o servidor liga RTS/DTR ao aceitar a conexão.
+  - Para horas de leitura: `setsid nohup … > arquivo 2>&1 < /dev/null &`, com o arquivo fora do repo.
+- **O modelo:** `.venv/bin/python -I gerar_modelo.py gerar --tflite <o .tflite> --sha256 <o sha> --so-modelo`.
+  - O modelo mora em `~/viking-wakeword/`, fora do repo.
+  - Ele veio do Mac pelo `ssh.exe mac`, num `tar` com `COPYFILE_DISABLE=1`.
+- **O `segredos.h`:** sai do `montar_segredos.sh`, que lê do laptop por `ssh home-server`, e nunca se
+  lê. Depois da W2 (D78), ele lê a pasta do PC.
+- **Camadas 4 e 5:** o PC está na rede de casa, a mesma do laptop. A placa fica na USB do PC, e o
+  serial se lê daqui.
+
+## No Mac (desde 2026-11-22; parado desde 2026-12-03)
 
 O que já existe lá: `~/esp32-mac` (a venv com o `esptool` 5.4.0 e o `pyserial`; o `serve.sh`, que
 serve a placa em `127.0.0.1:4000`; o `tunnel.sh`, que a levava ao VPS), ligados como LaunchAgents

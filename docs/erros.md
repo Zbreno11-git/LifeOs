@@ -18,9 +18,9 @@
 |---|---|---|---|
 | 1 | Comando para o Mac que não roda como escrito | 11 | cada linha só roda se a anterior deu certo (`&&`, ou `cd … || return`); caminho real `~/Desktop/LifeOs` (medido em 2026-11-21; antes estava anotado `~/LifeOs`), `git pull && git log --oneline -1` antes de tudo, URL com `?` entre aspas, `which python` depois do `source`, sem `#` na linha, `python -m`, nunca imprimir segredo |
 | 2 | Afirmei sem abrir o lugar onde estaria | 33 | *quem mediu isto, quando, com qual comando?* — e `grep`/`git log` antes de afirmar |
-| 3 | Estimei em vez de medir | 13 | medir no mesmo processo; nunca régua de caractere por token; medir a linha antes de quebrar; limite do terceiro lido antes de desenhar; medir o que um campo quer dizer, não só a forma |
+| 3 | Estimei em vez de medir | 14 | medir no mesmo processo; nunca régua de caractere por token; medir a linha antes de quebrar; limite do terceiro lido antes de desenhar; medir o que um campo quer dizer, não só a forma |
 | 4 | Teste que não separava o certo do errado | 34 | desfazer o conserto e ver **o** teste cair; dimensionar a entrada pela diferença, não pelo caso; `or` numa asserção = separar em dois testes; asserção de ausência só nos campos que poderiam carregar o dado |
-| 5 | A ferramenta fez outra coisa do que eu li | 20 | escapes gerados por script; varredura de caracteres de controle antes do commit; conferir a mudança no disco antes de ler um verde |
+| 5 | A ferramenta fez outra coisa do que eu li | 21 | escapes gerados por script; varredura de caracteres de controle antes do commit; conferir a mudança no disco antes de ler um verde |
 | 6 | Conserto que cobriu um ponto e não o vizinho | 21 | *onde mais esta falha pode nascer?* antes de dar por pronto |
 | 7 | Regra de reconhecimento desenhada pelo caso típico | 15 | antes da regra, listar por escrito os vizinhos legítimos e os disfarces, e testar os dois |
 | 8 | Comando que escreve com alcance maior que a mudança | 10 | formatador e afins só nos arquivos que eu editei, nomeados um a um; `--fix` nunca com `--select` de uma regra só; conferir com `git status` do repo inteiro depois; script que move ou grava: *e na segunda rodada?* |
@@ -433,6 +433,12 @@ desistiria de toda resposta em 2,3 s. Conserto: a ponte aceita na hora (202) e o
 ler a assinatura dela (o tipo também é um limite), e compilar todas as variantes, não só a que não
 usa o trecho.
 
+**2026-12-03 (W1, o checkpoint do C5) — a hora do bloco escrita de cabeça.** Escrevi "~17:50Z" no
+bloco do `PROGRESSO.md` e no `handoff.md`. O `date -u` dizia ~17:45Z. Corrigi antes do commit. No mesmo
+dia, o agente do painel errou do mesmo jeito, em 20 min. O que tem de novo: uma hora num documento de
+estado é um número como outro qualquer. Ela sai do `date -u` rodado na hora de escrever, nunca da conta
+de quanto tempo passou.
+
 ### 4. Teste que não separava o certo do errado
 
 **2026-09-20 — tools do Gemini sem argumento.** O `from __future__ import annotations` quebrava
@@ -790,6 +796,12 @@ ocupado (a rodada levou 154 s contra 70 s; sozinho, 3 de 3). Não era do C1, mas
 quando commitei. O que tem de novo: o resultado de um portão é a linha `N passed`/`failed`
 **procurada** (`grep -E "passed|failed"`), nunca o fim do arquivo nem o código de saída do
 invólucro.
+
+**2026-12-03 (W1, C5) — o log do servidor da placa saiu vazio.** Pus o servidor rodando em segundo plano,
+com a saída por `… | tr -d '\r' > arquivo`, para ver por que ele morria. O arquivo ficou com 0 bytes,
+porque o `tr` guarda a saída num buffer até o fim. Conferi pelos processos do Windows, que estavam de pé. O
+que tem de novo: num pipe para arquivo, um filtro intermediário também segura a saída, e não só o
+programa. Para ler ao vivo: `stdbuf -oL tr …`, ou o filtro fora do pipe, depois.
 
 ### 6. Conserto que cobriu um ponto e não o vizinho
 
