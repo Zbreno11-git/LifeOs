@@ -19,7 +19,7 @@
 | 1 | Comando para o Mac que não roda como escrito | 11 | cada linha só roda se a anterior deu certo (`&&`, ou `cd … || return`); caminho real `~/Desktop/LifeOs` (medido em 2026-11-21; antes estava anotado `~/LifeOs`), `git pull && git log --oneline -1` antes de tudo, URL com `?` entre aspas, `which python` depois do `source`, sem `#` na linha, `python -m`, nunca imprimir segredo |
 | 2 | Afirmei sem abrir o lugar onde estaria | 33 | *quem mediu isto, quando, com qual comando?* — e `grep`/`git log` antes de afirmar |
 | 3 | Estimei em vez de medir | 13 | medir no mesmo processo; nunca régua de caractere por token; medir a linha antes de quebrar; limite do terceiro lido antes de desenhar; medir o que um campo quer dizer, não só a forma |
-| 4 | Teste que não separava o certo do errado | 32 | desfazer o conserto e ver **o** teste cair; dimensionar a entrada pela diferença, não pelo caso; `or` numa asserção = separar em dois testes; asserção de ausência só nos campos que poderiam carregar o dado |
+| 4 | Teste que não separava o certo do errado | 34 | desfazer o conserto e ver **o** teste cair; dimensionar a entrada pela diferença, não pelo caso; `or` numa asserção = separar em dois testes; asserção de ausência só nos campos que poderiam carregar o dado |
 | 5 | A ferramenta fez outra coisa do que eu li | 20 | escapes gerados por script; varredura de caracteres de controle antes do commit; conferir a mudança no disco antes de ler um verde |
 | 6 | Conserto que cobriu um ponto e não o vizinho | 21 | *onde mais esta falha pode nascer?* antes de dar por pronto |
 | 7 | Regra de reconhecimento desenhada pelo caso típico | 15 | antes da regra, listar por escrito os vizinhos legítimos e os disfarces, e testar os dois |
@@ -642,6 +642,18 @@ tamanho do arquivo.
 0 problemas; a captura de 390 px mostrava a esfera com altura zero, atrás do topo (a página tinha
 altura fixa e o palco encolhia). Só vi porque olhei a imagem. A conferência passou a medir a caixa da
 esfera (altura e posição abaixo do topo), e a régua nova caiu antes do conserto.
+
+**2026-12-03 — a conferência do painel media duas larguras, e o defeito morava entre elas.** As
+capturas eram em 1920 e 390 px. Em 960–1100 px, a janela do Chrome na metade do monitor, que é como o
+dono usa um app, abrir um resumo empurrava a esfera para fora da tela e cobria a palavra do estado. Só
+apareceu quando o dono pediu um teste de cliques: o `scripts/painel_cliques.py` passa por 9 telas e acusa
+43 problemas no código antigo, 0 no novo. Uma tela se mede nos pontos de quebra do CSS e no tamanho em que
+o dono a usa, não só nos extremos.
+
+**2026-12-03 — "não troca com o mesmo HTML" dependia do relógio.** O passo novo da conferência esperava
+duas atualizações da faixa e exigia que a 2ª não trocasse nada. A demonstração diz "daqui a 1 h 50", então
+passou numa rodada e falhou na seguinte, quando o minuto virou entre as duas. A 2ª resposta passou a
+repetir a 1ª pelo `route`: a asserção de "igual" precisa de uma entrada igual de verdade.
 
 ### 5. A ferramenta fez outra coisa do que eu li
 

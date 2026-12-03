@@ -1866,10 +1866,12 @@ o repo quando o dono pede). **P0 fechada em 2026-12-03** (a marca e estes docs).
 
 ### P1 — o painel com dados de demonstração (~1h30; não precisa de segredo nem da placa)
 
-**Feita em 2026-12-03, falta só o dono usar** (C1 em `f5c2220`, C2–C4 em `409cbd0`): `viking painel --demo`
-no Chrome do PC; 113 testes do painel, 12 mutações mortas, a conferência renderizada com 0 problemas. A P1
-fecha quando o dono abrir, usar e disser se ajuda (o que mudar entra antes da P2). O Playwright roda pelo
-Chrome do Windows (CDP), não pelo Chromium do WSL (`AGENTS.md`, "Armadilhas").
+**✅ Fechada em 2026-12-03** (C1 em `f5c2220`, C2–C4 em `409cbd0`; o uso do dono em `102cabb`, `3a41d61` e
+`f8049bd`). O dono usou o `viking painel --demo` como app do Chrome ("me parece bom") e aprovou o ícone do
+capacete. O teste de cliques (`scripts/painel_cliques.py`, 9 telas) consertou a meia tela (960–1100 px), e a
+conferência exerce a faixa a cada 30 s. O resultado: 114 testes do painel, 14 mutações mortas e as duas
+conferências com 0 problemas. O Playwright roda pelo Chrome do Windows (CDP), não pelo Chromium do WSL
+(`AGENTS.md`, "Armadilhas").
 
 | C | Faz | ✅ Checkpoint | 🐞 Previsto → depurar |
 |---|---|---|---|

@@ -1046,6 +1046,34 @@ calendário passaram a fixar Brasília no dublê. 5 mutações novas, 5 mortas; 
 **Erro meu:** a rodada de mutações do conserto foi com o `timeout` da ferramenta (classe 6,
 segunda vez; terminou sem estrago).
 
+### 2026-12-03 — Painel P1 fechada: o dono usou, o teste de cliques e o ícone do capacete
+
+O dono abriu o painel como app do Chrome ("me parece bom") e pediu um ícone (um capacete viking com chifres)
+e um teste de cliques feito pelo agente. Commits `102cabb`, `3a41d61` e `f8049bd`, todos com CI `success`.
+
+- **A faixa a cada 30 s** foi exercida no Chrome do Windows: o passo 5 da conferência, 61 s reais, mediu os
+  pedidos aos 27,5 s e aos 55 s. A 1ª atualização troca os resumos e mantém o aberto; a 2ª, com o mesmo HTML,
+  não troca. Com o `painel.js` mutado, a conferência deu 3 problemas.
+- **O teste de cliques** (`scripts/painel_cliques.py`, 9 telas de 390 a 1920 px) achou entre 960 e 1100 px a
+  esfera empurrada para fora da tela e a palavra coberta ao abrir um resumo. A correção: até 1100 px a página
+  rola, com o espaço da barra reservado. Também entraram o Esc, que fecha, e o clique fora, que fecha na tela
+  larga. Resultado: 43 problemas no código antigo, 0 no novo.
+- **O ícone:**
+  - `icone.svg`, um capacete chapado na Líquen, que lê como capacete até 16 px;
+  - os PNGs de 192 e 512 px, de `scripts/painel_icones.py`, que reproduz os arquivos byte a byte;
+  - o `painel.webmanifest` e o `manifest-src 'self'` na CSP.
+
+  O atalho da área de trabalho seguia com o "V". O `.ico` estava certo, mas o Windows guardava pelo
+  caminho o "V" da 1ª instalação, sem manifesto. Com `"id": "/painel"`, o app ganhou outra pasta, e o dono
+  reinstalou e viu o capacete.
+- Portões: 3092 passed e 468 skipped; mypy, ruff, gitleaks e o lock limpos; 14 de 14 mutações do painel
+  mortas, 2 delas novas.
+- **Coordenação:** desde ~16:35Z outro agente trabalha no mesmo clone (W1 C5, H2v1, W2), pelo `handoff.md`.
+  Cada commit levou só os arquivos do painel, nomeados um a um.
+- Erros meus (classe 4):
+  - a conferência media as duas pontas e não a meia tela;
+  - o "não troca com o mesmo HTML" dependia do minuto.
+
 ### 2026-12-03 — Painel P1: o painel de demonstração no Chrome do PC
 
 **Por quê.** Com a marca fechada (P0), o dono instalou a `libatomic1` e pediu a P1: o painel de verdade,

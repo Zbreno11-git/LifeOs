@@ -5,82 +5,84 @@
 > sessão fecha, o que era narrativa vai para o diário, lição para `docs/erros.md`, decisão para
 > `docs/decisoes.md`, e este bloco passa a apontar para a próxima sessão.
 
-## ▶️ RETOMAR AQUI — 2026-12-03, ~16:30Z (13:30 de São Paulo) — Sessão P1 do painel: feita, falta o dono usar
+## ▶️ RETOMAR AQUI (painel) — 2026-12-03, ~17:05Z (14:05 de São Paulo) — a P1 fechou; a próxima é a P2
 
-**Em que sessão estamos:** a **P1 do painel do PC** (D77; `sessoes.md`, "Sessões P0–P6"), pelo Claude Code
-do PC (WSL). A P0 fechou em 2026-12-03 (`71e57d9`); a P1 tem C1–C4 feitos (`f5c2220`, `409cbd0`) e fecha
-quando o dono usar. Em paralelo, a **W1** espera o ok do dono para o C5 (o bloco "em espera" abaixo).
+**Em que sessão estamos:** entre sessões do **painel do PC** (D77; `sessoes.md`, "Sessões P0–P6"), pelo
+Claude Code do PC (WSL). A P0 e a **P1 fecharam em 2026-12-03**. A P1 teve o ok do dono ("pode fechar a P1",
+depois de reinstalar o app e ver o capacete). O dono pediu: **planejar e implementar a próxima sessão**,
+que é a **P2** (os dados de verdade, só leitura).
 
-**Estado do repositório:** árvore limpa · HEAD = o commit deste bloco (o anterior, `409cbd0`, a P1
-C2–C4) · travas: nenhuma · **execuções em background: nenhuma** (o servidor do painel e o Chrome de
-depuração `vk-cdp` foram parados no fim; a porta 8770 e a 9333 livres, medido). O Mac está parado.
+**Outro agente no mesmo clone** (W1 C5, o dia de uso da H2v1, o plano da W2). A coordenação é pelo
+`handoff.md` da raiz, que fica fora do git, com uma seção para cada agente. As regras:
+- reler a seção dele antes de mexer em qualquer coisa;
+- commit só dos próprios arquivos, nomeados um a um, nunca `git add -A`/`.`/`-a`/`stash`/`reset --hard`;
+- avisar no handoff antes de um push e antes de editar um doc compartilhado (e qual trecho);
+- a porta `127.0.0.1:4000`, a placa, é dele: não abrir o serial, não gravar.
 
-**O plano que guia (ler antes de agir):** `~/.claude/plans/mensagem-do-mac-referencias-floofy-valley-of-1a675742-8012-4722-9f62-684542de554b.md`
-(no PC, fora do repo: o briefing, P0–P6 e a verificação), espelhado em `sessoes.md` e na D77.
+**Estado do repositório:** HEAD = o commit deste bloco (o anterior, `f8049bd`, com CI `success`, run
+47157696190) · travas: nenhuma · a árvore limpa, fora o `handoff.md` (não versionado, de propósito).
+**Em segundo plano, de propósito:**
+- O `viking painel --demo` está no ar em 127.0.0.1:8770: o dono usa como app do Chrome. Ele foi iniciado com
+  `nohup` pelo agente, com o PID que aparecer na porta 8770 (`ss -ltnpH 'sport = :8770'`). Para parar, é
+  esse PID, nunca `pkill -f`. Ele cai se o WSL desligar, e aí o dono roda `viking painel --demo`.
+- O Chrome de depuração (`vk-cdp`, 9333) está parado.
 
-**Feito na P1 (medido 2026-12-03):**
-- `src/lifeos/painel/`: `fonte.py`, `demo.py`, `estado.py` (puro), `tela.py`, `servidor.py`, `estatico/`
-  (a esfera em canvas, o CSS só de tokens, as fontes OFL); `viking painel --demo [--porta N]`; o extra
-  `painel` e o painel no mypy.
-- 113 testes do painel (`tests/test_painel_estado.py`, `tests/test_painel_servidor.py`); a suíte em
-  `3090 passed, 469 skipped`; 12 mutações `painel`, 12 mortas pelo teste esperado.
-- Ao vivo no PC: 200 local, 403 com `Host` de fora, 405 no POST; pelo IP da rede de casa e pelo do
-  Tailscale, conexão recusada; `scripts/painel_conferir.py` (o Playwright pelo Chrome do Windows) com 0
-  problemas: a palavra de cada estado entre 5,22 e 15,30:1, o Tab no primeiro resumo com contorno, o
-  Enter abre, a esfera parada com movimento reduzido, o celular sem rolagem lateral e com a esfera
-  visível, o console sem erro. Capturas em `~/viking-painel/capturas/` (fora do repo).
-- O lock da abertura (`60e9172`): uvicorn 0.55.0 e mais 3; o `authlib` saiu, e com ele 4 casos do
-  `test_lock` (2981 → 2977 antes do painel, nenhuma falha).
+**O plano que guia:** `~/.claude/plans/mensagem-do-mac-referencias-floofy-valley-of-1a675742-8012-4722-9f62-684542de554b.md`
+(fora do repo: o briefing, P0–P6, a verificação e as seções "Estado"), espelhado em `sessoes.md` e na D77.
 
-**Próximo passo exato:** o dono roda `viking painel --demo` no WSL (`cd ~/LifeOs && source .venv/bin/activate`
-antes) e abre `http://127.0.0.1:8770` no Chrome do Windows; o que ele disser que complica ou falta vira
-ajuste da P1 (commit "Painel: …"), e a P1 fecha (sessoes.md, diário, barra). Depois: a **P2** espera a
-**W1b** (os segredos no PC) e a **P3** o **C5 da W1**, os dois com o ok do dono; a P4 (agir e aprovar)
-não depende de nada além da P2.
+**A P1, medido em 2026-12-03** (o detalhe está no diário, "Painel P1 fechada"):
+- os commits `f5c2220`, `409cbd0`, `102cabb`, `3a41d61` e `f8049bd`, todos com CI `success`;
+- 114 testes do painel; a suíte em 3092 passed e 468 skipped; 14 de 14 mutações do painel mortas;
+- `scripts/painel_conferir.py` com 0 problemas (contraste, foco, celular, movimento reduzido e a faixa a
+  cada 30 s, em 61 s reais);
+- `scripts/painel_cliques.py` com 0 problemas em 9 telas (43 no código antigo);
+- o ícone do capacete (`icone.svg`, os PNGs de `scripts/painel_icones.py`), o `painel.webmanifest` com
+  `"id": "/painel"` e o `manifest-src 'self'`.
 
-**Dívidas em aberto (nenhuma bloqueia):**
-- O painel instalado como app do Chrome ("Instalar página como app") não foi testado: é um clique do dono.
-- ~~A faixa a cada 30 s não exercida no navegador~~ **fechada em 2026-12-03 ~16:35Z:** a conferência
-  ganhou o passo 5 (61 s no relógio de verdade). Os pedidos saíram aos 27,5 s e aos 55 s, contados a
-  partir do fim do carregamento. O 1º trocou os resumos com o "casa" aberto e ainda aberto; o 2º, com o
-  mesmo HTML, não trocou. Com o `painel.js` mutado (sem preservar o aberto e sem comparar com o último),
-  a régua deu 3 problemas. 0 problemas no código de verdade.
-- `~/viking-painel/RETOMAR.md` apagado (era só um ponteiro para este bloco); `~/viking-painel/venv` é a
-  do Playwright e fica.
-- **O dono usou (2026-12-03 ~16:40Z):** "me parece bom". Funcionou como app do Chrome, mas sem ícone e
-  com um favicon fraco. Pediu um capacete viking com chifres e um teste de cliques feito pelo agente.
-  Feito:
-  - **O teste de cliques**, `scripts/painel_cliques.py`, em 9 telas de 390 a 1920 px. Ele achou dois
-    defeitos em 960–1100 px (a janela na metade do monitor):
-    - a esfera era empurrada para fora da tela ao abrir um resumo;
-    - a palavra do estado ficava coberta.
-
-    A correção: até 1100 px a página rola, com o espaço da barra reservado. Também entraram o Esc, que
-    fecha, e o clique fora, que fecha na tela larga. Medido: 43 problemas no código antigo e 0 no novo.
-  - **O ícone:** `icone.svg`, os PNGs de 192 e 512 px gerados por `scripts/painel_icones.py`, o
-    `painel.webmanifest` e o `manifest-src 'self'` na CSP. Com o Chrome do Windows por CDP, o manifesto foi
-    lido sem erro.
-  - Portões: 3092 passed e 468 skipped; mypy, ruff, gitleaks e o lock limpos; 14 de 14 mutações do
-    painel mortas.
-  - **Falta o dono:** reinstalar o app, para ele pegar o ícone, e dar o ok para fechar a P1.
-  - O atalho da área de trabalho seguia com o "V" mesmo depois de reinstalar. O `.ico` estava certo
-    (medido: o capacete em 13 tamanhos), mas tinha sempre o mesmo caminho, e o Windows guardava pelo
-    caminho o "V" da 1ª instalação, feita sem manifesto. A correção: `"id": "/painel"` no manifesto, que
-    dá ao app outra pasta e outro `.ico`. O Chrome resolveu o id para `http://127.0.0.1:8770/painel`.
-- **Desde ~16:35Z, outro agente trabalha no mesmo clone** (a W1 C5, a H2v1, o plano da W2): a coordenação
-  é pelo `handoff.md` da raiz (cada um, a sua seção). Commit só dos próprios arquivos, nomeados um a um.
+**Próximo passo exato:** abrir a **Sessão P2** com a skill `software-build`.
+1. Ler a seção "P2" do `sessoes.md` e as partes do código que ela usa:
+   - `nuvem/cliente.py` (o que o `viking lembretes --nuvem` usa);
+   - `calendar/service.por_data`;
+   - `casa/config.py` (a régua da pasta 700/600);
+   - o `Protocol` em `painel/fonte.py`.
+2. **Conferir se a W1b fechou** (o handoff e o bloco da W1 abaixo). A W1b põe os segredos no PC e é do
+   outro agente, com o ok do dono.
+3. Fazer ao dono, numa rodada, as perguntas da P2:
+   - quais aparelhos do HA entram na lista fixa;
+   - se ele cria o usuário **não admin** do HA para o painel;
+   - o que o resumo "aparelho" mostra antes da P3.
+4. Escrever o plano C1–C4 na seção "P2" do `sessoes.md`, só esse trecho, e no arquivo do plano.
+5. Implementar primeiro o que não pede segredo, com dublês:
+   - a fonte de verdade atrás do `Protocol`, por exemplo `painel/real.py`;
+   - o cliente do HA só para `GET /api/states` de uma lista fixa;
+   - a pasta `~/.config/viking-painel/` (700/600);
+   - `viking painel` sem `--demo` lendo a fonte real.
+6. **Medir ao vivo só depois da W1b**, sem gastar nada: `viking lembretes --nuvem` já lê, e a agenda é
+   local.
 
 **Não pode ser esquecido:**
-- Só 127.0.0.1 (nunca todas as interfaces); só `GET` na V1; todo texto de fonte escapado em `tela.py`.
-- `docs/painel/tokens.css` é a fonte única: o `estatico/tokens.css` é cópia exata (um teste confere).
-- Playwright: só pelo Chrome do Windows (CDP 9333, perfil `vk-cdp`), e `wait_for_function` com texto é
-  recusado pela CSP do painel (`AGENTS.md`, "Armadilhas").
-- Para parar um processo, nunca `pkill -f` com um texto que o próprio comando contém (erros, classe 8).
+- Só 127.0.0.1, nunca todas as interfaces; só `GET` até a P4; todo texto de fonte escapado em `tela.py`. Uma
+  seção fora do ar aparece **alta**, nunca vazia (`estado.py`).
+- O endereço e o token do HA nunca vão ao repo nem ao log. O token é de um usuário **não admin**, criado pelo
+  dono.
+- Nada de W1 C5, W1b, `casa/`, `firmware/` ou placa sem o ok do dono. A P3 também espera o C5 da W1.
+- `docs/painel/tokens.css` é a fonte única dos tokens. Os PNGs do ícone saem do `icone.svg` pelo
+  `scripts/painel_icones.py`.
+- O Playwright só pelo Chrome do Windows (CDP 9333, perfil `vk-cdp`; `AGENTS.md`, "Armadilhas"). Para parar
+  esse Chrome, só os `chrome.exe` com `vk-cdp` na linha de comando, por um `.ps1` (o `Get-CimInstance`
+  com `-Filter` inline se quebra nas aspas). Para parar um processo, nunca `pkill -f` (erros, classe 8).
+- Uma tela se mede nos pontos de quebra do CSS (560 e 1100 px) e na meia tela (960), não só nos extremos
+  (erros, classe 4).
 
-**Depende do dono:** usar o painel e dizer se ajuda (fecha a P1); o ok da W1 C5 e da W1b.
+**Depende do dono:** o ok da W1b (destrava a P2 ao vivo) e o do C5 (destrava a P3); as respostas da P2 sobre
+o HA.
 
-**Antes de confiar neste bloco, confira:** `git status` limpo e o HEAD igual ao `origin/master`, com o CI do
-SHA em `success`; `ss -ltn | grep -E ':8770|:9333'` vazio; `ls ~/viking-painel`.
+**Antes de confiar neste bloco, confira:**
+- `git status` só com o `handoff.md` não versionado;
+- o HEAD igual ao `origin/master` (o commit deste bloco, ou mais novo do outro agente), com o CI do SHA em
+  `success`;
+- `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8770/` dá 200 (o painel do dono no ar);
+- a seção "Agente W1" do `handoff.md` lida.
 
 ## (atendido) RETOMAR AQUI — 2026-12-03, ~15:50Z (12:50 de São Paulo) — o painel do PC: a P0 fechou, a P1 é a próxima
 
