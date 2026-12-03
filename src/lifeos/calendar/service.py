@@ -69,6 +69,12 @@ class MudouDesdeOPedido(ErroCalendario):
     codigo = "mudou_desde_o_pedido"
 
 
+class SemLogin(ErroCalendario):
+    """Não há token da agenda que valha agora, e quem pediu não pode abrir o login (o painel)."""
+
+    codigo = "sem_login"
+
+
 class FalhaDaApi(ErroCalendario):
     codigo = "falha_api"
 
@@ -309,14 +315,19 @@ def proximos(max_results: int = 10) -> Eventos:
     return Eventos([_evento_de(item) for item in resposta.get("items", [])], completa=True)
 
 
-def por_data(data_inicio: str, data_fim: str | None = None) -> Eventos:
+def por_data(data_inicio: str, data_fim: str | None = None, *, sem_login: bool = False) -> Eventos:
+    """`sem_login`: usa só o token salvo (renovado em silêncio) e levanta `SemLogin` em vez de abrir
+    o navegador. É o que o painel do PC usa: um pedido da página não pode pendurar num login."""
     # A janela é validada antes de abrir o serviço: data inválida não chega a chamar a API.
     try:
         time_min, time_max = _janela(data_inicio, data_fim)
     except ValueError as exc:
         raise EntradaInvalida(str(exc), campo="data") from exc
+    servico = get_calendar_service_sem_login() if sem_login else get_calendar_service()
+    if servico is None:
+        raise SemLogin("falta o login da agenda neste computador")
     return _listar(
-        get_calendar_service(),
+        servico,
         timeMin=time_min,
         timeMax=time_max,
         singleEvents=True,

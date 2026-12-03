@@ -7,6 +7,9 @@ Três réguas, testadas em `tests/test_painel_servidor.py`:
   fora que aponte um nome de DNS para 127.0.0.1 (DNS rebinding) não lê nada;
 - **só rotas `GET`** na V1; agir pela tela é a P4, com outra decisão.
 
+As rotas são funções **síncronas** de propósito (P2): o Starlette as roda numa thread, e uma fonte
+lenta (o Google, o motor, o HA) não trava o laço que atende os outros pedidos.
+
 Todo pedido sai com a CSP `script-src 'self'` (nada inline, nada de CDN), `nosniff`, sem referrer e
 sem frame; o que muda a cada pedido sai com `no-store`.
 
@@ -94,16 +97,16 @@ def _sem_cache(resposta: Response) -> Response:
     return resposta
 
 
-async def inicio(request: Request) -> Response:
+def inicio(request: Request) -> Response:
     html = tela.pagina(_painel(request), demo=request.app.state.demo)
     return _sem_cache(HTMLResponse(html))
 
 
-async def faixa(request: Request) -> Response:
+def faixa(request: Request) -> Response:
     return _sem_cache(HTMLResponse(tela.faixa(_painel(request))))
 
 
-async def agora(request: Request) -> Response:
+def agora(request: Request) -> Response:
     """O que muda a cada segundo: a esfera e a hora. A P3 troca a voz por um canal da ponte."""
     instante: datetime = request.app.state.relogio()
     voz, palavra = estado.esfera(estado.ler_voz(request.app.state.fonte))

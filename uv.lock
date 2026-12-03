@@ -1113,6 +1113,7 @@ nuvem = [
     { name = "uvicorn", marker = "sys_platform == 'linux'" },
 ]
 painel = [
+    { name = "requests" },
     { name = "starlette" },
     { name = "uvicorn" },
 ]
@@ -1132,6 +1133,7 @@ requires-dist = [
     { name = "pytest", marker = "extra == 'dev'" },
     { name = "python-dotenv" },
     { name = "requests", marker = "extra == 'casa'" },
+    { name = "requests", marker = "extra == 'painel'" },
     { name = "ruff", marker = "extra == 'dev'" },
     { name = "starlette", marker = "sys_platform == 'linux' and extra == 'nuvem'" },
     { name = "starlette", marker = "extra == 'casa'" },

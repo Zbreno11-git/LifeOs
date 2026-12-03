@@ -19,6 +19,8 @@ from datetime import date, datetime
 
 from lifeos.painel.fonte import (
     ESTADOS_DA_VOZ,
+    VOZ_DESLIGADA,
+    VOZ_SEM_RESPOSTA,
     Aparelho,
     Compromisso,
     Dispositivo,
@@ -282,21 +284,51 @@ def _casa(casa: list[Dispositivo] | Fora) -> Resumo:
 def _aparelho(aparelho: Aparelho | Fora) -> Resumo:
     if isinstance(aparelho, Fora):
         return _fora("aparelho", "Aparelho", aparelho)
-    if aparelho.ponte:
+    itens = [
+        Item("Ponte de casa", "respondeu")
+        if aparelho.ponte
+        else Item("Ponte de casa", "não respondeu", alerta=True)
+    ]
+    if aparelho.interruptor:
+        itens.append(
+            Item(
+                "Interruptor da voz",
+                aparelho.interruptor,
+                alerta=aparelho.interruptor == VOZ_SEM_RESPOSTA,
+            )
+        )
+    if not aparelho.ponte:
+        return Resumo(
+            "aparelho",
+            "Aparelho",
+            f"{aparelho.nome} sem resposta",
+            "a ponte de casa não respondeu",
+            alerta=True,
+            itens=tuple(itens),
+        )
+    if aparelho.interruptor == VOZ_DESLIGADA:
+        return Resumo(
+            "aparelho",
+            "Aparelho",
+            "Voz desligada",
+            "o interruptor da voz está desligado",
+            itens=tuple(itens),
+        )
+    if aparelho.interruptor == VOZ_SEM_RESPOSTA:
         return Resumo(
             "aparelho",
             "Aparelho",
             f"{aparelho.nome} ligado",
-            aparelho.detalhe or "a ponte respondeu",
-            itens=(Item("Ponte de casa", "respondeu"),),
+            "sem resposta do interruptor da voz",
+            alerta=True,
+            itens=tuple(itens),
         )
     return Resumo(
         "aparelho",
         "Aparelho",
-        f"{aparelho.nome} sem resposta",
-        "a ponte de casa não respondeu",
-        alerta=True,
-        itens=(Item("Ponte de casa", "não respondeu", alerta=True),),
+        f"{aparelho.nome} ligado",
+        aparelho.detalhe or "a ponte respondeu",
+        itens=tuple(itens),
     )
 
 

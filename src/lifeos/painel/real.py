@@ -1,0 +1,201 @@
+"""A fonte de verdade do painel (D77, P2): os dados do dono, **só lidos**.
+
+- **A agenda:** `calendar.service.por_data(dia, sem_login=True)`, com o token da agenda deste PC. O
+  painel nunca abre o login do Google (um pedido da página ficaria pendurado).
+- **Os lembretes e as tarefas:** `nuvem.cliente.lembretes_pendentes()`, o `GET /lembretes` do motor
+  (o que o `viking lembretes --nuvem` usa). Tarefa = lembrete sem prazo (D77).
+- **A casa:** o HA, só os aparelhos da lista fechada do `painel.json` (`ha.py`).
+- **O aparelho:** a ponte de casa responde (`GET /saude` **sem token**: qualquer resposta HTTP, o 401
+  inclusive, prova que ela está de pé; o painel não guarda o token do aparelho) e o interruptor da
+  voz no HA.
+- **A voz:** até a P3 não há estado de verdade. "pronto" com a ponte de pé e o interruptor ligado,
+  "desligado" quando não, e nunca "ouvindo", "pensando" ou "falando" (`voz_de`).
+
+Cada falha vira `FonteFora` com um **texto fixo** daqui: o endereço, o token e o erro cru nunca vão
+à tela nem ao log. Nada aqui escreve: `tests/test_painel_real.py` lê o código de `painel/`.
+
+Pode ter `from __future__ import annotations`: nada daqui é tool do Gemini.
+"""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import Callable
+from datetime import date, datetime, tzinfo
+from typing import Any
+
+from lifeos.painel import config as pasta_do_painel
+from lifeos.painel.config import Config
+from lifeos.painel.fonte import (
+    VOZ_DESLIGADA,
+    VOZ_LIGADA,
+    VOZ_SEM_RESPOSTA,
+    Aparelho,
+    Compromisso,
+    Dispositivo,
+    FonteFora,
+    Lembrete,
+)
+from lifeos.painel.ha import HA, HAFora
+
+log = logging.getLogger("viking.painel")
+
+PRAZO_DA_PONTE_S = 3.0
+NOME_DO_APARELHO = "Estúdio"
+
+AGENDA_SEM_LOGIN = "falta o login da agenda neste PC"
+AGENDA_FORA = "a agenda não respondeu"
+AGENDA_ESTRANHA = "a agenda respondeu num formato inesperado"
+NUVEM_SEM_CONFIG = "falta configurar a nuvem neste PC"
+NUVEM_FORA = "a nuvem não respondeu"
+FALTA_PREPARAR = "falta configurar: viking painel --preparar"
+PASTA_RECUSADA = "a pasta do painel foi recusada: viking painel --conferir"
+FALTA_A_PONTE = "falta o endereço da ponte: viking painel --preparar"
+VOZ_SEM_SINAL = "sem resposta do interruptor da voz"
+
+
+def voz_de(aparelho: Aparelho) -> str:
+    """O estado da esfera antes da P3, a partir do aparelho lido. Só "pronto" ou "desligado"."""
+    if not aparelho.ponte or aparelho.interruptor == VOZ_DESLIGADA:
+        return "desligado"
+    if aparelho.interruptor != VOZ_LIGADA:
+        raise FonteFora(VOZ_SEM_SINAL)
+    return "pronto"
+
+
+def _instante(texto: Any, fuso: tzinfo) -> datetime:
+    momento = datetime.fromisoformat(texto)  # TypeError/ValueError: quem chama trata
+    return momento if momento.tzinfo is not None else momento.replace(tzinfo=fuso)
+
+
+def compromisso(evento: Any, fuso: tzinfo) -> Compromisso:
+    """Um `calendar.service.Evento` no formato do painel. Um evento que não dá para ler derruba a
+    seção (alto), em vez de sumir da lista."""
+    try:
+        if evento.dia_inteiro:
+            dia = date.fromisoformat(evento.inicio)
+            return Compromisso(
+                str(evento.titulo),
+                datetime(dia.year, dia.month, dia.day, tzinfo=fuso),
+                dia_inteiro=True,
+            )
+        return Compromisso(
+            str(evento.titulo),
+            _instante(evento.inicio, fuso),
+            _instante(evento.fim, fuso) if evento.fim else None,
+        )
+    except (TypeError, ValueError, AttributeError):
+        raise FonteFora(AGENDA_ESTRANHA) from None
+
+
+class Real:
+    def __init__(
+        self,
+        *,
+        fuso: tzinfo,
+        eventos_do_dia: Callable[[str], list[Any]],
+        pendentes: Callable[[], list[Any]],
+        carregar: Callable[[], Config],
+        http: Any,
+        nuvem_configurada: Callable[[], bool] = lambda: True,
+    ):
+        self._fuso = fuso
+        self._eventos_do_dia = eventos_do_dia
+        self._pendentes = pendentes
+        self._carregar = carregar
+        self._http = http
+        self._nuvem_configurada = nuvem_configurada
+
+    # --- a agenda --------------------------------------------------------------------------------
+
+    def agenda(self, dia: date) -> list[Compromisso]:
+        from lifeos.calendar.service import SemLogin
+
+        try:
+            eventos = self._eventos_do_dia(dia.isoformat())
+        except SemLogin:
+            raise FonteFora(AGENDA_SEM_LOGIN) from None
+        except Exception as exc:  # noqa: BLE001 - o erro cru do Google traz o projeto: só a classe
+            log.error("painel: a agenda falhou: %s", type(exc).__name__)
+            raise FonteFora(AGENDA_FORA) from None
+        return [compromisso(evento, self._fuso) for evento in eventos]
+
+    # --- os lembretes ----------------------------------------------------------------------------
+
+    def lembretes(self) -> list[Lembrete]:
+        if not self._nuvem_configurada():
+            raise FonteFora(NUVEM_SEM_CONFIG)
+        try:
+            abertos = self._pendentes()
+        except Exception as exc:  # noqa: BLE001 - idem: só a classe vai ao log
+            log.error("painel: os lembretes falharam: %s", type(exc).__name__)
+            raise FonteFora(NUVEM_FORA) from None
+        return [Lembrete(str(r.title), r.due_at) for r in abertos]
+
+    # --- a casa e o aparelho ---------------------------------------------------------------------
+
+    def _config(self) -> Config:
+        try:
+            return self._carregar()
+        except pasta_do_painel.SemConfig:
+            raise FonteFora(FALTA_PREPARAR) from None
+        except pasta_do_painel.ConfigInsegura:
+            raise FonteFora(PASTA_RECUSADA) from None
+
+    def _ha(self, cfg: Config) -> HA:
+        permitidos = frozenset({e.id for e in cfg.entidades} | {cfg.interruptor})
+        return HA(cfg.ha_url, cfg.ha_token, permitidos, self._http)
+
+    def casa(self) -> list[Dispositivo]:
+        cfg = self._config()
+        ha = self._ha(cfg)
+        try:
+            return [Dispositivo(e.nome, ha.estado(e.id)) for e in cfg.entidades]
+        except HAFora as exc:
+            raise FonteFora(str(exc)) from None
+
+    def _ponte_responde(self, cfg: Config) -> bool:
+        try:
+            self._http.get(
+                f"{cfg.ponte_url}/saude",
+                timeout=PRAZO_DA_PONTE_S,
+                verify=cfg.ponte_certificado or True,
+                allow_redirects=False,
+            )
+        except Exception:  # noqa: BLE001 - fora do ar, ou o certificado não é o dela
+            return False
+        return True
+
+    def aparelho(self) -> Aparelho:
+        cfg = self._config()
+        if not cfg.ponte_url:
+            raise FonteFora(FALTA_A_PONTE)
+        try:
+            ligado = self._ha(cfg).estado(cfg.interruptor)
+        except HAFora:
+            ligado = None
+        interruptor = (
+            VOZ_LIGADA if ligado else (VOZ_DESLIGADA if ligado is False else VOZ_SEM_RESPOSTA)
+        )
+        return Aparelho(NOME_DO_APARELHO, ponte=self._ponte_responde(cfg), interruptor=interruptor)
+
+    def voz(self) -> str:
+        return voz_de(self.aparelho())
+
+
+def de_verdade(fuso: tzinfo) -> Real:
+    """A fonte ligada às coisas de verdade deste PC. Importa aqui o que o `--demo` não precisa."""
+    import requests
+
+    from lifeos import config
+    from lifeos.calendar import service as agenda
+    from lifeos.nuvem import cliente
+
+    return Real(
+        fuso=fuso,
+        eventos_do_dia=lambda dia: agenda.por_data(dia, sem_login=True),
+        pendentes=cliente.lembretes_pendentes,
+        carregar=pasta_do_painel.carregar,
+        http=requests,
+        nuvem_configurada=lambda: bool(config.NUVEM_URL and config.NUVEM_PROJETO),
+    )

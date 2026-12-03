@@ -569,12 +569,9 @@ def _lembretes(args: argparse.Namespace) -> int:
 
 
 def _painel(args) -> int:
-    if not args.demo:
-        print(
-            "O painel com os seus dados chega na P2 (depois dos segredos no PC). "
-            "Por enquanto: viking painel --demo",
-            file=sys.stderr,
-        )
+    """O painel do PC (D77). Sem opção: os dados de verdade, só lidos (P2). `--demo`: inventados."""
+    if sum((args.demo, args.preparar, args.conferir)) > 1:
+        print("Escolha um só: --demo, --preparar ou --conferir.", file=sys.stderr)
         return 2
     if not 1024 <= args.porta <= 65535:
         print("A porta tem de estar entre 1024 e 65535.", file=sys.stderr)
@@ -582,13 +579,43 @@ def _painel(args) -> int:
     from datetime import datetime
 
     from lifeos import config
-    from lifeos.painel import servidor
-    from lifeos.painel.demo import Demo
 
     def relogio() -> datetime:
         return datetime.now(config.TIMEZONE)
 
-    servidor.servir(Demo(relogio), relogio, demo=True, porta=args.porta)
+    if args.preparar:
+        num_terminal = sys.stdin.isatty() and sys.stdout.isatty()
+        if not num_terminal:
+            print("O --preparar pergunta o token: só num terminal interativo.", file=sys.stderr)
+            return 2
+        import getpass
+
+        import requests
+
+        from lifeos.painel import terminal
+
+        return terminal.preparar(
+            perguntar=input, segredo=getpass.getpass, dizer=print, http=requests
+        )
+
+    from lifeos.painel import real
+
+    if args.conferir:
+        from lifeos.painel import terminal
+
+        return terminal.conferir(real.de_verdade(config.TIMEZONE), relogio().date(), print)
+
+    from lifeos.painel import servidor
+
+    if args.demo:
+        from lifeos.painel.demo import Demo
+
+        servidor.servir(Demo(relogio), relogio, demo=True, porta=args.porta)
+        return 0
+    from lifeos.painel.cache import ComCache
+
+    fonte = ComCache(real.de_verdade(config.TIMEZONE), real.voz_de)
+    servidor.servir(fonte, relogio, demo=False, porta=args.porta)
     return 0
 
 
@@ -793,10 +820,21 @@ def main() -> None:
         help="Com --preparar: outro nome ou IP do laptop no certificado (além de <host>.local)",
     )
     painel_cli = subparsers.add_parser(
-        "painel", help="O painel do Viking no navegador deste PC (só 127.0.0.1; --demo na P1)"
+        "painel",
+        help="O painel do Viking no navegador deste PC (só 127.0.0.1): os seus dados, só lidos",
     )
     painel_cli.add_argument(
-        "--demo", action="store_true", help="Com dados de demonstração (os de verdade chegam na P2)"
+        "--demo", action="store_true", help="Com dados de demonstração, sem tocar em nada seu"
+    )
+    painel_cli.add_argument(
+        "--preparar",
+        action="store_true",
+        help="Pergunta o Home Assistant e os aparelhos e grava ~/.config/viking-painel/ (700/600)",
+    )
+    painel_cli.add_argument(
+        "--conferir",
+        action="store_true",
+        help="Pergunta a cada fonte uma vez e diz ok ou o motivo (não mostra dado nenhum)",
     )
     painel_cli.add_argument("--porta", type=int, default=8770, help="A porta local (8770)")
     registro_cli = subparsers.add_parser(

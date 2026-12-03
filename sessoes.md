@@ -1933,13 +1933,38 @@ conferências com 0 problemas. O Playwright roda pelo Chrome do Windows (CDP), n
 | C3 | `estatico/`: o HTML, o `tokens.css` copiado de `docs/painel/` (um teste confere que são iguais), o JS puro, a esfera em canvas (os 6 estados, `prefers-reduced-motion`), as fontes Saira e Atkinson Hyperlegible servidas daqui (a licença de cada uma conferida e o arquivo dela junto) | a página abre no Chrome do Windows em `http://127.0.0.1:PORTA`; pelo IP da rede de casa, **recusada** (medido, como a 4000 da placa) | o Chrome do Windows não alcança o WSL → conferir o modo espelhado (W1 C0) |
 | C4 | a conferência renderizada (skills `frontend-e-ux`, `webapp-testing`): capturas em 1920×1080 e em largura de celular, os 6 estados, o foco por teclado, o contraste medido sobre a cor composta; mutações curadas das réguas do servidor (bind, Host, escape, escrita) | as capturas olhadas uma a uma; as mutações mortas; os portões de "Comandos" verdes; push e CI do SHA; o dono usa e diz se ajuda | o Playwright não roda: falta a `libatomic1` no WSL (medido 2026-12-03; `sudo apt install libatomic1` é do dono); sem ela, só captura estática pelo Chrome do Windows em headless |
 
-### P2 — os dados de verdade, só leitura (depois da **W1b**: os segredos no PC)
-- Lembretes e tarefas pelo `nuvem/cliente.py` (o que o `viking lembretes --nuvem` usa); a agenda por
-  `calendar/service.por_data`, local, com o token da agenda do PC (sem rota nova nem deploy).
-- A casa: o HA pela rede de casa, `GET /api/states` só das entidades de uma lista fixa, com o token de um
-  usuário **não admin** do HA, criado pelo dono, em `~/.config/viking-painel/` (700/600, a régua do
-  `casa/config.py`). O endereço e o token nunca vão ao repo.
-- O aparelho: `GET /saude` da ponte (ligada ou não); o resto do estado vem na P3.
+### P2 — os dados de verdade, só leitura (aberta em 2026-12-03; a medida ao vivo espera a **W1b**)
+
+**Entrega (verificável):** `viking painel` (sem `--demo`) mostra a agenda de hoje, os lembretes e tarefas, as
+luzes e tomadas que o dono marcou no HA e o aparelho (a ponte e o interruptor da voz), **só lendo**; uma
+fonte fora do ar aparece alta, com o motivo. **Não faz:** nenhuma ação (P4), a esfera ao vivo (P3).
+
+**Respostas do dono (2026-12-03):**
+
+| Pergunta | Resposta | Consequência |
+|---|---|---|
+| O que a "Casa" mostra | só luzes e tomadas (ligado, desligado, sem resposta) | os domínios `light`, `switch` e `input_boolean`; os aparelhos se marcam no `viking painel --preparar` |
+| De quem é o token do HA | o usuário de sempre dele (administrador) | a **D79**: as proteções ficam no painel (pasta 700/600, só `GET` de uma lista fechada) |
+| O "Aparelho" e a esfera antes da P3 | a ponte responde + o interruptor `input_boolean.viking_voz` | "Pronto" com os dois ok, "Desligado" quando não; nunca "ouvindo" ou "falando" |
+
+**Decisões técnicas do agente:** a pasta `~/.config/viking-painel/` com a régua do `casa/config.py`, copiada
+(não importada: `casa/` muda na W2); o HA por `GET /api/states/<id>`, um aparelho por pedido; o endereço do
+HA e o da ponte vêm da configuração (a ponte vai para o PC na W2, D78), e o caminho recomendado ao HA é um
+encaminhamento SSH local; a ponte se confere por `GET /saude` **sem token** (qualquer resposta HTTP prova
+que ela está de pé); um cache por seção (agenda 300 s, lembretes 120 s, casa e aparelho 30 s; uma falha, 15 s)
+e rotas síncronas; a agenda por `por_data(..., sem_login=True)`, que nunca abre o login; o motivo de uma
+falha é um texto fixo (o endereço, o token e o erro cru nunca vão à tela nem ao log).
+
+| C | Faz | ✅ Checkpoint | Estado |
+|---|---|---|---|
+| C0 | o plano aqui, a D79, o aviso no `handoff.md` | os docs só nos trechos do painel | ✅ 2026-12-03 |
+| C1 | `painel/config.py` (700/600, a lista fechada) e `painel/ha.py` (só `GET`, só da lista) | `tests/test_painel_config.py` e `test_painel_ha.py`: pasta aberta recusada; um HTTP falso grava cada pedido; id fora da lista recusado antes da rede; o token e o endereço fora do motivo e do log | ✅ |
+| C2 | `painel/real.py` (a fonte de verdade), `painel/cache.py`, `calendar/service.por_data(sem_login=…)`, `requests` no extra `painel` | `tests/test_painel_real.py` e `test_painel_cache.py`; o `uv.lock` muda só nos marcadores | ✅ |
+| C3 | `viking painel` sem `--demo`, `--preparar` e `--conferir` (`painel/terminal.py`); a régua que lê o código (nada em `painel/` escreve) | `tests/test_painel_terminal.py`; os portões verdes | ✅ o código e os testes · ⬜ as mutações "painel:" da P2 · ⬜ a conferência renderizada com as seções fora do ar |
+| C4 | `AGENTS.md` (as linhas do `painel/` e do `viking painel`), `docs/painel/`, o diário | CI `success` do SHA | ⬜ |
+| C5 | **depois da W1b, com o dono:** o encaminhamento SSH, `viking painel --preparar`, `--conferir`, e o painel de verdade na 8770 | as 4 seções com dado real, lidas pelo dono; a 1ª carga ≤ 3 s; da rede de casa, a 8770 recusada | ⬜ espera a W1b |
+
+A P2 só **fecha** no C5.
 
 ### P3 — a esfera ligada à voz (depois do **C5 da W1**; mexe em `casa/` e no firmware)
 - A ponte ganha um canal de estado só de leitura para o painel (SSE, token próprio, só a rede de casa):

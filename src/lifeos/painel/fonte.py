@@ -1,8 +1,8 @@
 """O que o painel lê, sem saber de onde vem (D77).
 
 Uma `Fonte` responde cinco perguntas: a agenda do dia, os lembretes abertos, os aparelhos da casa, o
-aparelho do estúdio e o estado da voz. Na P1 só existe a de demonstração (`demo.py`); a P2 liga os
-dados de verdade (a nuvem, a agenda, o HA, a ponte) atrás deste mesmo `Protocol`.
+aparelho do estúdio e o estado da voz. Há duas: a de demonstração (`demo.py`, a P1) e a de verdade
+(`real.py`, a P2: a nuvem, a agenda, o HA e a ponte), atrás deste mesmo `Protocol`.
 
 Uma fonte que não consegue responder levanta `FonteFora` com um motivo curto para o dono; o painel
 mostra a seção como "fora do ar", alto, e nunca como uma lista vazia (`estado.ler`).
@@ -45,11 +45,17 @@ class Dispositivo:
     ligado: bool | None  # None: o HA não sabe (o aparelho está indisponível)
 
 
+# O interruptor da voz no HA (`input_boolean.viking_voz`), como o painel o leu.
+VOZ_LIGADA, VOZ_DESLIGADA, VOZ_SEM_RESPOSTA = "ligada", "desligada", "sem resposta"
+
+
 @dataclass(frozen=True)
 class Aparelho:
     nome: str
     ponte: bool  # a ponte de casa respondeu
     detalhe: str = ""  # uma linha de apoio ("Wi-Fi ok")
+    # "" (a fonte não lê o interruptor), ou um dos três acima
+    interruptor: str = ""
 
 
 class Fonte(Protocol):

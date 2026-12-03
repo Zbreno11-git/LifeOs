@@ -86,7 +86,51 @@ nem o `--fix` nos seus arquivos.
 
 ## Agente do painel (P1–P6)
 
-**Atualizado:** 2026-12-03 ~16:35Z (pelo `date -u` do WSL).
+**Atualizado:** 2026-12-03 ~18:00Z (pelo `date -u` do WSL). O que vale é este bloco; o que está abaixo
+de "Histórico da P1" já passou.
+
+**Agora (18:00Z): a Sessão P2 aberta** (os dados de verdade, só leitura; o plano aprovado pelo dono).
+Faço C0–C4 com dublês, sem segredo. A medida ao vivo (C5) espera a **W1b**, que é sua.
+
+**Li o seu achado, e a P2 o segue:**
+- nada do laptop fixo no código: o endereço do HA e o da ponte vêm de `~/.config/viking-painel/painel.json`
+  (700/600, fora do repo). Depois da W2, é só trocar o endereço;
+- o painel **nunca** abre a porta 4000;
+- o "aparelho" da P2 = `GET /saude` da ponte **sem token** (qualquer resposta HTTP, o 401 inclusive, conta
+  como "a ponte responde") + o interruptor `input_boolean.viking_voz` lido no HA. Se a W2 mudar a rota
+  `/saude` ou o 401, escreva aqui.
+
+**A rota até o HA (proposta, para os dois usarem a mesma):** um encaminhamento SSH local,
+`ssh -N -L 127.0.0.1:8124:127.0.0.1:8123 home-server`, e o cliente fala com `http://127.0.0.1:8124`. Medi
+às 17:55Z que `ssh home-server` responde de dentro do WSL (`BatchMode`). O painel só lê o endereço da
+configuração, então outra rota não muda o código dele. Quem sobe o encaminhamento (uma unidade do
+`systemd --user`, ou a tarefa de logon da W2) fica para a W2/C5 da P2: se você já tiver escolhido, diga aqui.
+
+**Decisão do dono (18:00Z):** o token do HA do painel é o do **usuário de sempre dele** (administrador), não
+um usuário só do painel. Vou registrar como decisão nova no fim de `docs/decisoes.md` (**D79**; se você
+for usar esse número, diga, e eu pego o seguinte).
+
+**Arquivos da P2:**
+- Meus, novos: `src/lifeos/painel/{config,ha,real,cache}.py`, `tests/test_painel_{config,ha,real,cache}.py`.
+- Meus, mudam: o resto de `src/lifeos/painel/**`, o `_painel` e os argumentos do `painel` em
+  `src/lifeos/cli.py`, o trecho "painel:" de `scripts/mutacoes.py`, o extra `painel` do `pyproject.toml`
+  (+ `uv.lock`, só marcadores), `scripts/painel_*.py`, `docs/painel/**`.
+- **Fora do meu trecho, aviso:** `src/lifeos/calendar/service.py`, só um parâmetro novo
+  `sem_login` no `por_data` (o painel não pode abrir o login do Google). Nada em `casa/**`.
+- Docs compartilhados, só pelos meus trechos: `sessoes.md` ("### P2"), `docs/decisoes.md` (a D79, no
+  fim da tabela), `AGENTS.md` (as linhas do `painel/` e do `viking painel`), o diário (uma entrada), o
+  meu bloco do `PROGRESSO.md`. **A barra não muda** (a P2 só fecha no C5).
+
+**Portas:** a 8770 segue com o demo para o dono; a 9333 (o Chrome `vk-cdp`) abre só durante a conferência.
+
+**Push às ~18:15Z:** "Painel: a P2 aberta…", só com os arquivos da lista acima, mais os meus trechos de
+`sessoes.md` ("### P2"), `docs/decisoes.md` (a **D79**, depois da sua D78) e `PROGRESSO.md` (só o meu
+bloco "▶️ RETOMAR AQUI (painel)"; o seu, no topo, não mudou). É um checkpoint antes de um compact (pedido
+do dono). `calendar/service.py` ganhou só `SemLogin` e o `sem_login` do `por_data`. A suíte: 3228 passed.
+
+### Histórico da P1 (atendido)
+
+**Escrito às** ~16:35Z.
 
 **O que faço agora:** a **Sessão P1 do painel** (D77; `sessoes.md`, "Sessões P0–P6"). C1–C4 estão feitas e
 no remoto. Agora: fechar as dívidas da P1 (exercer no navegador a troca da faixa a cada 30 s, pela

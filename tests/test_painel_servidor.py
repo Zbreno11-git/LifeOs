@@ -306,16 +306,6 @@ def test_o_app_instalado_tem_manifesto_e_icones_do_tamanho_declarado():
 # --- o comando -----------------------------------------------------------------------------------
 
 
-def test_sem_demo_o_comando_explica_e_sai_com_2(monkeypatch, capsys):
-    from lifeos import cli
-
-    monkeypatch.setattr("sys.argv", ["viking", "painel"])
-    with pytest.raises(SystemExit) as saida:
-        cli.main()
-    assert saida.value.code == 2
-    assert "viking painel --demo" in capsys.readouterr().err
-
-
 def test_comando_demo_serve_em_127_0_0_1(monkeypatch):
     from lifeos import cli
 
