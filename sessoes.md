@@ -16,12 +16,15 @@ com o freio de clique destrutivo — ver Sessão 4b).
 
 ## ▶️ Começar a próxima sessão por aqui
 
-- **Sessão:** **W1 — o PC Windows como máquina principal** (D74), pelo Claude Code do PC: o C0–C4 fecharam
-  em 2026-11-30, e falta o C5 (a placa sai da USB do Mac para a do PC, com o ok do dono) e o C6 (os docs).
+- **Sessão:** **W1 — o PC Windows como máquina principal** (D74), pelo Claude Code do PC: o C0–C5 fecharam
+  (o C5 em 2026-12-03: a placa na USB do PC, gravada de lá com o v1, e um "Hey Viking" a acordou); falta o
+  C6 (os docs). **O dia de uso da H2v1 está correndo desde 2026-12-03 17:41Z** (a leitura do serial no PC,
+  até o dono dormir). Depois, a **W2 — a voz pelo PC** (D78, escrita abaixo da W1): até ela, a voz fica sem
+  som (a Scarlett está no PC) e **nenhuma aprovação pela voz**.
   A **H2m2 fechou em 2026-12-03** no Mac, com o v1 de verdade na placa: 20 ativações em 21 tentativas ao vivo
   (a que falhou foi com outra voz por cima) e 0 em 11 min de casa normal. Da **H2v1** já está feito o v1 na
-  placa, com a paridade e o ESP-NN (maior diferença 0); falta **o dia de uso** (as horas ligadas ÷ as ativações
-  sem ninguém chamar), que roda no PC depois do C5 da W1. Depois, a H2m3 (a palavra abre a conversa), a H2r e
+  placa, com a paridade e o ESP-NN (maior diferença 0); falta fechar **o dia de uso** (as horas ligadas ÷ as
+  ativações sem ninguém chamar). Depois, a H2m3 (a palavra abre a conversa), a H2r e
   a **H2c3** (a data é do dono). A **H2m1** fechou em 2026-11-27. A H2c1 e a H2c2 fecharam em 2026-11-23 (o Colab ficou com os 38 takes da 1 e com
   27 da 2); a H2c4 foi cancelada. Em paralelo, a escolher com o dono: a **H1h** (o reforço da voz: o
   endereço de e-mail soletrado e achado pelo nome, a velocidade, com 13 s medidos do soltar ao `ok`, e o HA
@@ -31,10 +34,11 @@ com o freio de clique destrutivo — ver Sessão 4b).
 - **A Sessão W1** (o PC Windows como máquina principal, com os segredos; D74): o plano está na seção
   "Sessão W1", e o Claude Code do PC a segue. A H2m2, que vinha antes dela, fechou em 2026-12-03.
 - **Em paralelo, no PC: o painel do Viking** (D77, as "Sessões P0–P6"). A P0 (a marca, a paleta Líquen,
-  os docs) fechou em 2026-12-03; a **P1** (o painel com dados de demonstração) ficou pronta no mesmo dia e
-  espera o dono usar (`viking painel --demo`). A P2 espera a W1b, e a P3 o C5 da W1.
-- **Fora do repo, no estúdio:** o som do laptop sai pela Scarlett 2i2 (`~/.asoundrc` no laptop);
-  sem ela plugada, a voz falha com erro no LED. A luz NEEWER RGB62 precisa de uma ESP32 com o
+  os docs) fechou em 2026-12-03; a **P1** fechou no mesmo dia; a próxima é a **P2**, que espera a W1b (a
+  parte sem segredo pode andar antes). A P3 depende da W2 (a ponte passa ao PC). Os dois agentes do PC se
+  coordenam pelo `handoff.md`, na raiz.
+- **Fora do repo, no estúdio:** a Scarlett 2i2 está no PC, ligada aos monitores (2026-12-03). **Sem ela, o
+  laptop toca numa saída vazia e diz "ok"** (medido; a W2 conserta). A luz NEEWER RGB62 precisa de uma ESP32 com o
   ESPHome (o laptop não tem Bluetooth).
 - **Revisão sênior e pesquisa do roteiro: feitas em 2026-09-28** (pedido do dono).
   - Fontes em `docs/fontes/pesquisa-roteiro.md`; as escolhas, na seção de cada sessão abaixo;
@@ -1574,7 +1578,8 @@ na placa e no `.pio/`, fora do git).
 placa: carrega, a paridade de 2 s com 0 diferenças, a arena 20.988 (referência) e 26.540 (ESP-NN), as 195 saídas
 iguais com e sem o ESP-NN (maior diferença 0), e o uso com ele, ao vivo: 20 de 21. Com o vetor v3 do Colab (um
 "Hey Viking", as saídas de 0 a 255), as 65 saídas iguais às do Python, com e sem o ESP-NN, também na rampa. **Falta:** o dia de uso,
-no PC (depois do C5 da W1), com as horas ligadas e as ativações sem ninguém chamar.
+com as horas ligadas e as ativações sem ninguém chamar. **Em curso desde 2026-12-03 17:41Z**, no PC: a
+leitura em `~/viking-wakeword/h2v1/uso_2026-12-03.txt` (fora do repo), até o dono dormir.
 
 - O `.tflite` do Colab (o alvo interno dele é 0,5 falsa por hora) pelo mesmo `gerar_modelo.py`; a H2m1 se
   repete nele (carrega, paridade); um dia de uso com o limiar de partida.
@@ -1856,6 +1861,54 @@ plataforma fixa no `platformio.ini` (61.04.00); o servidor da placa (`~/esp32-ma
   diz se funciona; se não, a decisão volta ao dono (Chrome dentro do WSL, sem os logins, ou ficar no Mac).
 - **Uma máquina só com o `viking maos`** (as duas pegariam a mesma fila). O Mac sai de uso quando o dono
   disser; até lá, uma chave trocada se troca nas duas máquinas.
+
+## Sessão W2 — a voz pelo PC (criada em 2026-12-03, D78; depois do C6 da W1 e do dia de uso da H2v1)
+
+**Entrega (verificável):** o aparelho do estúdio fala com a ponte no PC (WSL), a resposta sai pelos
+monitores de estúdio (a Scarlett 2i2 do PC), e a regra da aprovação segue provada: a janela dos dois
+toques só abre depois de a fala inteira tocar **num alto-falante de verdade** (`tests/test_casa.py` verde,
+com os casos novos).
+
+**Não faz:** voltar à Scarlett ou ao laptop com o PC desligado (o dono dispensou: a voz fica muda e o
+Viking segue pelo chat); a H2m3; a P3 do painel (fica mais simples: a ponte e o painel na mesma máquina).
+
+**Respostas do dono (2026-12-03):**
+
+| Pergunta | Resposta | Consequência |
+|---|---|---|
+| A ponte inteira no PC, ou um alto-falante no PC com a ponte no laptop? | a ponte inteira no PC | o aparelho passa a falar com o PC; uma chave nova da `viking-casa@` gerada no PC |
+| O PC fica ligado? Desligado, a voz volta à Scarlett? | ele liga o PC ao acordar; desligado, pode ficar muda (o Viking segue pela nuvem) | nenhum caminho de volta ao laptop |
+| Quanto atraso a mais no som pelo Windows? | até ~0,5 s a mais que o laptop | portão medido no C2 |
+
+**Medido em 2026-12-03 (o achado que abre a sessão):** com a Scarlett no PC, o laptop só tem a placa
+interna, e o ALSA dele cai no PulseAudio, que toca numa saída vazia: o `aplay` de silêncio sai com **0**, e
+a ponte registrou `fala: ok ha` sem o dono ouvir nada. Hoje, nesse estado, **uma aprovação pela voz abriria
+a janela dos dois toques sem o dono ter ouvido a proposta.** Até a W2 fechar, nenhuma aprovação pela voz.
+
+**Decisões técnicas do agente (declaradas):**
+
+| Decisão | Por quê | O que me faria mudar |
+|---|---|---|
+| O `Tocador` (`casa/som.py`) ganha um segundo comando de uma **lista fechada** (`aplay` ou `paplay --raw` pelo PulseAudio do WSLg), escolhido no `casa.json`; nunca um comando livre | reaproveita o subprocesso, o teto e o `ErroDoSom`; o fim do processo é a confirmação do fim | o atraso medido passar de 0,5 s, ou o som seguir saindo depois de o processo terminar → um tocador do lado do Windows que confirme o fim |
+| **Antes de tocar, a ponte confere que a saída é a de verdade** (o nome do dispositivo da Scarlett na configuração; uma saída vazia, `auto_null` ou outra, é `ErroDoSom`); vale também para o laptop, se um dia voltar | o achado acima | — |
+| A cauda do som (o que ainda sai depois de o processo terminar) é **medida** e somada antes de abrir a janela dos dois toques | a regra é "ouviu inteiro", não "o processo terminou" | — |
+| O HA continua no laptop; a ponte o alcança por um caminho combinado com o painel (P2) no `handoff.md`, de preferência um encaminhamento SSH local (`home-server`, por chave), não HTTP aberto na Wi-Fi | o token do HA não viaja em claro, e o painel usa o mesmo | o encaminhamento cair com frequência → HTTPS no HA |
+| A porta 8765 abre no firewall do Windows e do Hyper-V **só para a sub-rede local**, perfil privado | a régua da D70: só a rede de casa | — |
+| Um par de chaves **novo** da `viking-casa@`, gerado no PC (`viking casa --preparar`); só o certificado sobe; a do laptop é apagada depois de uma semana de uso | a D70: a chave privada nunca sai da máquina onde nasceu | — |
+| O WSL e a ponte ficam de pé por uma tarefa no logon do Windows, **sem a janela escondida** que derruba o servidor da placa (medido em 2026-12-03, a W1) | sem sessão aberta o WSL para, e a ponte com ele | — |
+
+| C | Faz | ✅ Checkpoint | 🐞 Previsto → depurar |
+|---|---|---|---|
+| C0 | este plano, a D78, o `handoff.md`; o que a H2m3 e a P3 dizem do laptop, corrigido para o PC | `git grep -n "laptop"` nas seções H2m3 e P3 revisto | — |
+| C1 | `som.py` com a lista fechada e a conferência da saída; `config.py` com os campos; testes e mutações (o comando fora da lista é recusado; a saída vazia é `ErroDoSom`; o `paplay` que morre é `ErroDoSom`; a proposta fecha nos três) | `python -m pytest tests/test_casa.py` verde; cada mutação morta pelo teste certo | o `paplay` sai 0 mesmo com o PulseAudio sem saída (é o achado) → a conferência roda antes, por `pactl` |
+| C2 | no PC: `sudo apt install pulseaudio-utils` (**o dono**); um tom de 1 s e uma fala de teste saem nos monitores; medidos o atraso do começo e a cauda do fim, contra o laptop | os dois números com data; o atraso a mais ≤ 0,5 s | o WSLg não vê a Scarlett → o padrão do Windows; o volume do Windows |
+| C3 | `viking casa --preparar` no PC; o certificado sobe (`casa-chave --executar`, **ok do dono**; precisa do `gcloud`: depois da W1b, ou pelo VPS); `viking casa --conferir` verde (o HA, o motor, o som) | o `--conferir` sem falha, lido pela linha | — |
+| C4 | o firewall (**o dono**, PowerShell de administrador) e o nome ou o IP fixo do PC no certificado | do laptop, `/saude` sem token dá 401; de fora da sub-rede, nada responde | o modo espelhado do WSL e o firewall do Hyper-V |
+| C5 | `montar_segredos.sh` lê a pasta **deste** PC (nada impresso); **ok do dono** → a placa gravada; uma fala responde pelos monitores; uma aprovação de ponta a ponta (os dois toques só depois do fim) e uma com o som cortado no meio (a proposta fecha) | o serial e o log da ponte no PC | o aparelho guarda o certificado velho → gravar de novo |
+| C6 | **ok do dono** → `systemctl --user disable --now viking-casa` no laptop (a pasta dele fica uma semana, para voltar atrás); docs, commit, push, CI | CI `success` do SHA | — |
+
+**Riscos:** subir o certificado e apagar a chave velha (irreversível: com ok); o PC dormindo = o aparelho
+mostra erro; com o PC desligado, as luzes pela voz param também (o app do HA segue).
 
 ## Sessões P0–P6 — o painel do Viking no PC (criadas em 2026-12-03, D77)
 
