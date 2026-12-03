@@ -16,7 +16,7 @@
 
 | Nº | Classe | Ocorrências | Antídoto em uma linha |
 |---|---|---|---|
-| 1 | Comando para o Mac que não roda como escrito | 10 | cada linha só roda se a anterior deu certo (`&&`, ou `cd … || return`); caminho real `~/Desktop/LifeOs` (medido em 2026-11-21; antes estava anotado `~/LifeOs`), `git pull && git log --oneline -1` antes de tudo, URL com `?` entre aspas, `which python` depois do `source`, sem `#` na linha, `python -m`, nunca imprimir segredo |
+| 1 | Comando para o Mac que não roda como escrito | 11 | cada linha só roda se a anterior deu certo (`&&`, ou `cd … || return`); caminho real `~/Desktop/LifeOs` (medido em 2026-11-21; antes estava anotado `~/LifeOs`), `git pull && git log --oneline -1` antes de tudo, URL com `?` entre aspas, `which python` depois do `source`, sem `#` na linha, `python -m`, nunca imprimir segredo |
 | 2 | Afirmei sem abrir o lugar onde estaria | 33 | *quem mediu isto, quando, com qual comando?* — e `grep`/`git log` antes de afirmar |
 | 3 | Estimei em vez de medir | 13 | medir no mesmo processo; nunca régua de caractere por token; medir a linha antes de quebrar; limite do terceiro lido antes de desenhar; medir o que um campo quer dizer, não só a forma |
 | 4 | Teste que não separava o certo do errado | 31 | desfazer o conserto e ver **o** teste cair; dimensionar a entrada pela diferença, não pelo caso; `or` numa asserção = separar em dois testes; asserção de ausência só nos campos que poderiam carregar o dado |
@@ -87,6 +87,15 @@ que não sai para fora), e o dono aceitou o risco em vez de refazer. O que tem d
 "nunca imprimir segredo" valia para os **meus** comandos; aqui quem imprimia era o **código** que eu
 escrevi, e um aviso não segura um copiar e colar. **Antídoto:** um segredo que vai a outro lugar
 sai num arquivo fechado (600), nunca na tela; o terminal diz só onde ele está.
+
+**2026-12-03 (H2m2) — `python3` no Mac é o 3.9 do sistema.** O bloco de retomada de 2026-11-30 mandava
+`python3 -I firmware/viking-voz/gerar_modelo.py …` (no dia 30 o `gerar` rodou assim, e o interpretador de
+então não ficou anotado); hoje o `conferir` caiu com
+`TypeError: zip() takes no keyword arguments` (o `strict=` é do 3.10). O docstring diz "qualquer Python 3.11
+do Mac", e o `python3` do PATH era o `/usr/bin/python3` 3.9.6. Pego antes de ler errado o resultado: a
+conferência foi refeita com o Python do `~/esp32-mac/.venv` e deu 0 diferenças. O que tem de novo: o comando era
+para **mim**, não para o dono, e eu não conferi qual Python o nome resolve. **Antídoto:** para os scripts da
+placa, sempre `~/esp32-mac/.venv/bin/python -I` (como o `serial_log.py`), nunca o `python3` solto.
 
 ### 2. Afirmei sem abrir o lugar onde estaria
 

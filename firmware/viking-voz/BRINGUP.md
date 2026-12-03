@@ -114,9 +114,11 @@ A fonte única da pinagem, com o desenho e as regras para soldar, é o `ESQUEMA.
 
    Na H2m1 o `pio run` do uso não compilava o teste (`build_src_filter`) nem as libs (`lib_ignore`);
    desde a H2m2 ele usa as libs da escuta, quando há o `src/modelo.h` (a camada 8).
-8. [ ] A escuta contínua (H2m2, D73): com o `src/modelo.h` (`python3 gerar_modelo.py gerar --tflite
-   ../../viking_v1/hey_viking.tflite --sha256 <o do Colab> --so-modelo`, fora do git), o firmware de
-   uso ouve sempre que está parado: o boot diz `escuta: ligada, limiar 0.970 (do modelo), arena …`;
+8. [ ] A escuta contínua (H2m2, D73): com o `src/modelo.h` (`~/esp32-mac/.venv/bin/python -I
+   gerar_modelo.py gerar --tflite ~/viking-wakeword/modelo/viking_v1_real/hey_viking.tflite --sha256
+   <o do Colab> --so-modelo`, fora do git; o `.json` ao lado dá o limiar e a janela), o firmware de
+   uso ouve sempre que está parado: o boot diz `escuta: ligada, limiar 0.950 (do modelo), arena …`
+   (o v1 de verdade, desde 2026-12-03; o `viking_v1/` do repo é o teste de fumaça, com 0,970);
    ao ouvir a palavra, `escuta: acordou (media …)` e o LED aceso 1 s; uma linha `escuta: status …`
    por minuto (µs por invocação, a maior volta sem ler o I2S, contra os 90 ms que ele guarda, e o
    heap). O botão interrompe a escuta e grava como sempre; `VKC1 LIMIAR 0.95` pela USB muda o limiar

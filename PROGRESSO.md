@@ -5,7 +5,50 @@
 > sessão fecha, o que era narrativa vai para o diário, lição para `docs/erros.md`, decisão para
 > `docs/decisoes.md`, e este bloco passa a apontar para a próxima sessão.
 
-## ▶️ RETOMAR AQUI — 2026-11-30, ~20:40Z (17:40 de São Paulo) — antes de um compact (sessão do Mac)
+## ▶️ RETOMAR AQUI — 2026-12-03, ~15:10Z (12:10 de São Paulo) — a H2m2 fechou; o próximo é a W1 no PC
+
+**Estado do repositório:** árvore limpa · HEAD = o commit do fechamento da H2m2 (o anterior, `5652684`, com
+CI `success`) · travas: nenhuma · execuções em background: nenhuma.
+
+**Estado do mundo (medido 2026-12-03 ~14:55Z):**
+- **A placa** (na USB do Mac, `/dev/cu.usbmodem14501`): o firmware de uso com o **v1 de verdade**
+  (`e3b2b546…`), PRONTO, `escuta: ligada, limiar 0.950 (do modelo), arena 26540 bytes`; a voz pelo botão ok.
+- **O modelo:** `~/viking-wakeword/modelo/viking_v1_real/` (o `.tflite` e o `.json` do Drive, limiar 0,95,
+  janela 5), fora do repo. O `viking_v1/` do repo e o `hey_viking_v1real.tflite` na raiz (posto pelo dono)
+  são ignorados pelo git; o primeiro é o de brinquedo.
+- **O laptop:** a ponte no `dc99502`, `viking-casa` ativo; o HA e o ESPHome no ar.
+- **O PC:** o clone no WSL em `5652684`, limpo; a W1 tem C0–C4 ✅ (o bloco abaixo).
+
+**Próximo passo exato:** a **W1 C5**, pelo Claude Code do PC, com o ok do dono: a placa sai da USB do Mac
+para a do PC; o `serve.ps1` diz "servindo COMn"; no WSL, `git pull`, os cabeçalhos do v1 pelo
+`gerar_modelo.py gerar --tflite <v1> --sha256 e3b2b546c0bc015d2f12a2fae375d0c48390618b3c8c9bde8b4e6720cf3eb459 --so-modelo` (o v1 e o `.json` copiados do
+`~/viking-wakeword/modelo/viking_v1_real/` do Mac), `pio run -e xiao_s3 -j 4 -t upload`, e o serial tem de
+mostrar o PRONTO e `limiar 0.950 (do modelo) … modelo e3b2b546`. Depois, o dia de uso da H2v1 (a leitura do
+serial aberta por horas, porque abrir a leitura reinicia a placa e zera a contagem).
+
+**Decidido hoje (e onde ficou escrito):**
+- O v1 do Colab com o limiar 0,95 e a janela 5 (o ponto que ele recomendou) é o modelo de uso — o dono, ao
+  pedir o teste; o agente conferiu — `sessoes.md` H2v1, este bloco.
+- O dia de uso (as horas e as falsas) roda no PC, depois do C5 da W1 — recomendação do agente, o dono quer
+  trabalhar no PC — `sessoes.md` (o ▶️ e a H2v1).
+
+**Não pode ser esquecido:**
+- A diferença de ~20× do dia 30 era um erro de escala do script do Colab (faltava o fator 25,6); com o v1, a
+  casa normal deu 0 a 159/255 por minuto. O código para injetar um WAV qualquer no teste **não** é preciso.
+- O v1 dispara em "hey Vicky", "hey vizinho", "hey vida", "hey Vi" e "hey King" (o Colab); não com "viking"
+  no meio de uma frase.
+- O `python3` do Mac é o 3.9 do sistema: o `gerar_modelo.py conferir` (o `zip(strict=)`) falha nele. Use o
+  Python do `~/esp32-mac/.venv` (`docs/erros.md`, classe 1).
+- Para mandar o dono falar num horário: ele vê só os minutos. O que funcionou foi o aviso "FALA AGORA" logo
+  depois de cada linha de status.
+
+**Depende do dono:** o ok para a W1 C5 (a placa no PC); a mensagem ao Colab (colar); a W1b (os segredos); as
+perguntas de abertura da H3; se os US$ 100 do Claude são crédito de API (D76); a data da H2c3.
+
+**Antes de confiar neste bloco, confira:** `git status` limpo e o HEAD igual ao `origin/master`, com o CI do
+SHA em `success`; a placa e o serve (`ls /dev/cu.usbmodem*` no Mac, ou `serve.ps1` no PC).
+
+## (atendido) RETOMAR AQUI — 2026-11-30, ~20:40Z (17:40 de São Paulo) — antes de um compact (sessão do Mac)
 
 **Estado do repositório:** árvore limpa · HEAD = o commit deste bloco (o anterior, `f3f1798`, com CI
 `success`) · travas: nenhuma · execuções em background: nenhuma.
@@ -129,7 +172,7 @@ A **H2m2 segue aberta no Mac** (o bloco abaixo): o C5 daqui espera o C6 e o C7 d
 C7 da H2m2 no Mac, com o ok do dono, o C5: a placa sai da USB do Mac para a do PC, e o `serve.ps1` tem de dizer
 "servindo COMn" antes de gravar.
 
-## ▶️ H2m2 EM CURSO — a escuta contínua (aberta em 2026-11-27, ~22:45Z, logo depois da H2m1; o plano está no `sessoes.md`, "### H2m2", com as respostas do dono)
+## H2m2 FECHADA em 2026-12-03 — a escuta contínua (aberta em 2026-11-27, ~22:45Z, logo depois da H2m1; o plano está no `sessoes.md`, "### H2m2", com as respostas do dono)
 
 **Medido na abertura (2026-11-27 ~22:40Z):** HEAD `ea5414f`, igual ao remoto, CI `success`; a placa com o uso
 (PRONTO), o SSH ao laptop ok. O `esp-nn` não vem no Arduino 4.0.0 (só o `esp-dsp` e o `esp-sr`): a v1.5.0 é o
@@ -169,8 +212,9 @@ Claude Code do PC. O túnel ao PC (alias `pc`) é o Tailscale do Mac: estava par
 | C3 | a escuta: sem o `modelo.h` o uso sai igual; com ele, compila | ✅ 2026-11-27: sem o `modelo.h`, os 9.572 símbolos do ELF com o mesmo tamanho que o HEAD compilado do zero (num worktree); com a `lib/`, só a ordem do link muda (o `lib_archive` desligado pelo pacote). Com ele: SUCCESS sem aviso, 87.996 de RAM e 1.313.836 de flash, o `MODELO` uma vez só (62.304) e a arena de 32 KB |
 | C4 | os testes e as mutações | ✅ 2026-11-27: 24 testes no gerador e nos envs (o `--so-modelo`, o json, a escuta com a mesma conta que o teste provado); 12 de 12 mutações mortas |
 | C5 | **ok do dono** → o teste com o ESP-NN: a maior diferença nas 65 saídas e o tempo | ✅ 2026-11-28 ~00:42Z (ok do dono): `carregou=sim invoke=ok`; as 195 saídas (3 rodadas × 65) **iguais** às da H2m1, maior diferença 0; frontend `197x40, 0 diferentes`, int8 0 de 7880; **Invoke 1.561 µs (maior 2.875)**, contra 13,8 ms; arena usada 26.540 (a menor que serve, 26.544: os buffers do ESP-NN; a escuta reserva 32 KB). Saída em `~/viking-wakeword/h2m2_nn/`. **O uso passa ao ESP-NN** (`lib_ignore = tflm` e as 3 definições; teste e 2 mutações, 13 de 13 mortas): do zero, SUCCESS, 88.076 de RAM, 1.354.452 de flash, 29 rotinas do S3 no ELF. **A voz está desligada até o C6** |
-| C6 | **ok do dono** → o uso com a escuta: PRONTO, a fala, 10 "Hey Viking", 30 min, os tempos com a Wi-Fi | 🟡 2026-11-30. **Feito:** o uso com a escuta gravado; PRONTO, `escuta: ligada`; a fala pelo botão ok (as luzes de Natal pelo HA). **Os tempos com a Wi-Fi** (5 linhas de status): `media_us` ~1.950, `maior_us` até 5.337, `maior_volta_us` até 8.096 (o DMA guarda 90.000), `voltas_longas=0`, `curtas=0`, 2.000 invocações por minuto (nenhuma perdida), heap 214.208 parado. **O acerto: 0 de ~10.** `maior_media` 20, 25 e 23 de 255 nos minutos em que o dono falou, e 23 em silêncio: o modelo não reage à voz dele. **O hardware conferido** (`coleta.py sala`, 75 s, em `~/viking-wakeword/diag/2026-11-30_h2m2_diag/`, movida para fora do `real_negative`, onde ela tinha caído e contaminaria o treino): nenhum quadro perdido, 0 saturadas, a sala com rms100 p50 114 e as falas com 500 a 2.048, na faixa dos 86 takes do treino (p50 2.030). O mesmo `converter()` no uso, na coleta e na escuta. **Conclusão:** quem não reconhece a voz é o `viking_v1` (o de brinquedo); a pergunta vai ao Colab (o modelo em Python na mesma gravação). **Os 30 min** esperam a decisão do dono: com o modelo em ~0,09, a contagem de falsas daria 0 sem provar nada |
-| C7 | o fechamento, a mensagem ao Colab, commit, push, CI | ⬜ |
+| C6 | **ok do dono** → o uso com a escuta: PRONTO, a fala, 10 "Hey Viking", 30 min, os tempos com a Wi-Fi | ✅ com o v1 (a linha C6b). Em 2026-11-30, com o de brinquedo: **Feito:** o uso com a escuta gravado; PRONTO, `escuta: ligada`; a fala pelo botão ok (as luzes de Natal pelo HA). **Os tempos com a Wi-Fi** (5 linhas de status): `media_us` ~1.950, `maior_us` até 5.337, `maior_volta_us` até 8.096 (o DMA guarda 90.000), `voltas_longas=0`, `curtas=0`, 2.000 invocações por minuto (nenhuma perdida), heap 214.208 parado. **O acerto: 0 de ~10.** `maior_media` 20, 25 e 23 de 255 nos minutos em que o dono falou, e 23 em silêncio: o modelo não reage à voz dele. **O hardware conferido** (`coleta.py sala`, 75 s, em `~/viking-wakeword/diag/2026-11-30_h2m2_diag/`, movida para fora do `real_negative`, onde ela tinha caído e contaminaria o treino): nenhum quadro perdido, 0 saturadas, a sala com rms100 p50 114 e as falas com 500 a 2.048, na faixa dos 86 takes do treino (p50 2.030). O mesmo `converter()` no uso, na coleta e na escuta. **Conclusão:** quem não reconhece a voz é o `viking_v1` (o de brinquedo); a pergunta vai ao Colab (o modelo em Python na mesma gravação). **Os 30 min** esperam a decisão do dono: com o modelo em ~0,09, a contagem de falsas daria 0 sem provar nada |
+| C6b | **ok do dono** → o **v1 de verdade** (2026-12-03): o teste dele e o uso com ele, ao vivo | ✅ 2026-12-03 (o "vai" do dono para as 3 gravações e para o teste ao vivo). **O modelo conferido no Mac antes:** 62.304 bytes, sha256 `e3b2b546…f3eb459` (o que o Colab mandou), as 13 operações iguais às que o firmware registra, 2 subgrafos (55 e 12 operadores), a entrada int8 [1,3,40] escala 0,10196 zp −128 e a saída uint8 [1,1] escala 1/256; o `.json` do Drive com o limiar 0,95 e a janela 5. **Teste de referência (`xiao_s3_modelo`):** `carregou=sim`, 0 ops faltando, arena 20.988 (a menor 20.992), frontend 197x40 e int8 com 0 diferenças (conferido de novo no Mac pelo `conferir`), estado zerado iguais, Invoke 13.746 µs. **Com o ESP-NN:** arena 26.540, Invoke 1.557 µs, as 195 saídas **iguais** às de referência (maior diferença 0; todas entre 0 e 2 no WAV de 2 s). **O uso:** PRONTO, `limiar 0.950 (do modelo) … modelo e3b2b546`. **Ao vivo** (14:21–14:55Z, 34 min, na mesa, ~1 m; a leitura em `~/viking-wakeword/h2v1/`): 11 min de **casa normal** (tosse, teclado, vozes do quarto ao lado, uma porta, uma notificação do PC): **0 ativações**, o máximo por minuto da média de 5 em 0, 2, 3, 3, 19, 19, 35, 128 e **159**/255. Depois, a cada aviso "FALA AGORA": **20 ativações em 21 tentativas**; a que falhou foi com outra pessoa falando junto, e a repetição acordou. Os valores ao acordar: 0,957 a 0,996. Duas ativações às 11:33:05 e 11:33:24 (São Paulo), antes dos avisos, ficaram **fora da conta**: o dono falava pelo relógio sem segundos e não soube dizer. **Os tempos:** 2.000 invocações por minuto, `media_us` ~1.950, `maior_us` até 4.502, `maior_volta_us` até 9.529 (o DMA guarda 90.000), `voltas_longas=0`, `curtas=0`, heap 214.208 parado |
+| C7 | o fechamento, a mensagem ao Colab, commit, push, CI | ✅ 2026-12-03: diário, barra, `sessoes.md` (o ▶️, H2m2 e H2v1), este bloco, `docs/erros.md` (classe 1), a memória; a mensagem ao Colab entregue ao dono no chat; commit, push e o CI do SHA |
 
 ## (antes) 2026-11-27, ~22:15Z (19:15 de São Paulo) — a **H2m1 fechou**; o próximo é a H2m2 (a escuta contínua) ou a H2c3 (a coleta 3), no dia que o dono marcar
 

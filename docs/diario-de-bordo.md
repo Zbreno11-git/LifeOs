@@ -1046,6 +1046,33 @@ calendário passaram a fixar Brasília no dublê. 5 mutações novas, 5 mortas; 
 **Erro meu:** a rodada de mutações do conserto foi com o `timeout` da ferramenta (classe 6,
 segunda vez; terminou sem estrago).
 
+### 2026-12-03 — H2m2 fechada: o v1 de verdade reconhece o dono, 20 de 21 ao vivo
+
+**Por quê.** O Colab mandou o v1 de verdade em 2026-11-30 (`e3b2b546…`), no lugar do teste de fumaça, e o
+dono voltou depois de uns dias sem mexer; pediu um health check antes de gravar.
+
+**Feito.**
+- **Health check** (sem mudar nada): o repo igual ao remoto, a placa na mesma porta e servida, o boot limpo
+  (Wi-Fi −61 dBm, a ponte `ok`, a escuta ligada), a ponte do laptop ativa, o HA e o ESPHome no ar, o PC
+  alcançável pelo túnel e com o clone limpo.
+- **O v1 conferido no Mac antes de gravar:** o sha e o tamanho que o Colab disse, as 13 operações iguais às
+  que o firmware registra, os 2 subgrafos, a entrada e a saída iguais às do de brinquedo, e o limiar 0,95 e a
+  janela 5 do `.json` (baixado do Drive). O modelo ficou em `~/viking-wakeword/modelo/viking_v1_real/`.
+- **Três gravações** (o "vai" do dono): o teste de referência (carrega, arena 20.988, paridade 0, Invoke
+  13,7 ms), o do ESP-NN (as 195 saídas iguais, maior diferença 0; arena 26.540; Invoke 1,56 ms) e o uso.
+- **Ao vivo, 34 min:** 11 min de casa normal com 0 ativações (o maior valor por minuto, 159/255); depois
+  **20 ativações em 21 tentativas**, um "Hey Viking" por aviso; a que falhou foi com outra pessoa falando
+  junto. Os valores ao acordar, de 0,957 a 0,996. A escuta seguiu com folga: 2.000 invocações por minuto,
+  nenhuma volta longa nem bloco curto, o heap parado.
+
+**Aprendido.** A diferença de ~20× do dia 30 era um erro de escala no script do Colab (ele mesmo corrigiu), não
+o caminho ao vivo: o código para injetar um WAV qualquer no teste deixou de ser preciso. O dono vê só os
+minutos no relógio: a lista de horários com segundos não serviu, e o aviso "FALA AGORA" depois de cada linha de
+status serviu. O `python3` do Mac é o 3.9 do sistema (erros, classe 1).
+
+**Não medido.** A taxa de falsas em horas de uso (o dia de uso da H2v1, que vai para o PC). Os casos que o
+Colab conhece ("hey Vicky", "hey vizinho"…) não foram testados aqui.
+
 ### 2026-11-30 — H2m2 em parte, o PC Windows, e a tomada de Natal pela voz
 
 **Por quê.** O dia começou pelo C5 da H2m2 e virou quatro frentes, todas pedidas pelo dono.

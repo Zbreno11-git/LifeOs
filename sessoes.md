@@ -16,17 +16,20 @@ com o freio de clique destrutivo — ver Sessão 4b).
 
 ## ▶️ Começar a próxima sessão por aqui
 
-- **Sessão:** **H2c3 — a coleta curta e a noite** (a data é do dono: a de 2026-11-24 não aconteceu, e os
-  roteiros `_c3.sh` precisam da data nova) e a **H2m2 — a escuta contínua**, que não depende dela. A **H2m1**
-  fechou em 2026-11-27: o modelo carrega e invoca na placa, e o frontend dá os mesmos 197x40 do Python.
-  Depois, a H2m3, a H2v1 e a H2r. A H2c1 e a H2c2 fecharam em 2026-11-23 (o Colab ficou com os 38 takes da 1 e com
+- **Sessão:** **W1 — o PC Windows como máquina principal** (D74), pelo Claude Code do PC: o C0–C4 fecharam
+  em 2026-11-30, e falta o C5 (a placa sai da USB do Mac para a do PC, com o ok do dono) e o C6 (os docs).
+  A **H2m2 fechou em 2026-12-03** no Mac, com o v1 de verdade na placa: 20 ativações em 21 tentativas ao vivo
+  (a que falhou foi com outra voz por cima) e 0 em 11 min de casa normal. Da **H2v1** já está feito o v1 na
+  placa, com a paridade e o ESP-NN (maior diferença 0); falta **o dia de uso** (as horas ligadas ÷ as ativações
+  sem ninguém chamar), que roda no PC depois do C5 da W1. Depois, a H2m3 (a palavra abre a conversa), a H2r e
+  a **H2c3** (a data é do dono). A **H2m1** fechou em 2026-11-27. A H2c1 e a H2c2 fecharam em 2026-11-23 (o Colab ficou com os 38 takes da 1 e com
   27 da 2); a H2c4 foi cancelada. Em paralelo, a escolher com o dono: a **H1h** (o reforço da voz: o
   endereço de e-mail soletrado e achado pelo nome, a velocidade, com 13 s medidos do soltar ao `ok`, e o HA
   que reconheceu 1 de 2), a **H1b** (o som no aparelho, quando o MAX98357A chegar), a **H3** e a **15 —
   coach 1**. A H1 fechou no Mac em 2026-11-22 (D70); a 14b, em 2026-11-21, e os alertas dela estão no ar
   desde 2026-11-22 ~22:55Z. A 11b (formulários) segue na fila, sem posição decidida.
-- **Depois da H2m2 (o C6 no Mac, decidido em 2026-11-30): a Sessão W1**, o PC Windows como máquina
-  principal, com os segredos (D74). O plano está na seção "Sessão W1", e o Claude Code do PC a abre.
+- **A Sessão W1** (o PC Windows como máquina principal, com os segredos; D74): o plano está na seção
+  "Sessão W1", e o Claude Code do PC a segue. A H2m2, que vinha antes dela, fechou em 2026-12-03.
 - **Fora do repo, no estúdio:** o som do laptop sai pela Scarlett 2i2 (`~/.asoundrc` no laptop);
   sem ela plugada, a voz falha com erro no LED. A luz NEEWER RGB62 precisa de uma ESP32 com o
   ESPHome (o laptop não tem Bluetooth).
@@ -1505,6 +1508,9 @@ estúdio fica desligada** entre C5 e C6.
 
 ### H2m2 — a escuta contínua (o modelo de brinquedo basta)
 
+**Fechada em 2026-12-03, no Mac.** O de brinquedo não bastou para os 10 "Hey Viking": ele era o teste de fumaça
+do Colab (0% em Python), e o C6 foi feito com o v1 de verdade. Os números estão no `PROGRESSO.md` e no diário.
+
 **O plano (2026-11-27, aberto logo depois da H2m1; as respostas do dono no mesmo dia):** quando ouvir a
 palavra, o **LED acende 1 s** (o da placa e o do D6), e o serial diz a probabilidade; nada vai ao laptop
 ainda. O teste é **ao vivo**: 10 "Hey Viking" a ~1 m, e 30 min do estúdio normal sem a palavra. Se o ESP-NN não
@@ -1560,6 +1566,11 @@ na placa e no `.pio/`, fora do git).
 - Medir o tempo da palavra ao som (uma conexão TLS nova por pedido).
 
 ### H2v1 — o v1 de verdade, e um dia de uso
+
+**Feito em 2026-12-03 (no fechamento da H2m2):** o v1 (`e3b2b546…`, 62.304 bytes, limiar 0,95, janela 5) na
+placa: carrega, a paridade de 2 s com 0 diferenças, a arena 20.988 (referência) e 26.540 (ESP-NN), as 195 saídas
+iguais com e sem o ESP-NN (maior diferença 0), e o uso com ele, ao vivo: 20 de 21. **Falta:** o dia de uso,
+no PC (depois do C5 da W1), com as horas ligadas e as ativações sem ninguém chamar.
 
 - O `.tflite` do Colab (o alvo interno dele é 0,5 falsa por hora) pelo mesmo `gerar_modelo.py`; a H2m1 se
   repete nele (carrega, paridade); um dia de uso com o limiar de partida.
@@ -1826,7 +1837,7 @@ plataforma fixa no `platformio.ini` (61.04.00); o servidor da placa (`~/esp32-ma
 | C2 | o Claude Code **dentro do WSL** (o VS Code com a extensão WSL, abrindo `~/LifeOs`); a memória do Claude copiada do Mac (`scp mac:` da pasta `memory/` do projeto) para a pasta do projeto no WSL | uma sessão nova lê o `CLAUDE.md` e a memória; o `ssh home-server` responde **de dentro do WSL** (uma chave nova do WSL, autorizada no laptop pelo dono, ou pelo Windows, que já tem acesso) | — |
 | C3 | a placa no Windows: uma pasta `esp32-win` com uma venv e o `esptool==5.4.0`; o `rfc2217_local.py` e o `esptool-usbjtag.cfg` copiados do `~/esp32-mac` (`scp mac:`); um `serve.ps1` que faz o que o `serve.sh` faz (acha a COM da XIAO pelo VID `303A`, serve em 127.0.0.1:4000, recomeça quando a placa reenumera) e liga no logon (Agendador de Tarefas) | com a placa na USB do PC, `serve.ps1` diz "servindo COMn"; do WSL, `nc -z 127.0.0.1 4000` conecta; da rede de casa, a 4000 **não** responde | o WSL não alcança o 127.0.0.1 do Windows → conferir o `mirrored` (C0) antes de abrir a porta para outra interface |
 | C4 | no WSL: o PlatformIO 6.2.0.post1 pelo instalador oficial; `bash firmware/viking-voz/buscar_libs.sh`; o modelo (`viking_v1/`) e `~/viking-wakeword/` copiados do Mac (`scp -r mac:`; fora do repo, D73); `gerar_modelo.py gerar --so-modelo`; o `segredos.h` pelo `montar_segredos.sh` (o SSH ao laptop; **nunca lido**) | as 4 impressões do `buscar_libs.sh` iguais às do Mac (`f0d1618f…`, `5e4cdbd5…`, `00ed23cc…`, `79dd472d…`); `pio run -e xiao_s3` SUCCESS, e os símbolos do ELF (`nm -S`) com os mesmos tamanhos que o do Mac do mesmo commit | impressão diferente → CRLF ou outro commit: `git ls-files --eol` e o `rev-parse` das fontes |
-| C5 | **com o ok do dono:** a placa sai da USB do Mac para a do PC, e se grava o `xiao_s3` | o serial mostra o PRONTO e `escuta: ligada, limiar 0.970 (...)`; uma fala pelo botão responde; um "Hey Viking" acende o LED | a gravação falha no reset → o `esptool-usbjtag.cfg` não chegou ao servidor (`ESPTOOL_CFGFILE` no `serve.ps1`) |
+| C5 | **com o ok do dono:** a placa sai da USB do Mac para a do PC; o v1 de verdade (o `.tflite` e o `.json` de `~/viking-wakeword/modelo/viking_v1_real/` do Mac, `scp mac:`) vira o `src/modelo.h` pelo `gerar_modelo.py gerar --so-modelo` com o sha `e3b2b546…` (o C4 usou o de brinquedo, que não reconhece a voz; 2026-12-03); e se grava o `xiao_s3` | o serial mostra o PRONTO e `escuta: ligada, limiar 0.950 (do modelo), arena 26540 bytes, modelo e3b2b546`; uma fala pelo botão responde; um "Hey Viking" acende o LED | a gravação falha no reset → o `esptool-usbjtag.cfg` não chegou ao servidor (`ESPTOOL_CFGFILE` no `serve.ps1`) |
 | C6 | os docs: no `CLAUDE.md`, "Quando a sessão roda no PC" (o que mora lá, o que fica no VPS, o servidor da placa); `AGENTS.md` (o `.gitattributes`), o diário, a barra; commit, push | CI `success` do SHA | — |
 
 **W1b — os segredos, o chat e o navegador (~1h30, outra sessão, logo depois):**
