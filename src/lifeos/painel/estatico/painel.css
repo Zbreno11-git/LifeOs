@@ -1,0 +1,170 @@
+/*
+ * O painel do Viking (D77): a "esfera calma". Só usa os tokens de tokens.css (cópia de
+ * docs/painel/tokens.css); um valor novo de cor entra lá, medido, e não aqui.
+ */
+
+@font-face {
+  font-family: "Saira";
+  src: url("fontes/Saira-wdth-wght.ttf") format("truetype");
+  font-weight: 100 900;
+  font-stretch: 50% 125%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("fontes/AtkinsonHyperlegible-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("fontes/AtkinsonHyperlegible-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font: var(--t-corpo) / 1.5 var(--fonte-corpo);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow-x: clip;
+}
+p { margin: 0; }
+:focus-visible { outline: var(--foco); outline-offset: 3px; }
+.so-leitor {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* O topo: a marca e a hora */
+.topo {
+  display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap;
+  gap: var(--e-2) var(--e-6);
+  padding: var(--e-6) clamp(var(--e-4), 4vw, var(--e-12)) 0;
+}
+.marca {
+  font: 600 var(--t-marca) var(--fonte-display); font-stretch: var(--largura-display);
+  letter-spacing: 0.22em; display: flex; align-items: baseline; gap: var(--e-3);
+}
+.demo {
+  font: 400 var(--t-rotulo) var(--fonte-corpo); letter-spacing: 0;
+  color: var(--texto-2); border: 1px solid var(--texto-2); border-radius: 999px;
+  padding: 1px var(--e-2);
+}
+.relogio { display: flex; align-items: baseline; gap: var(--e-3); flex-wrap: wrap; justify-content: flex-end; }
+.hora {
+  font: 400 var(--t-hora) var(--fonte-display); font-stretch: var(--largura-display);
+  font-variant-numeric: tabular-nums;
+}
+.data { color: var(--texto-2); }
+
+/* O palco: a esfera e a palavra do estado */
+main {
+  display: grid; grid-template-rows: 1fr auto; gap: var(--e-6);
+  padding: var(--e-4) clamp(var(--e-4), 4vw, var(--e-12)) var(--e-8);
+  min-height: 0;
+}
+.palco { display: grid; justify-items: center; align-content: center; gap: var(--e-4); min-height: 0; }
+.esfera { width: min(52vh, 78vw); aspect-ratio: 1; display: block; }
+.palavra {
+  font: 600 var(--t-destaque) var(--fonte-display); font-stretch: var(--largura-display);
+  letter-spacing: var(--espaco-rotulo); text-transform: uppercase;
+  color: var(--esfera-pronto); min-height: 1.5em; text-align: center;
+}
+body[data-voz="ouvindo"] .palavra { color: var(--esfera-ouvindo); }
+body[data-voz="pensando"] .palavra { color: var(--esfera-pensando); }
+body[data-voz="falando"] .palavra { color: var(--esfera-falando); }
+body[data-voz="erro"] .palavra { color: var(--esfera-erro); }
+body[data-voz="desligado"] .palavra { color: var(--esfera-desligado); }
+
+/* A faixa: 4 resumos em molduras de HUD; o detalhe abre no clique */
+.faixa {
+  display: grid; gap: var(--e-3);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  max-width: 1400px; width: 100%; margin-inline: auto;
+}
+@media (max-width: 1100px) { .faixa { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .faixa { grid-template-columns: minmax(0, 1fr); } }
+/* No celular a página rola: o palco tem a altura da esfera, não o resto da tela. */
+@media (max-width: 560px) {
+  html, body { height: auto; }
+  body { display: block; }
+  main { display: block; }
+  .palco { min-height: auto; margin-block: var(--e-4) var(--e-8); }
+  .esfera { width: min(78vw, 340px); }
+}
+
+.resumo {
+  position: relative; background: var(--superficie); border-radius: var(--raio-resumo);
+}
+/* os colchetes dos cantos: enfeite (a --linha fica abaixo de 3:1 de propósito, D77) */
+.resumo::before, .resumo::after {
+  content: ""; position: absolute; width: var(--canto-hud); height: var(--canto-hud);
+  border: 0 solid var(--texto-2); pointer-events: none;
+}
+.resumo::before { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
+.resumo::after { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
+.resumo[data-alerta] { box-shadow: inset 3px 0 0 var(--esfera-erro); }
+
+.resumo summary {
+  list-style: none; cursor: pointer; display: grid; gap: var(--e-1);
+  padding: var(--e-3) var(--e-4); min-height: var(--alvo); border-radius: var(--raio-resumo);
+}
+.resumo summary::-webkit-details-marker { display: none; }
+.resumo summary:hover { background: color-mix(in oklch, var(--superficie), var(--texto) 4%); }
+.rotulo {
+  font: 500 var(--t-rotulo) var(--fonte-display); font-stretch: var(--largura-display);
+  letter-spacing: var(--espaco-rotulo); text-transform: uppercase; color: var(--texto-2);
+}
+.linha { font-size: var(--t-destaque); font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.apoio { color: var(--texto-2); }
+.resumo[data-alerta] summary .apoio { color: var(--esfera-erro); font-weight: 700; }
+
+.detalhe { padding: 0 var(--e-4) var(--e-4); border-top: 1px solid var(--linha); }
+/* Na tela larga o detalhe abre para cima, por cima do palco: a esfera não se mexe. */
+@media (min-width: 1101px) {
+  .resumo[open] .detalhe {
+    position: absolute; left: 0; right: 0; bottom: 100%; margin-bottom: var(--e-2);
+    max-height: 55vh; overflow: auto; z-index: 1;
+    background: var(--superficie); border: 1px solid var(--texto-2); border-radius: var(--raio-resumo);
+    box-shadow: 0 12px 32px oklch(0% 0 0 / 0.55);
+  }
+}
+.itens { list-style: none; margin: 0; padding: 0; }
+.itens li {
+  display: flex; align-items: center; gap: var(--e-3); flex-wrap: wrap;
+  padding: var(--e-2) 0; border-bottom: 1px solid var(--linha);
+}
+.itens li:last-child { border-bottom: 0; }
+.itens li > span:not(.switch):not(.apoio) { flex: 1 1 10ch; }
+.itens li.alerta .apoio { color: var(--esfera-erro); font-weight: 700; }
+.vazio { padding-top: var(--e-3); color: var(--texto-2); }
+
+/* O switch ON/OFF: na V1 só mostra (D77) */
+.switch {
+  flex: none; width: 76px; height: 32px; border-radius: 999px; position: relative;
+  border: 1.5px solid var(--texto-2); background: var(--superficie);
+  font: 600 var(--t-rotulo) var(--fonte-display); font-stretch: var(--largura-display);
+  letter-spacing: 0.06em; color: var(--texto-2);
+  display: flex; align-items: center; justify-content: flex-end; padding-inline: var(--e-2);
+}
+.switch::before {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 23px; height: 23px;
+  border-radius: 50%; background: var(--texto-2);
+}
+.switch[data-estado="ligado"] {
+  background: var(--acento); border-color: var(--acento); color: var(--sobre-acento);
+  justify-content: flex-start;
+}
+.switch[data-estado="ligado"]::before { left: auto; right: 3px; background: var(--sobre-acento); }
+.switch[data-estado="sem-resposta"] { border-style: dashed; justify-content: center; }
+.switch[data-estado="sem-resposta"]::before { display: none; }
+
+/* Sem conexão com o servidor do painel: alto, no lugar da palavra */
+body[data-sem-conexao] .palavra { color: var(--esfera-erro); }

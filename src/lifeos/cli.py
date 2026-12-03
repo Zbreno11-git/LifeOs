@@ -568,6 +568,30 @@ def _lembretes(args: argparse.Namespace) -> int:
     return 2 if resultado.parcial else 0
 
 
+def _painel(args) -> int:
+    if not args.demo:
+        print(
+            "O painel com os seus dados chega na P2 (depois dos segredos no PC). "
+            "Por enquanto: viking painel --demo",
+            file=sys.stderr,
+        )
+        return 2
+    if not 1024 <= args.porta <= 65535:
+        print("A porta tem de estar entre 1024 e 65535.", file=sys.stderr)
+        return 2
+    from datetime import datetime
+
+    from lifeos import config
+    from lifeos.painel import servidor
+    from lifeos.painel.demo import Demo
+
+    def relogio() -> datetime:
+        return datetime.now(config.TIMEZONE)
+
+    servidor.servir(Demo(relogio), relogio, demo=True, porta=args.porta)
+    return 0
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="viking")
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -768,6 +792,13 @@ def main() -> None:
         metavar="NOME",
         help="Com --preparar: outro nome ou IP do laptop no certificado (além de <host>.local)",
     )
+    painel_cli = subparsers.add_parser(
+        "painel", help="O painel do Viking no navegador deste PC (só 127.0.0.1; --demo na P1)"
+    )
+    painel_cli.add_argument(
+        "--demo", action="store_true", help="Com dados de demonstração (os de verdade chegam na P2)"
+    )
+    painel_cli.add_argument("--porta", type=int, default=8770, help="A porta local (8770)")
     registro_cli = subparsers.add_parser(
         "registro", help="O que o Viking fez (até 30 dias) e desfazer no calendário"
     )
@@ -815,6 +846,8 @@ def main() -> None:
         if args.chave_id:
             sys.exit(casa.gravar_chave_id(args.chave_id))
         sys.exit(casa.conferir() if args.conferir else casa.servir())
+    elif args.command == "painel":
+        sys.exit(_painel(args))
     elif args.command == "mcp-server":
         from lifeos.mcp_server.server import main as run_server
 

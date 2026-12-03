@@ -117,6 +117,11 @@ def ler(fonte: Fonte, hoje: date) -> Leitura:
     )
 
 
+def ler_voz(fonte: Fonte) -> str | Fora:
+    """Só a voz: o que a página pergunta a cada segundo."""
+    return _secao("voz", fonte.voz)
+
+
 def esfera(voz: str | Fora) -> tuple[str, str]:
     """O estado da esfera e a palavra embaixo dela. Um estado desconhecido é "sem sinal", nunca um
     estado inventado."""
@@ -143,7 +148,7 @@ def _daqui(agora: datetime, instante: datetime) -> str:
     return f"daqui a {horas} h" if resto == 0 else f"daqui a {horas} h {resto:02d}"
 
 
-def _data(agora: datetime) -> str:
+def data(agora: datetime) -> str:
     return f"{_DIAS[agora.weekday()]}, {agora.day} de {_MESES[agora.month - 1]}"
 
 
@@ -301,7 +306,7 @@ def resumir(leitura: Leitura, agora: datetime) -> Painel:
     voz, palavra = esfera(leitura.voz)
     return Painel(
         hora=_hhmm(agora),
-        data=_data(agora),
+        data=data(agora),
         voz=voz,
         palavra=palavra,
         resumos=(

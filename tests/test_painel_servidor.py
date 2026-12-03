@@ -1,0 +1,302 @@
+"""O servidor do painel (D77, P1): só 127.0.0.1, só `Host` local, só leitura, e todo texto escapado.
+
+As réguas que importam aqui (`painel/servidor.py`):
+- o bind em 127.0.0.1 (lido no `uvicorn.run` de verdade, e nenhum `0.0.0.0` no pacote);
+- um `Host` que não seja local leva 403 em toda rota, inclusive nos estáticos;
+- só `GET` (a V1 não age; a P4 é outra decisão);
+- a CSP sem inline e sem CDN, e nenhum endereço de fora nos estáticos;
+- o texto de uma fonte nunca vira HTML.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import re
+from datetime import datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import pytest
+from starlette.routing import Mount, Route
+from starlette.testclient import TestClient
+
+from lifeos.painel import servidor
+from lifeos.painel.demo import Demo
+from lifeos.painel.fonte import Aparelho, Compromisso, Dispositivo, FonteFora, Lembrete
+
+RAIZ = Path(__file__).resolve().parents[1]
+PACOTE = RAIZ / "src" / "lifeos" / "painel"
+SP = ZoneInfo("America/Sao_Paulo")
+AGORA = datetime(2026, 12, 2, 14, 26, tzinfo=SP)
+INJECAO = "<script>alert(1)</script>\"'&"
+
+
+def cliente(fonte=None, *, demo=True, host="127.0.0.1:8770") -> TestClient:
+    aplicacao = servidor.app(fonte or Demo(lambda: AGORA), lambda: AGORA, demo=demo)
+    return TestClient(aplicacao, base_url=f"http://{host}")
+
+
+class Maliciosa(Demo):
+    """Uma fonte cujos textos tentam virar HTML (um e-mail, um evento de outra pessoa)."""
+
+    def agenda(self, dia):
+        return [Compromisso(INJECAO, AGORA.replace(hour=16))]
+
+    def lembretes(self):
+        return [Lembrete(INJECAO, None)]
+
+    def casa(self):
+        return [Dispositivo(INJECAO, True)]
+
+    def aparelho(self):
+        return Aparelho(INJECAO, ponte=True, detalhe=INJECAO)
+
+    def voz(self):
+        return INJECAO
+
+
+# --- o bind e o Host -----------------------------------------------------------------------------
+
+
+def test_servir_escuta_so_em_127_0_0_1(monkeypatch):
+    chamado = {}
+    import uvicorn
+
+    monkeypatch.setattr(uvicorn, "run", lambda app, **kw: chamado.update(kw))
+    servidor.servir(Demo(lambda: AGORA), lambda: AGORA, demo=True, porta=8771)
+    assert chamado["host"] == "127.0.0.1"
+    assert chamado["port"] == 8771
+
+
+def test_nenhum_0_0_0_0_no_pacote_do_painel():
+    for arquivo in PACOTE.rglob("*.py"):
+        assert "0.0.0.0" not in arquivo.read_text(), arquivo
+
+
+@pytest.mark.parametrize(
+    "host",
+    ["127.0.0.1", "127.0.0.1:8770", "localhost", "localhost:8770", "LOCALHOST:8770"],
+)
+def test_host_local_passa(host):
+    assert servidor.host_local(host)
+
+
+@pytest.mark.parametrize(
+    "host",
+    [
+        "",
+        "evil.example",
+        "evil.example:8770",
+        "192.168.0.10:8770",
+        "100.67.0.1:8770",
+        "127.0.0.1.evil.example",
+        "localhost.evil.example:8770",
+        "[::1]:8770",
+        "0.0.0.0:8770",
+    ],
+)
+def test_host_de_fora_e_recusado(host):
+    assert not servidor.host_local(host)
+
+
+@pytest.mark.parametrize("rota", ["/", "/faixa", "/agora", "/estatico/painel.js", "/nao-existe"])
+def test_host_de_fora_leva_403_em_toda_rota(rota):
+    resposta = cliente(host="evil.example").get(rota)
+    assert resposta.status_code == 403
+    assert "Dentista" not in resposta.text and "tarefas" not in resposta.text
+    assert resposta.headers["content-security-policy"] == servidor.CSP
+
+
+def test_rebinding_com_o_host_de_outro_nome_nao_le_nada():
+    """Uma página de fora que aponta o próprio nome para 127.0.0.1 chega com o Host dela."""
+    resposta = cliente().get("/agora", headers={"host": "ataque.example:8770"})
+    assert resposta.status_code == 403
+
+
+# --- só leitura ----------------------------------------------------------------------------------
+
+
+def test_v1_so_tem_rotas_de_leitura():
+    """A régua da V1 (D77): nenhuma rota que escreve. Agir é a P4, com outra decisão."""
+    for rota in servidor.ROTAS:
+        if isinstance(rota, Mount):
+            assert rota.path == "/estatico"
+            continue
+        assert isinstance(rota, Route)
+        assert rota.methods <= {"GET", "HEAD"}, rota.path
+
+
+@pytest.mark.parametrize("metodo", ["post", "put", "patch", "delete"])
+@pytest.mark.parametrize("rota", ["/", "/faixa", "/agora", "/estatico/painel.js"])
+def test_escrever_e_recusado(metodo, rota):
+    resposta = getattr(cliente(), metodo)(rota)
+    assert resposta.status_code == 405
+
+
+# --- os cabeçalhos -------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("rota", ["/", "/faixa", "/agora", "/estatico/painel.css", "/nao-existe"])
+def test_cabecalhos_de_seguranca_em_toda_resposta(rota):
+    resposta = cliente().get(rota)
+    for nome, valor in servidor.CABECALHOS.items():
+        assert resposta.headers[nome] == valor
+
+
+def test_csp_sem_inline_sem_eval_e_sem_outro_endereco():
+    diretivas = dict(d.strip().split(" ", 1) for d in servidor.CSP.split(";"))
+    assert diretivas["default-src"] == "'none'"
+    assert diretivas["script-src"] == "'self'"
+    assert diretivas["frame-ancestors"] == "'none'"
+    for valor in diretivas.values():
+        assert "unsafe" not in valor and "http" not in valor and "*" not in valor
+
+
+@pytest.mark.parametrize("rota", ["/", "/faixa", "/agora"])
+def test_o_que_muda_a_cada_pedido_nao_fica_em_cache(rota):
+    assert cliente().get(rota).headers["cache-control"] == "no-store"
+
+
+# --- o HTML --------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("rota", ["/", "/faixa"])
+def test_texto_das_fontes_e_escapado(rota):
+    html = cliente(Maliciosa(lambda: AGORA)).get(rota).text
+    assert "<script>alert" not in html
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;&quot;&#x27;&amp;" in html
+
+
+def test_a_pagina_nao_tem_script_nem_estilo_inline():
+    html = cliente().get("/").text
+    assert re.findall(r"<script\b[^>]*>", html) == ['<script src="/estatico/painel.js" defer>']
+    assert "<style" not in html and " style=" not in html
+    assert not re.search(r"\son[a-z]+\s*=", html)
+
+
+def test_voz_maliciosa_vira_sem_sinal_e_nao_vai_ao_atributo():
+    pagina = cliente(Maliciosa(lambda: AGORA)).get("/").text
+    assert '<body data-voz="desligado">' in pagina
+    assert cliente(Maliciosa(lambda: AGORA)).get("/agora").json()["voz"] == "desligado"
+
+
+def test_demo_avisa_que_os_dados_sao_de_demonstracao():
+    assert "dados de demonstração" in cliente(demo=True).get("/").text
+    assert "dados de demonstração" not in cliente(demo=False).get("/").text
+
+
+def test_a_pagina_mostra_o_dia_da_demonstracao():
+    html = cliente().get("/").text
+    assert "16:30 Dentista" in html
+    assert "1 hoje · 2 tarefas" in html
+    assert 'data-chave="casa" data-alerta' in html
+    assert '<span class="switch" data-estado="ligado" aria-hidden="true">ON</span>' in html
+
+
+def test_secao_fora_do_ar_aparece_na_pagina():
+    class SemAgenda(Demo):
+        def agenda(self, dia):
+            raise FonteFora("a agenda não respondeu")
+
+    html = cliente(SemAgenda(lambda: AGORA)).get("/").text
+    assert "Fora do ar" in html and "a agenda não respondeu" in html
+
+
+def test_agora_devolve_a_voz_e_a_hora():
+    dados = cliente().get("/agora").json()
+    assert set(dados) == {"voz", "palavra", "hora", "data"}
+    assert (dados["hora"], dados["data"]) == ("14:26", "quarta, 2 de dezembro")
+
+
+# --- os estáticos --------------------------------------------------------------------------------
+
+
+def test_tokens_do_painel_sao_a_copia_exata_dos_da_marca():
+    """`docs/painel/tokens.css` é a fonte única (D77); o painel serve uma cópia, que não diverge."""
+    assert (PACOTE / "estatico" / "tokens.css").read_bytes() == (
+        RAIZ / "docs" / "painel" / "tokens.css"
+    ).read_bytes()
+
+
+def test_estaticos_nao_chamam_nada_de_fora():
+    for arquivo in (PACOTE / "estatico").glob("*.*"):
+        if arquivo.suffix in {".js", ".css", ".html"}:
+            texto = arquivo.read_text()
+            assert not re.search(r"https?://", texto), arquivo
+            assert "@import" not in texto, arquivo
+
+
+def test_o_js_nao_usa_eval_nem_monta_html_com_dado():
+    js = (PACOTE / "estatico" / "painel.js").read_text()
+    assert "eval(" not in js and "new Function" not in js
+    # o único innerHTML é a faixa que o servidor já escapou
+    assert js.count("innerHTML") == 1 and "faixa.innerHTML = html;" in js
+
+
+FONTES = {
+    "Saira-wdth-wght.ttf": (
+        "9d050fc5a01c85f74c4257c207d50b55d1e40c37308c642f974a2c5003231dde",
+        "OFL-Saira.txt",
+    ),
+    "AtkinsonHyperlegible-Regular.ttf": (
+        "7fb917c89019896d0b52ee84b7cbb3304c18cb90b19a62f5e32712bd23e97669",
+        "OFL-AtkinsonHyperlegible.txt",
+    ),
+    "AtkinsonHyperlegible-Bold.ttf": (
+        "5a3b0c8cc8ca545155150b4512a1fa248298df121c50d6557e651e61fbdab92f",
+        "OFL-AtkinsonHyperlegible.txt",
+    ),
+}
+
+
+@pytest.mark.parametrize("nome", sorted(FONTES))
+def test_cada_fonte_e_a_baixada_e_tem_a_licenca_ao_lado(nome):
+    pasta = PACOTE / "estatico" / "fontes"
+    sha, licenca = FONTES[nome]
+    assert hashlib.sha256((pasta / nome).read_bytes()).hexdigest() == sha
+    texto = (pasta / licenca).read_text()
+    assert "SIL Open Font License, Version 1.1" in texto
+
+
+def test_toda_fonte_da_pasta_esta_na_lista():
+    pasta = PACOTE / "estatico" / "fontes"
+    assert {p.name for p in pasta.glob("*.ttf")} == set(FONTES)
+
+
+def test_o_css_so_carrega_as_fontes_da_pasta():
+    css = (PACOTE / "estatico" / "painel.css").read_text()
+    assert set(re.findall(r'url\("fontes/([^"]+)"\)', css)) == set(FONTES)
+
+
+def test_estatico_e_servido_com_o_tipo_certo():
+    c = cliente()
+    assert c.get("/estatico/painel.js").headers["content-type"].startswith("text/javascript")
+    assert c.get("/estatico/painel.css").headers["content-type"].startswith("text/css")
+    assert c.get("/estatico/../servidor.py").status_code == 404
+
+
+# --- o comando -----------------------------------------------------------------------------------
+
+
+def test_sem_demo_o_comando_explica_e_sai_com_2(monkeypatch, capsys):
+    from lifeos import cli
+
+    monkeypatch.setattr("sys.argv", ["viking", "painel"])
+    with pytest.raises(SystemExit) as saida:
+        cli.main()
+    assert saida.value.code == 2
+    assert "viking painel --demo" in capsys.readouterr().err
+
+
+def test_comando_demo_serve_em_127_0_0_1(monkeypatch):
+    from lifeos import cli
+
+    chamado = {}
+    import uvicorn
+
+    monkeypatch.setattr(uvicorn, "run", lambda app, **kw: chamado.update(kw))
+    monkeypatch.setattr("sys.argv", ["viking", "painel", "--demo", "--porta", "8799"])
+    with pytest.raises(SystemExit) as saida:
+        cli.main()
+    assert saida.value.code == 0
+    assert (chamado["host"], chamado["port"]) == ("127.0.0.1", 8799)
