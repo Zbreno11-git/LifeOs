@@ -1046,6 +1046,24 @@ calendário passaram a fixar Brasília no dublê. 5 mutações novas, 5 mortas; 
 **Erro meu:** a rodada de mutações do conserto foi com o `timeout` da ferramenta (classe 6,
 segunda vez; terminou sem estrago).
 
+### 2026-12-03 — Painel P2 (parcial): os dados de verdade escritos e provados com dublês; falta o ao vivo
+
+A P2 troca os dados inventados do painel pelos do dono, só lendo. O dono decidiu três coisas: a Casa mostra
+só luzes e tomadas; o token do HA é o do usuário de sempre dele (D79); o Aparelho é a ponte mais o
+interruptor da voz.
+
+- **O que existe:** `painel/real.py`, `ha.py`, `config.py`, `cache.py` e `terminal.py`; `viking painel`
+  sem `--demo`, `--preparar` e `--conferir`; `calendar.service.por_data(sem_login=True)`. O detalhe está em
+  `docs/painel/dados.md`.
+- **Medido:** a suíte com 3228 passed e 468 skipped; `scripts/mutacoes.py painel` com 36 de 36 mortas pelo
+  teste esperado (22 novas da P2); a página com as 4 seções "Fora do ar" em 390, 560, 960, 1100 e 1920 px,
+  com 0 problemas e as capturas olhadas (`scripts/painel_larguras.py`, novo).
+- **O que os testes novos não tinham provado:** eles passaram de primeira, então só as mutações dizem que
+  pegam. Duas das minhas entradas estavam erradas na primeira rodada (uma âncora com a indentação errada e
+  um teste esperado que não existia), e o script recusou as duas antes de rodar.
+- **Não medido:** nada ao vivo. O PC ainda não tem os segredos (a W1b), então a P2 só fecha no C5, com o
+  dono: o encaminhamento SSH, o `--preparar`, o `--conferir` e o painel de verdade na 8770.
+
 ### 2026-12-03 — Painel P1 fechada: o dono usou, o teste de cliques e o ícone do capacete
 
 O dono abriu o painel como app do Chrome ("me parece bom") e pediu um ícone (um capacete viking com chifres)

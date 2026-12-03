@@ -1960,8 +1960,8 @@ falha é um texto fixo (o endereço, o token e o erro cru nunca vão à tela nem
 | C0 | o plano aqui, a D79, o aviso no `handoff.md` | os docs só nos trechos do painel | ✅ 2026-12-03 |
 | C1 | `painel/config.py` (700/600, a lista fechada) e `painel/ha.py` (só `GET`, só da lista) | `tests/test_painel_config.py` e `test_painel_ha.py`: pasta aberta recusada; um HTTP falso grava cada pedido; id fora da lista recusado antes da rede; o token e o endereço fora do motivo e do log | ✅ |
 | C2 | `painel/real.py` (a fonte de verdade), `painel/cache.py`, `calendar/service.por_data(sem_login=…)`, `requests` no extra `painel` | `tests/test_painel_real.py` e `test_painel_cache.py`; o `uv.lock` muda só nos marcadores | ✅ |
-| C3 | `viking painel` sem `--demo`, `--preparar` e `--conferir` (`painel/terminal.py`); a régua que lê o código (nada em `painel/` escreve) | `tests/test_painel_terminal.py`; os portões verdes | ✅ o código e os testes · ⬜ as mutações "painel:" da P2 · ⬜ a conferência renderizada com as seções fora do ar |
-| C4 | `AGENTS.md` (as linhas do `painel/` e do `viking painel`), `docs/painel/`, o diário | CI `success` do SHA | ⬜ |
+| C3 | `viking painel` sem `--demo`, `--preparar` e `--conferir` (`painel/terminal.py`); a régua que lê o código (nada em `painel/` escreve) | `tests/test_painel_terminal.py`; os portões verdes | ✅ o código e os testes · ✅ 22 mutações novas, 36 de 36 do grupo "painel" mortas pelo teste esperado · ✅ a página com as 4 seções fora do ar em 390, 560, 960, 1100 e 1920 px (`scripts/painel_larguras.py`: 0 problemas; as capturas olhadas) |
+| C4 | `AGENTS.md` (as linhas do `painel/` e do `viking painel`), `docs/painel/dados.md`, o diário | CI `success` do SHA | ✅ 2026-12-03 (o CI está no `handoff.md`) |
 | C5 | **depois da W1b, com o dono:** o encaminhamento SSH, `viking painel --preparar`, `--conferir`, e o painel de verdade na 8770 | as 4 seções com dado real, lidas pelo dono; a 1ª carga ≤ 3 s; da rede de casa, a 8770 recusada | ⬜ espera a W1b |
 
 A P2 só **fecha** no C5.

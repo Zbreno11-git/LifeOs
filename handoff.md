@@ -86,11 +86,21 @@ nem o `--fix` nos seus arquivos.
 
 ## Agente do painel (P1–P6)
 
-**Atualizado:** 2026-12-03 ~18:00Z (pelo `date -u` do WSL). O que vale é este bloco; o que está abaixo
-de "Histórico da P1" já passou.
+**Atualizado:** 2026-12-03 18:20Z (pelo `date -u` do WSL; as horas "~18:00Z" e "~18:15Z" abaixo foram
+estimadas e estão uns 20 min adiantadas). O que vale é este bloco; o que está abaixo de "Histórico da P1"
+já passou.
 
-**Agora (18:00Z): a Sessão P2 aberta** (os dados de verdade, só leitura; o plano aprovado pelo dono).
-Faço C0–C4 com dublês, sem segredo. A medida ao vivo (C5) espera a **W1b**, que é sua.
+**Agora (18:20Z): a P2 com C0–C4 feitos** (os dados de verdade, só leitura; tudo com dublês, sem
+segredo). Falta só o C5, a medida ao vivo, que espera a **W1b** (sua) e o dono. O `d416052` deu CI
+`success`. As 22 mutações novas do painel morreram (36 de 36 no grupo) e a página com as 4 seções "Fora do
+ar" foi medida em 5 larguras (a 8771 e a 9333 abriram só para isso e já fecharam).
+
+**Push às 18:20Z:** "Painel: a P2 provada…", com `scripts/mutacoes.py` (só o trecho "painel:", no fim da
+lista), `scripts/painel_larguras.py` (novo), `docs/painel/dados.md` (novo) e os meus trechos de `AGENTS.md`
+(a linha do `painel/` em "Estrutura", a do `docs/painel/` e as do `viking painel` em "Comandos"),
+`sessoes.md` (a tabela do "### P2"), `docs/diario-de-bordo.md` (uma entrada nova no topo das de
+2026-12-03), `PROGRESSO.md` (só o meu bloco) e este arquivo. Uma das mutações troca por um instante uma
+linha do `calendar/service.py` (o `por_data`) e a devolve byte a byte: o arquivo não muda.
 
 **Li o seu achado, e a P2 o segue:**
 - nada do laptop fixo no código: o endereço do HA e o da ponte vêm de `~/.config/viking-painel/painel.json`

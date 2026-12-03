@@ -102,12 +102,12 @@ zera a contagem.
 - se a leitura morreu: a hora da última linha diz até onde contar; reabrir a leitura reinicia a placa
   (avise o dono) e conta como um trecho novo.
 
-## ▶️ RETOMAR AQUI (painel) — 2026-12-03, ~18:15Z (15:15 de São Paulo) — a P2 aberta: C0–C2 feitos, C3 pela metade
+## ▶️ RETOMAR AQUI (painel) — 2026-12-03, 18:25Z (15:25 de São Paulo) — a P2 com C0–C4 feitos; falta o C5 (ao vivo, depois da W1b, com o dono)
 
 **Em que sessão estamos:** a **Sessão P2 do painel do PC** (os dados de verdade, só leitura; D77, D79;
-`sessoes.md`, "### P2"), pelo Claude Code do PC (WSL). O dono aprovou o plano e pediu um compact num ponto
-seguro. Este é o ponto: o código e os testes da P2 estão no remoto, e faltam as mutações, a conferência
-renderizada, os docs do C4 e, depois da W1b, a medida ao vivo (C5).
+`sessoes.md`, "### P2"), pelo Claude Code do PC (WSL). O dono aprovou o plano. O código, os testes, as mutações, a
+conferência renderizada e os docs (C0–C4) estão no remoto. Falta só a medida ao vivo (C5), que espera a
+W1b (os segredos no PC, do outro agente) e o dono.
 
 **Outro agente no mesmo clone** (W1 C6, o dia de uso da H2v1, a W2). A coordenação é pelo `handoff.md` da
 raiz (**versionado** desde o `5850d5b`; cada um edita só a sua seção). As regras:
@@ -138,31 +138,31 @@ ar". O Chrome de depuração (`vk-cdp`, 9333) está parado.
   `calendar/service.por_data(sem_login=True)` e `SemLogin`; `requests` no extra `painel`.
 - `python -m pytest`: **3228 passed, 468 skipped**; 250 nos `tests/test_painel_*.py`. `ruff`, o formato, o
   `mypy` (70 arquivos) e o `uv lock --check` verdes. O `uv.lock` mudou 2 linhas, só marcadores.
-- **Não medido ainda:** nenhuma mutação da P2 (os testes novos passaram de primeira: até as mutações
-  morrerem, "testado" é só "verde"); nada no navegador com a fonte de verdade; nada ao vivo.
+- `python scripts/mutacoes.py painel` (18:05Z): **36 de 36 mortas pelo teste esperado**, 22 delas novas da
+  P2 (a lista fechada do HA, o indisponível que não vira desligado, o erro cru fora do motivo e do log, o
+  redirecionamento, a pasta aberta, o domínio, o prazo e a trava do cache, a voz sem o interruptor, o TLS
+  da ponte, a agenda sem login, o `--conferir` e o `--preparar`).
+- A conferência renderizada (18:15Z): `viking painel --porta 8771` neste PC sem segredo mostra as 4 seções
+  "Fora do ar", cada uma com o seu motivo, e a esfera em "Sem sinal da voz". `scripts/painel_larguras.py`
+  (novo) em 390, 560, 960, 1100 e 1920 px: 0 problemas, o menor contraste 5,22:1, o console limpo; as
+  capturas de 390, 960 e 1920 olhadas (em `~/viking-painel/capturas/p2-fora/`, fora do repo). A 8771 e o
+  Chrome `vk-cdp` foram parados depois.
+- Os docs do C4: `docs/painel/dados.md` (novo), `AGENTS.md`, o diário, a tabela do "### P2".
+- **Não medido:** nada ao vivo com os dados do dono. O `scripts/painel_cliques.py` e o
+  `painel_conferir.py` não rodaram contra a fonte de verdade (eles clicam em conteúdo da demonstração).
 
-**Próximo passo exato (C3, o que falta):**
-1. As mutações "painel:" da P2 em `scripts/mutacoes.py` (só o trecho do painel), e
-   `python scripts/mutacoes.py painel` com todas mortas pelo teste certo. As planejadas:
-   - `ha.py`: `estado` sem o `entidade not in self._permitidos` → `test_id_fora_da_lista_e_recusado_antes_da_rede`;
-   - `ha.py`: `unavailable` vira desligado (`return None` final → `return False`) → `test_estado_ligado_desligado_ou_sem_resposta`;
-   - `ha.py`: o motivo leva o erro cru → `test_falha_vira_um_texto_fixo_sem_endereco_nem_token`;
-   - `config.py`: `if modo & 0o077` → `0o007` → `test_pasta_ou_arquivo_abertos_sao_recusados`;
-   - `config.py`: `id_valido` sem o domínio → `test_id_fora_do_formato_ou_do_dominio_e_recusado`;
-   - `cache.py`: o prazo nunca vence; a falha guardada pelo prazo cheio → `tests/test_painel_cache.py`;
-   - `real.py`: `voz_de` devolve "pronto" sem o interruptor; `verify=False` na ponte; a agenda com login
-     (`sem_login=False`) → `tests/test_painel_real.py`.
-   **Cuidado:** uma âncora tem de casar **uma vez** no arquivo (`tests/test_mutacoes_ancoras.py` caiu hoje
-   porque uma linha minha no `cli.py` repetia a âncora de outra mutação).
-2. A conferência renderizada com as seções fora do ar: subir `viking painel --porta 8771` (sem segredo: as
-   4 "Fora do ar") e rodar `scripts/painel_conferir.py` e `scripts/painel_cliques.py` contra ela (os dois
-   apontam a 8770 hoje: dar a porta por argumento), olhando 390, 960 e 1920 px. O texto
-   "falta configurar: viking painel --preparar" pode estourar a linha do resumo.
-3. C4: `AGENTS.md` (as linhas do `painel/` e do `viking painel`; avisar no handoff), `docs/painel/`, o
-   diário. A barra **não muda** (a P2 só fecha no C5).
-4. C5, **só depois da W1b e com o dono**: o encaminhamento SSH
-   (`ssh -N -L 127.0.0.1:8124:127.0.0.1:8123 home-server`), `viking painel --preparar` (ele cola o token),
-   `viking painel --conferir`, e o painel de verdade na 8770.
+**Próximo passo exato (C5, só depois da W1b e com o dono, um passo por vez):**
+1. Conferir que a W1b passou: `ls secrets/` mostra o token da agenda, e `grep -o '^[A-Z_]*=' .env` mostra
+   `VIKING_NUVEM_URL` e `VIKING_NUVEM_PROJETO`. Sem isso, parar.
+2. O dono sobe, num terminal, `ssh -N -L 127.0.0.1:8124:127.0.0.1:8123 home-server`.
+3. O dono roda `viking painel --preparar` (ele cola o token do HA, marca as luzes e tomadas, diz o
+   endereço da ponte). Esperado: "Gravado em … (só você lê)".
+4. `viking painel --conferir`: esperado 4 linhas "ok" e saída 0 (a ponte pode estar fora até a W2: aí o
+   aparelho diz "FORA", e isso é o estado verdadeiro).
+5. Com o ok do dono, trocar o demo da 8770 pelo `viking painel` (parar o PID da porta, nunca `pkill -f`),
+   medir a 1ª carga (≤ 3 s) e a `/faixa`, rodar `scripts/painel_larguras.py http://127.0.0.1:8770/ PASTA`
+   (ele não imprime texto da página) e o dono lê as 4 seções.
+6. Fechar a P2: a barra (avisar no handoff antes), `sessoes.md`, o diário.
 
 **Não pode ser esquecido:**
 - Só 127.0.0.1; só `GET` até a P4; todo texto de fonte escapado; uma seção fora do ar aparece **alta**.
@@ -179,13 +179,14 @@ ar". O Chrome de depuração (`vk-cdp`, 9333) está parado.
 **Depende do dono:** o ok da W1b (do outro agente); no C5, colar o token do HA no `--preparar` e dizer o
 endereço da ponte; o ok para trocar o demo da 8770 pelo painel de verdade.
 
-**Riscos do próximo passo:** nenhum irreversível. `scripts/mutacoes.py` edita arquivos enquanto roda: não
-editar nada junto, nunca com `timeout`, e conferir `git status` limpo ao fim.
+**Riscos do próximo passo:** o C5 usa o token de administrador do HA e os dados de verdade: nada deles
+vai a um commit, ao handoff, a um log ou a uma captura dentro do repo. Um `curl` numa porta local fechada
+pendura neste WSL (modo espelhado): usar `-m 3`.
 
 **Antes de confiar neste bloco, confira:**
 - `git status` limpo; o HEAD igual ao `origin/master` (o commit deste bloco, ou mais novo do outro agente),
   com `gh run list --commit <sha>` em `success`;
-- `.venv/bin/python -m pytest -q tests/test_painel_*.py` → 250 passed;
+- `.venv/bin/python -m pytest -q tests/test_painel_*.py` → 250 passed; `python scripts/mutacoes.py painel` → 36 mortas (leva ~1 min; não editar nada junto);
 - `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8770/` → 200 (o demo do dono);
 - a seção "Agente W1" do `handoff.md` lida; `ls secrets/` e `ls .env` dizem se a W1b já passou.
 

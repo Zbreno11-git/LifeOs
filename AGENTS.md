@@ -208,7 +208,15 @@ a auditoria que saiu dele estão em `docs/historico/` (entregues e respondidos; 
     `eval` ou CDN), `tela.py` (o HTML, todo texto de fonte escapado), `estado.py` (puro: a hora, a
     esfera e os 4 resumos; uma seção fora do ar aparece alta, nunca vazia), `fonte.py` (o `Protocol`
     das cinco perguntas), `demo.py` (a fonte inventada da P1) e `estatico/` (a esfera em canvas, o
-    CSS só de tokens, a cópia exata de `docs/painel/tokens.css`, e as fontes OFL com sha256)
+    CSS só de tokens, a cópia exata de `docs/painel/tokens.css`, e as fontes OFL com sha256).
+    Desde a P2 (D79; `docs/painel/dados.md`), os dados de verdade, **só lidos**: `real.py` (a
+    agenda sem nunca abrir o login, os lembretes pelo `GET` do motor, a casa e o aparelho; cada
+    falha vira um texto fixo, e o endereço, o token e o erro cru nunca vão à tela nem ao log),
+    `ha.py` (o HA só por `GET`, um aparelho por pedido, só os da lista do dono; o token vale como
+    administrador, e a lista fechada é a proteção), `config.py` (a pasta
+    `~/.config/viking-painel/`, 700/600, recusada se aberta), `cache.py` (um prazo por seção; a
+    falha guardada por 15 s) e `terminal.py` (`--preparar` e `--conferir`). Uma régua lê o código
+    de `painel/`: nada ali escreve (`tests/test_painel_real.py`)
   - `mcp_server/` — servidor MCP próprio do Viking (calendário + lembretes como tools). Apagar e
     reagendar só **pedem**: o dono aprova em `viking aprovar` (D36)
   - `nuvem/` — a nuvem (Sessão 10, D58): `motor.py` é o serviço no Cloud Run (Starlette), fechado
@@ -291,7 +299,8 @@ a auditoria que saiu dele estão em `docs/historico/` (entregues e respondidos; 
   - `historico/` — documentos entregues e respondidos (handoff de 2026-09-20, auditoria do Codex)
   - `painel/` — o painel do Viking no PC (D77, Sessões P1–P6): `briefing.md`, `marca.md` (a paleta
     Líquen, a esfera, o tipo, o contraste medido) e `tokens.css` (a fonte única dos tokens; o
-    painel copia este arquivo)
+    painel copia este arquivo) e `dados.md` (de onde vem cada dado desde a P2, o que protege o
+    token do HA e como preparar)
   - `arquitetura/` — visão/arquitetura: `viking-visao-e-arquitetura.md` (atual, principal),
     `viking-visao-e-arquitetura-v1-pulso.docx` (histórico, v1, só a trilha de pulso),
     `browser-automation-stack.md` (relatório de validação da automação de navegador),
@@ -399,8 +408,12 @@ viking documentos              # os documentos que o Viking aprendeu (na nuvem);
                                # arquivo no mesmo tema substitui), --todos, --esquecer ID,
                                # --desfazer ID. No chat da nuvem, o modelo consulta por tema
                                # e a linha 📄 diz o que ele achou
-viking painel --demo            # no PC: o painel em http://127.0.0.1:8770, com dados inventados
-                               # (os de verdade chegam na P2). Só 127.0.0.1; --porta N
+viking painel                   # no PC: o painel em http://127.0.0.1:8770, com a agenda, os
+                               # lembretes, a casa e o aparelho de verdade, só lidos (P2). Só
+                               # 127.0.0.1; --porta N. --demo usa dados inventados; --preparar
+                               # pergunta o endereço e o token do HA (sem eco) e quais luzes e
+                               # tomadas entram; --conferir diz, por fonte, ok ou o motivo (só
+                               # contagens). Pede o extra `painel` (`uv sync --locked --extra dev --extra painel`)
 viking casa                     # no laptop de casa: serve a voz do estúdio (HTTPS para o
                                # aparelho); --preparar gera aqui a chave da conta, o HTTPS e o
                                # token do aparelho; --chave-id ID depois do casa-chave; --conferir
