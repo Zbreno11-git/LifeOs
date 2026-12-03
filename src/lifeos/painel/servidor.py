@@ -37,7 +37,8 @@ HOSTS_LOCAIS = frozenset({"127.0.0.1", "localhost"})
 ESTATICO = Path(__file__).parent / "estatico"
 CSP = (
     "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; "
-    "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    "connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; "
+    "frame-ancestors 'none'"
 )
 CABECALHOS = {
     "content-security-policy": CSP,

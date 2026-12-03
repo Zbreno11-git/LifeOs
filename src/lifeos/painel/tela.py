@@ -65,7 +65,9 @@ def pagina(painel: Painel, *, demo: bool) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Viking</title>
+<meta name="theme-color" content="#101207">
 <link rel="icon" href="/estatico/icone.svg" type="image/svg+xml">
+<link rel="manifest" href="/estatico/painel.webmanifest">
 <link rel="stylesheet" href="/estatico/tokens.css">
 <link rel="stylesheet" href="/estatico/painel.css">
 <script src="/estatico/painel.js" defer></script>

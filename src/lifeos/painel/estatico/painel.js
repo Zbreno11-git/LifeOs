@@ -139,6 +139,18 @@
     }
   }
 
+  // O detalhe aberto fecha com Esc (o foco volta ao resumo) e, na tela larga, onde ele flutua por
+  // cima da esfera, com um clique fora da faixa. No celular, um toque para rolar não fecha nada.
+  const larga = window.matchMedia("(min-width: 1101px)");
+  const fecharTodos = () => { for (const d of faixa.querySelectorAll("details[open]")) d.open = false; };
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key !== "Escape") return;
+    const dentro = document.activeElement && document.activeElement.closest("details[open]");
+    fecharTodos();
+    if (dentro) dentro.querySelector("summary").focus();
+  });
+  document.addEventListener("click", (ev) => { if (larga.matches && !faixa.contains(ev.target)) fecharTodos(); });
+
   medir();
   new ResizeObserver(() => { medir(); if (reduzido.matches) desenhar(0); }).observe(canvas);
   reduzido.addEventListener("change", () => { if (!reduzido.matches) requestAnimationFrame(quadro); else desenhar(0); });

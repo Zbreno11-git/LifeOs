@@ -91,14 +91,18 @@ body[data-voz="desligado"] .palavra { color: var(--esfera-desligado); }
 }
 @media (max-width: 1100px) { .faixa { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .faixa { grid-template-columns: minmax(0, 1fr); } }
-/* No celular a página rola: o palco tem a altura da esfera, não o resto da tela. */
-@media (max-width: 560px) {
+/* Até 1100 px (o celular e a janela na metade do monitor) a página rola: o palco tem a altura da
+   esfera, e o detalhe abre para baixo sem empurrar a esfera nem cobrir a palavra (o teste de cliques
+   de 2026-12-03 viu os dois em 960 e 1024 px). */
+@media (max-width: 1100px) {
   html, body { height: auto; }
+  /* o espaço da barra de rolagem fica reservado: ela aparecer ao abrir um detalhe não anda a esfera */
+  html { scrollbar-gutter: stable; }
   body { display: block; }
   main { display: block; }
   .palco { min-height: auto; margin-block: var(--e-4) var(--e-8); }
-  .esfera { width: min(78vw, 340px); }
 }
+@media (max-width: 560px) { .esfera { width: min(78vw, 340px); } }
 
 .resumo {
   position: relative; background: var(--superficie); border-radius: var(--raio-resumo);

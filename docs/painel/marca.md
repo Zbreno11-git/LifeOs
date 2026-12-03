@@ -69,6 +69,23 @@ Cada resumo é um retângulo na `--superficie`, com raio de 4 px e **colchetes n
 1 px no `--texto-2`). Embaixo do rótulo (maiúsculas espaçadas), uma linha forte (`--t-destaque`) e uma de
 apoio. Nada de grade de fundo, número correndo ou gráfico de enfeite.
 
+## O ícone
+
+Um capacete viking de frente, em formas chapadas, sobre um quadrado de cantos redondos no `--fundo`:
+- a cúpula no `--acento`, com uma crista vertical discreta;
+- a faixa da borda no `--esfera-pronto`, com dois rebites;
+- o protetor do nariz no `--acento`;
+- os dois chifres na cor de osso (o `--texto`), curvados para dentro.
+
+Pedido do dono em 2026-12-03, quando instalou o painel como app do Chrome e a janela ficou sem ícone.
+
+A fonte é `estatico/icone.svg` (64 × 64, sem texto). Ele lê como capacete até 16 px, conferido numa captura
+em 16, 32, 192 e 512. Os PNGs do app, `icone-192.png` e `icone-512.png`, saem dele pelo Chrome do Windows,
+numa captura com fundo transparente. Quem muda o SVG gera os PNGs de novo.
+
+O `painel.webmanifest` aponta os três arquivos (`display: standalone`), e a CSP abre só o
+`manifest-src 'self'`.
+
 ## O switch ON/OFF
 
 64 × 32 px (o alvo de clique tem 44 px de altura com o rótulo ao lado). Desligado: a borda e a bolinha no

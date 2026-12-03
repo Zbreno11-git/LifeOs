@@ -47,6 +47,22 @@ não depende de nada além da P2.
   a régua deu 3 problemas. 0 problemas no código de verdade.
 - `~/viking-painel/RETOMAR.md` apagado (era só um ponteiro para este bloco); `~/viking-painel/venv` é a
   do Playwright e fica.
+- **O dono usou (2026-12-03 ~16:40Z):** "me parece bom". Funcionou como app do Chrome, mas sem ícone e
+  com um favicon fraco. Pediu um capacete viking com chifres e um teste de cliques feito pelo agente.
+  Feito:
+  - **O teste de cliques**, `scripts/painel_cliques.py`, em 9 telas de 390 a 1920 px. Ele achou dois
+    defeitos em 960–1100 px (a janela na metade do monitor):
+    - a esfera era empurrada para fora da tela ao abrir um resumo;
+    - a palavra do estado ficava coberta.
+
+    A correção: até 1100 px a página rola, com o espaço da barra reservado. Também entraram o Esc, que
+    fecha, e o clique fora, que fecha na tela larga. Medido: 43 problemas no código antigo e 0 no novo.
+  - **O ícone:** `icone.svg`, os PNGs de 192 e 512 px gerados por `scripts/painel_icones.py`, o
+    `painel.webmanifest` e o `manifest-src 'self'` na CSP. Com o Chrome do Windows por CDP, o manifesto foi
+    lido sem erro.
+  - Portões: 3092 passed e 468 skipped; mypy, ruff, gitleaks e o lock limpos; 14 de 14 mutações do
+    painel mortas.
+  - **Falta o dono:** reinstalar o app, para ele pegar o ícone, e dar o ok para fechar a P1.
 - **Desde ~16:35Z, outro agente trabalha no mesmo clone** (a W1 C5, a H2v1, o plano da W2): a coordenação
   é pelo `handoff.md` da raiz (cada um, a sua seção). Commit só dos próprios arquivos, nomeados um a um.
 

@@ -148,6 +148,7 @@ def test_csp_sem_inline_sem_eval_e_sem_outro_endereco():
     assert diretivas["default-src"] == "'none'"
     assert diretivas["script-src"] == "'self'"
     assert diretivas["frame-ancestors"] == "'none'"
+    assert diretivas["manifest-src"] == "'self'"  # o app instalado no Chrome lê o ícone daqui
     for valor in diretivas.values():
         assert "unsafe" not in valor and "http" not in valor and "*" not in valor
 
@@ -220,7 +221,7 @@ def test_tokens_do_painel_sao_a_copia_exata_dos_da_marca():
 
 def test_estaticos_nao_chamam_nada_de_fora():
     for arquivo in (PACOTE / "estatico").glob("*.*"):
-        if arquivo.suffix in {".js", ".css", ".html"}:
+        if arquivo.suffix in {".js", ".css", ".html", ".webmanifest"}:
             texto = arquivo.read_text()
             assert not re.search(r"https?://", texto), arquivo
             assert "@import" not in texto, arquivo
@@ -273,6 +274,30 @@ def test_estatico_e_servido_com_o_tipo_certo():
     assert c.get("/estatico/painel.js").headers["content-type"].startswith("text/javascript")
     assert c.get("/estatico/painel.css").headers["content-type"].startswith("text/css")
     assert c.get("/estatico/../servidor.py").status_code == 404
+
+
+def _lado_do_png(dados: bytes) -> tuple[int, int]:
+    assert dados[:8] == b"\x89PNG\r\n\x1a\n" and dados[12:16] == b"IHDR"
+    return int.from_bytes(dados[16:20], "big"), int.from_bytes(dados[20:24], "big")
+
+
+def test_o_app_instalado_tem_manifesto_e_icones_do_tamanho_declarado():
+    """O Chrome tira o ícone da janela instalada do manifesto (o dono instalou e ficou sem ícone)."""
+    c = cliente()
+    assert '<link rel="manifest" href="/estatico/painel.webmanifest">' in c.get("/").text
+    resposta = c.get("/estatico/painel.webmanifest")
+    assert resposta.headers["content-type"].startswith("application/manifest+json")
+    manifesto = resposta.json()
+    assert manifesto["start_url"] == "/" and manifesto["display"] == "standalone"
+    pngs = [i for i in manifesto["icons"] if i["type"] == "image/png"]
+    assert {i["sizes"] for i in pngs} >= {"192x192", "512x512"}
+    for icone in manifesto["icons"]:
+        assert icone["src"].startswith("/estatico/")
+        servido = c.get(icone["src"])
+        assert servido.status_code == 200, icone["src"]
+        if icone["type"] == "image/png":
+            largura, altura = _lado_do_png(servido.content)
+            assert f"{largura}x{altura}" == icone["sizes"], icone["src"]
 
 
 # --- o comando -----------------------------------------------------------------------------------

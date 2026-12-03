@@ -4170,6 +4170,20 @@ MUTACOES = [
         "tests/test_painel_servidor.py::test_csp_sem_inline_sem_eval_e_sem_outro_endereco",
     ),
     Mutacao(
+        "painel: a CSP recusa o manifesto (o app instalado fica sem ícone)",
+        "src/lifeos/painel/servidor.py",
+        "connect-src 'self'; manifest-src 'self'; ",
+        "connect-src 'self'; ",
+        "tests/test_painel_servidor.py::test_csp_sem_inline_sem_eval_e_sem_outro_endereco",
+    ),
+    Mutacao(
+        "painel: a página não aponta o manifesto",
+        "src/lifeos/painel/tela.py",
+        '<link rel="manifest" href="/estatico/painel.webmanifest">\n',
+        "",
+        "tests/test_painel_servidor.py::test_o_app_instalado_tem_manifesto_e_icones_do_tamanho_declarado",
+    ),
+    Mutacao(
         "painel: o texto da fonte entra cru no HTML",
         "src/lifeos/painel/tela.py",
         "    return escape(texto, quote=True)\n",

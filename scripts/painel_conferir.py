@@ -26,7 +26,7 @@ import sys
 import time
 from pathlib import Path
 
-from playwright.sync_api import Browser, Page, sync_playwright
+from playwright.sync_api import Browser, Page, Route, sync_playwright
 
 URL = "http://127.0.0.1:8770/"
 CDP = "http://127.0.0.1:9333"
@@ -108,6 +108,16 @@ def conferir_faixa(navegador: Browser) -> list[str]:
     page = ctx.new_page()
     pedidos: list[float] = []
     page.on("request", lambda r: pedidos.append(time.monotonic()) if "/faixa" in r.url else None)
+    # a demonstração diz "daqui a 1 h 50", que muda com o minuto: a 2ª resposta repete a 1ª, senão
+    # "não troca com o mesmo HTML" dependeria do relógio (falhou assim em 2026-12-03)
+    primeira: list[str] = []
+
+    def mesma_faixa(rota: Route) -> None:
+        if not primeira:
+            primeira.append(rota.fetch().text())
+        rota.fulfill(status=200, content_type="text/html; charset=utf-8", body=primeira[0])
+
+    page.route("**/faixa", mesma_faixa)
     page.goto(URL)
     inicio = time.monotonic()
     page.click("details[data-chave=casa] summary")
