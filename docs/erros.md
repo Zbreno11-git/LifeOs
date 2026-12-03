@@ -19,11 +19,11 @@
 | 1 | Comando para o Mac que não roda como escrito | 11 | cada linha só roda se a anterior deu certo (`&&`, ou `cd … || return`); caminho real `~/Desktop/LifeOs` (medido em 2026-11-21; antes estava anotado `~/LifeOs`), `git pull && git log --oneline -1` antes de tudo, URL com `?` entre aspas, `which python` depois do `source`, sem `#` na linha, `python -m`, nunca imprimir segredo |
 | 2 | Afirmei sem abrir o lugar onde estaria | 33 | *quem mediu isto, quando, com qual comando?* — e `grep`/`git log` antes de afirmar |
 | 3 | Estimei em vez de medir | 13 | medir no mesmo processo; nunca régua de caractere por token; medir a linha antes de quebrar; limite do terceiro lido antes de desenhar; medir o que um campo quer dizer, não só a forma |
-| 4 | Teste que não separava o certo do errado | 31 | desfazer o conserto e ver **o** teste cair; dimensionar a entrada pela diferença, não pelo caso; `or` numa asserção = separar em dois testes; asserção de ausência só nos campos que poderiam carregar o dado |
+| 4 | Teste que não separava o certo do errado | 32 | desfazer o conserto e ver **o** teste cair; dimensionar a entrada pela diferença, não pelo caso; `or` numa asserção = separar em dois testes; asserção de ausência só nos campos que poderiam carregar o dado |
 | 5 | A ferramenta fez outra coisa do que eu li | 20 | escapes gerados por script; varredura de caracteres de controle antes do commit; conferir a mudança no disco antes de ler um verde |
 | 6 | Conserto que cobriu um ponto e não o vizinho | 21 | *onde mais esta falha pode nascer?* antes de dar por pronto |
 | 7 | Regra de reconhecimento desenhada pelo caso típico | 15 | antes da regra, listar por escrito os vizinhos legítimos e os disfarces, e testar os dois |
-| 8 | Comando que escreve com alcance maior que a mudança | 9 | formatador e afins só nos arquivos que eu editei, nomeados um a um; `--fix` nunca com `--select` de uma regra só; conferir com `git status` do repo inteiro depois; script que move ou grava: *e na segunda rodada?* |
+| 8 | Comando que escreve com alcance maior que a mudança | 10 | formatador e afins só nos arquivos que eu editei, nomeados um a um; `--fix` nunca com `--select` de uma regra só; conferir com `git status` do repo inteiro depois; script que move ou grava: *e na segunda rodada?* |
 
 ---
 
@@ -637,6 +637,12 @@ comparação de binário é entre duas compilações **do zero** (um worktree li
 configuração que força), e a régua de "igual" é o tamanho de cada símbolo do ELF (`nm -S`), não o
 tamanho do arquivo.
 
+**2026-12-03 — a conferência do painel passou com a esfera escondida no celular.** O
+`scripts/painel_conferir.py` media contraste, foco, a largura da página e o movimento reduzido, e deu
+0 problemas; a captura de 390 px mostrava a esfera com altura zero, atrás do topo (a página tinha
+altura fixa e o palco encolhia). Só vi porque olhei a imagem. A conferência passou a medir a caixa da
+esfera (altura e posição abaixo do topo), e a régua nova caiu antes do conserto.
+
 ### 5. A ferramenta fez outra coisa do que eu li
 
 **2026-09-26 — `\u202e` pela ferramenta de escrita (Sessão 4).** O parâmetro é JSON: o escape virou
@@ -1116,3 +1122,8 @@ tinha "Hey Viking": um negativo com a palavra contaminaria o treino. Movida para
 antes de qualquer pacote. (2) Rodei `scripts/gitleaks.sh dir .`, que lê também os arquivos fora do git
 (`.env`, `secrets/`): só a linha do resumo saiu, mas o modo certo é `git .`. O antídoto: antes de um
 script que grava, ler **onde** ele grava para aquele modo; o scanner, sempre no modo `git`.
+
+**2026-12-03 — `pkill -f 'viking painel --demo'` derrubou o próprio shell.** O padrão casava com a linha
+de comando do `bash -c` que o rodava (o texto estava nela), e o resto do comando não rodou (saída
+144). Parar um processo: pelo PID que ele mesmo mostrou, ou por um padrão que o comando que mata não
+contém (`pgrep -f` antes, para ver o que casa).

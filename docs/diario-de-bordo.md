@@ -1046,6 +1046,29 @@ calendário passaram a fixar Brasília no dublê. 5 mutações novas, 5 mortas; 
 **Erro meu:** a rodada de mutações do conserto foi com o `timeout` da ferramenta (classe 6,
 segunda vez; terminou sem estrago).
 
+### 2026-12-03 — Painel P1: o painel de demonstração no Chrome do PC
+
+**Por quê.** Com a marca fechada (P0), o dono instalou a `libatomic1` e pediu a P1: o painel de verdade,
+ainda com dados inventados, sem depender da placa nem dos segredos.
+
+**Feito.**
+- `viking painel --demo`: um servidor só em 127.0.0.1 que recusa `Host` de fora (403) e só lê; a
+  página com a esfera em canvas, os 4 resumos em molduras de HUD (o detalhe abre no clique, para cima,
+  sem mexer na esfera), a hora, e as fontes servidas daqui. Uma seção fora do ar aparece alta.
+- 113 testes do painel e 12 mutações (todas mortas); a suíte em `3090 passed, 469 skipped`.
+- A conferência renderizada (`scripts/painel_conferir.py`), pelo Chrome do Windows: 0 problemas no fim.
+- O lock da abertura (D45): uvicorn 0.55.0 e mais 3; o `authlib` saiu do lock (4 casos a menos no
+  `test_lock`, explicados antes do commit).
+
+**Aprendido.** O Chromium do Playwright não roda no WSL sem bibliotecas do sistema, mas o Chrome do Windows
+por CDP roda, e ainda é o navegador que o dono usa. A CSP do painel recusou o `wait_for_function` do
+Playwright (ele avalia texto como JS): a régua de "sem eval" provada no navegador de verdade. O celular
+escondia a esfera atrás do topo, e a conferência não via (erros, classe 4); o `pkill -f` derrubou o próprio
+shell (classe 8).
+
+**Não medido.** O dono usando o painel; o painel instalado como app do Chrome; a troca da faixa a cada 30 s
+exercida no navegador.
+
 ### 2026-12-03 — Painel P0: a marca do painel do PC, na paleta Líquen (D77)
 
 **Por quê.** Com a H2m2 fechada no Mac, o dono pediu, pelo Claude Code do PC, um painel do Viking no PC:

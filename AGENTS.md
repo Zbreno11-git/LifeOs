@@ -203,6 +203,12 @@ a auditoria que saiu dele estão em `docs/historico/` (entregues e respondidos; 
     pinagem em `ESQUEMA.md`); o `segredos.h` dele sai do `montar_segredos.sh` (o token e o
     certificado do laptop por SSH, nada impresso), e o teto da fala (30 s) fica preso ao `MAX_WAV`
     da ponte e do motor por `tests/test_firmware_voz.py`
+  - `painel/` — o painel do Viking no PC (D77, Sessões P0–P6; `docs/painel/`): `servidor.py`
+    (Starlette **só em 127.0.0.1**, `Host` que não seja local → 403, só `GET` na V1, CSP sem inline,
+    `eval` ou CDN), `tela.py` (o HTML, todo texto de fonte escapado), `estado.py` (puro: a hora, a
+    esfera e os 4 resumos; uma seção fora do ar aparece alta, nunca vazia), `fonte.py` (o `Protocol`
+    das cinco perguntas), `demo.py` (a fonte inventada da P1) e `estatico/` (a esfera em canvas, o
+    CSS só de tokens, a cópia exata de `docs/painel/tokens.css`, e as fontes OFL com sha256)
   - `mcp_server/` — servidor MCP próprio do Viking (calendário + lembretes como tools). Apagar e
     reagendar só **pedem**: o dono aprova em `viking aprovar` (D36)
   - `nuvem/` — a nuvem (Sessão 10, D58): `motor.py` é o serviço no Cloud Run (Starlette), fechado
@@ -393,6 +399,8 @@ viking documentos              # os documentos que o Viking aprendeu (na nuvem);
                                # arquivo no mesmo tema substitui), --todos, --esquecer ID,
                                # --desfazer ID. No chat da nuvem, o modelo consulta por tema
                                # e a linha 📄 diz o que ele achou
+viking painel --demo            # no PC: o painel em http://127.0.0.1:8770, com dados inventados
+                               # (os de verdade chegam na P2). Só 127.0.0.1; --porta N
 viking casa                     # no laptop de casa: serve a voz do estúdio (HTTPS para o
                                # aparelho); --preparar gera aqui a chave da conta, o HTTPS e o
                                # token do aparelho; --chave-id ID depois do casa-chave; --conferir
@@ -819,6 +827,15 @@ por isso `store_firestore.INDICES` é a fonte que `scripts/nuvem.py` cria e a ro
 dava "Transaction lock timeout" e desistia em 5 tentativas (5 de 10 rodadas caíam), então o
 store usa comparar e trocar (`last_update_time`) e relê quando perde. Um teste com threads
 **recolhe as exceções** delas: exceção em thread não reprova o teste sozinha (erros, classe 4).
+
+**O navegador do Playwright não roda no WSL do PC; o Chrome do Windows, sim.** Medido em 2026-12-03:
+o Chromium do Playwright pede bibliotecas do sistema que o Ubuntu do WSL não tem (`libnspr4` e outras;
+a `libatomic1` do Node o dono instalou). O caminho que funciona: o Chrome do Windows em headless com
+`--remote-debugging-port=9333` (perfil próprio em `C:\Windows\Temp\vk-cdp`), alcançado do WSL pelo
+modo espelhado, e o Playwright com `connect_over_cdp` (`scripts/painel_conferir.py`). E o
+`wait_for_function` com texto **falha** no painel: avalia texto como JS, e a CSP (sem
+`'unsafe-eval'`) o recusa; espere com `page.evaluate` num laço. Ao fechar, pare só os `chrome.exe`
+do perfil `vk-cdp`, nunca o Chrome do dono.
 
 **O `gcloud` do VPS é o login do dono, e o projeto padrão é outro projeto dele.** Todo comando
 de nuvem do Viking passa por `scripts/nuvem.py._gcloud`, que põe o `--project` do Viking, e

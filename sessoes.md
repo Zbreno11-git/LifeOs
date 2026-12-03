@@ -31,8 +31,8 @@ com o freio de clique destrutivo — ver Sessão 4b).
 - **A Sessão W1** (o PC Windows como máquina principal, com os segredos; D74): o plano está na seção
   "Sessão W1", e o Claude Code do PC a segue. A H2m2, que vinha antes dela, fechou em 2026-12-03.
 - **Em paralelo, no PC: o painel do Viking** (D77, as "Sessões P0–P6"). A P0 (a marca, a paleta Líquen,
-  os docs) fechou em 2026-12-03; a **P1** (o painel com dados de demonstração) não depende da placa nem dos
-  segredos e pode abrir já. A P2 espera a W1b, e a P3 o C5 da W1.
+  os docs) fechou em 2026-12-03; a **P1** (o painel com dados de demonstração) ficou pronta no mesmo dia e
+  espera o dono usar (`viking painel --demo`). A P2 espera a W1b, e a P3 o C5 da W1.
 - **Fora do repo, no estúdio:** o som do laptop sai pela Scarlett 2i2 (`~/.asoundrc` no laptop);
   sem ela plugada, a voz falha com erro no LED. A luz NEEWER RGB62 precisa de uma ESP32 com o
   ESPHome (o laptop não tem Bluetooth).
@@ -1865,6 +1865,11 @@ Claude Code do PC; commits com "Painel:" no começo, sempre `git pull --rebase` 
 o repo quando o dono pede). **P0 fechada em 2026-12-03** (a marca e estes docs).
 
 ### P1 — o painel com dados de demonstração (~1h30; não precisa de segredo nem da placa)
+
+**Feita em 2026-12-03, falta só o dono usar** (C1 em `f5c2220`, C2–C4 em `409cbd0`): `viking painel --demo`
+no Chrome do PC; 113 testes do painel, 12 mutações mortas, a conferência renderizada com 0 problemas. A P1
+fecha quando o dono abrir, usar e disser se ajuda (o que mudar entra antes da P2). O Playwright roda pelo
+Chrome do Windows (CDP), não pelo Chromium do WSL (`AGENTS.md`, "Armadilhas").
 
 | C | Faz | ✅ Checkpoint | 🐞 Previsto → depurar |
 |---|---|---|---|

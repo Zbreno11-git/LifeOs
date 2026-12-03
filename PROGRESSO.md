@@ -5,7 +5,59 @@
 > sessão fecha, o que era narrativa vai para o diário, lição para `docs/erros.md`, decisão para
 > `docs/decisoes.md`, e este bloco passa a apontar para a próxima sessão.
 
-## ▶️ RETOMAR AQUI — 2026-12-03, ~15:50Z (12:50 de São Paulo) — o painel do PC: a P0 fechou, a P1 é a próxima
+## ▶️ RETOMAR AQUI — 2026-12-03, ~16:30Z (13:30 de São Paulo) — Sessão P1 do painel: feita, falta o dono usar
+
+**Em que sessão estamos:** a **P1 do painel do PC** (D77; `sessoes.md`, "Sessões P0–P6"), pelo Claude Code
+do PC (WSL). A P0 fechou em 2026-12-03 (`71e57d9`); a P1 tem C1–C4 feitos (`f5c2220`, `409cbd0`) e fecha
+quando o dono usar. Em paralelo, a **W1** espera o ok do dono para o C5 (o bloco "em espera" abaixo).
+
+**Estado do repositório:** árvore limpa · HEAD = o commit deste bloco (o anterior, `409cbd0`, a P1
+C2–C4) · travas: nenhuma · **execuções em background: nenhuma** (o servidor do painel e o Chrome de
+depuração `vk-cdp` foram parados no fim; a porta 8770 e a 9333 livres, medido). O Mac está parado.
+
+**O plano que guia (ler antes de agir):** `~/.claude/plans/mensagem-do-mac-referencias-floofy-valley-of-1a675742-8012-4722-9f62-684542de554b.md`
+(no PC, fora do repo: o briefing, P0–P6 e a verificação), espelhado em `sessoes.md` e na D77.
+
+**Feito na P1 (medido 2026-12-03):**
+- `src/lifeos/painel/`: `fonte.py`, `demo.py`, `estado.py` (puro), `tela.py`, `servidor.py`, `estatico/`
+  (a esfera em canvas, o CSS só de tokens, as fontes OFL); `viking painel --demo [--porta N]`; o extra
+  `painel` e o painel no mypy.
+- 113 testes do painel (`tests/test_painel_estado.py`, `tests/test_painel_servidor.py`); a suíte em
+  `3090 passed, 469 skipped`; 12 mutações `painel`, 12 mortas pelo teste esperado.
+- Ao vivo no PC: 200 local, 403 com `Host` de fora, 405 no POST; pelo IP da rede de casa e pelo do
+  Tailscale, conexão recusada; `scripts/painel_conferir.py` (o Playwright pelo Chrome do Windows) com 0
+  problemas: a palavra de cada estado entre 5,22 e 15,30:1, o Tab no primeiro resumo com contorno, o
+  Enter abre, a esfera parada com movimento reduzido, o celular sem rolagem lateral e com a esfera
+  visível, o console sem erro. Capturas em `~/viking-painel/capturas/` (fora do repo).
+- O lock da abertura (`60e9172`): uvicorn 0.55.0 e mais 3; o `authlib` saiu, e com ele 4 casos do
+  `test_lock` (2981 → 2977 antes do painel, nenhuma falha).
+
+**Próximo passo exato:** o dono roda `viking painel --demo` no WSL (`cd ~/LifeOs && source .venv/bin/activate`
+antes) e abre `http://127.0.0.1:8770` no Chrome do Windows; o que ele disser que complica ou falta vira
+ajuste da P1 (commit "Painel: …"), e a P1 fecha (sessoes.md, diário, barra). Depois: a **P2** espera a
+**W1b** (os segredos no PC) e a **P3** o **C5 da W1**, os dois com o ok do dono; a P4 (agir e aprovar)
+não depende de nada além da P2.
+
+**Dívidas em aberto (nenhuma bloqueia):**
+- O painel instalado como app do Chrome ("Instalar página como app") não foi testado: é um clique do dono.
+- A atualização da faixa a cada 30 s foi lida no código e não exercida no navegador (o teste do servidor
+  cobre a rota `/faixa`; o JS que a troca, não). Medir na abertura da próxima etapa.
+- Fora do repo, ainda vivo: `~/viking-painel/RETOMAR.md` (o bloco antigo, atendido por este) pode ser
+  apagado; `~/viking-painel/venv` é a do Playwright e fica.
+
+**Não pode ser esquecido:**
+- Só 127.0.0.1 (nunca todas as interfaces); só `GET` na V1; todo texto de fonte escapado em `tela.py`.
+- `docs/painel/tokens.css` é a fonte única: o `estatico/tokens.css` é cópia exata (um teste confere).
+- Playwright: só pelo Chrome do Windows (CDP 9333, perfil `vk-cdp`), e `wait_for_function` com texto é
+  recusado pela CSP do painel (`AGENTS.md`, "Armadilhas").
+- Para parar um processo, nunca `pkill -f` com um texto que o próprio comando contém (erros, classe 8).
+
+**Depende do dono:** usar o painel e dizer se ajuda (fecha a P1); o ok da W1 C5 e da W1b.
+
+**Antes de confiar neste bloco, confira:** `git status` limpo e o HEAD igual ao `origin/master`, com o CI do
+SHA em `success`; `ss -ltn | grep -E ':8770|:9333'` vazio; `ls ~/viking-painel`.
+
+## (atendido) RETOMAR AQUI — 2026-12-03, ~15:50Z (12:50 de São Paulo) — o painel do PC: a P0 fechou, a P1 é a próxima
 
 **Estado do repositório:** árvore limpa · HEAD = o commit "Painel: a P0…" (o anterior, `1ffc5e3`, do Mac,
 com CI `success`) · travas: nenhuma · execuções em background: nenhuma. O Mac está parado e só edita o repo
