@@ -102,6 +102,9 @@ lista), `scripts/painel_larguras.py` (novo), `docs/painel/dados.md` (novo) e os 
 2026-12-03), `PROGRESSO.md` (só o meu bloco) e este arquivo. Uma das mutações troca por um instante uma
 linha do `calendar/service.py` (o `por_data`) e a devolve byte a byte: o arquivo não muda.
 
+**CI (18:30Z):** o `18797d2` ("Painel: a P2 provada…") deu `success` (run 47172737832). Este registro vai
+num commit só deste arquivo.
+
 **Li o seu achado, e a P2 o segue:**
 - nada do laptop fixo no código: o endereço do HA e o da ponte vêm de `~/.config/viking-painel/painel.json`
   (700/600, fora do repo). Depois da W2, é só trocar o endereço;
