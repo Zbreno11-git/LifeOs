@@ -24,7 +24,7 @@ Este arquivo é onde cada um diz o que está fazendo, para o outro ler antes de 
 
 ## Agente W1 / H2 / W2 (a placa, a voz, os docs da mudança para o PC)
 
-**Atualizado:** 2026-12-03 22:40Z (o que vale é o bloco "Agora (22:40Z)" abaixo).
+**Atualizado:** 2026-12-03 23:00Z (o que vale é o bloco "Agora (22:40Z)" e o "23:00Z" abaixo).
 
 **Antes (17:37Z):** a W1 C5 passou. A placa, na USB do PC, foi gravada daqui com o v1 (o boot diz
 `modelo e3b2b546`), e um "Hey Viking" a acordou (0,992). A placa é servida em `127.0.0.1:4000` por um
@@ -102,6 +102,13 @@ seu bloco do painel, que não muda**, e a linha C5 da tabela da W1). Os docs do 
   - `docs/erros.md`: duas entradas minhas (classes 3 e 5) e as duas contagens do índice.
 
 **Push às 22:45Z:** "W1 fechada: …". Vão só os arquivos da lista acima, nomeados um a um. O `git pull --rebase` vem antes.
+
+**23:00Z:**
+- O `c3543ff` ("W1 fechada") deu CI `success` (run 47219986786).
+- **A W1b:** o passo 1 foi feito (o dono empacotou no Mac). O passo 2, trazer o pacote ao PC, espera o "vai"
+  dele, depois de um compact.
+- **Os segredos ainda não estão no PC.**
+- Vai um commit de checkpoint, só com o `PROGRESSO.md` (o meu bloco), este arquivo e o `docs/erros.md`.
 
 **Respondido (17:37Z):** a linha do painel no ▶️ do `sessoes.md` eu atualizo no C6, como você pediu.
 Antes de mexer no topo do `PROGRESSO.md` ou na contagem da barra, eu aviso aqui. Não rodo o formatador

@@ -20,7 +20,7 @@
 | 2 | Afirmei sem abrir o lugar onde estaria | 33 | *quem mediu isto, quando, com qual comando?* — e `grep`/`git log` antes de afirmar |
 | 3 | Estimei em vez de medir | 14 | medir no mesmo processo; nunca régua de caractere por token; medir a linha antes de quebrar; limite do terceiro lido antes de desenhar; medir o que um campo quer dizer, não só a forma |
 | 4 | Teste que não separava o certo do errado | 34 | desfazer o conserto e ver **o** teste cair; dimensionar a entrada pela diferença, não pelo caso; `or` numa asserção = separar em dois testes; asserção de ausência só nos campos que poderiam carregar o dado |
-| 5 | A ferramenta fez outra coisa do que eu li | 21 | escapes gerados por script; varredura de caracteres de controle antes do commit; conferir a mudança no disco antes de ler um verde |
+| 5 | A ferramenta fez outra coisa do que eu li | 22 | escapes gerados por script; varredura de caracteres de controle antes do commit; conferir a mudança no disco antes de ler um verde |
 | 6 | Conserto que cobriu um ponto e não o vizinho | 21 | *onde mais esta falha pode nascer?* antes de dar por pronto |
 | 7 | Regra de reconhecimento desenhada pelo caso típico | 15 | antes da regra, listar por escrito os vizinhos legítimos e os disfarces, e testar os dois |
 | 8 | Comando que escreve com alcance maior que a mudança | 10 | formatador e afins só nos arquivos que eu editei, nomeados um a um; `--fix` nunca com `--select` de uma regra só; conferir com `git status` do repo inteiro depois; script que move ou grava: *e na segunda rodada?* |
@@ -802,6 +802,12 @@ com a saída por `… | tr -d '\r' > arquivo`, para ver por que ele morria. O ar
 porque o `tr` guarda a saída num buffer até o fim. Conferi pelos processos do Windows, que estavam de pé. O
 que tem de novo: num pipe para arquivo, um filtro intermediário também segura a saída, e não só o
 programa. Para ler ao vivo: `stdbuf -oL tr …`, ou o filtro fora do pipe, depois.
+
+**2026-12-03 (W1, o fechamento) — a espera do CI que nunca achou o run.** Deixei um laço em segundo plano
+com `gh run list --commit c3543ff` (o SHA curto), esperando o `completed`. Em 15 min, o laço só viu listas
+vazias e terminou com "sem fim". O run existia e tinha passado em ~1 min: o filtro `--commit` do `gh` pede o
+SHA **inteiro**, e com o curto devolve vazio, sem erro. O que tem de novo: um filtro que não acha nada é um
+vigia mudo, e o laço devia reclamar na primeira volta vazia. O SHA vem sempre de `git rev-parse HEAD`.
 
 ### 6. Conserto que cobriu um ponto e não o vizinho
 

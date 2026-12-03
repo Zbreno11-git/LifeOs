@@ -5,7 +5,7 @@
 > sessão fecha, o que era narrativa vai para o diário, lição para `docs/erros.md`, decisão para
 > `docs/decisoes.md`, e este bloco passa a apontar para a próxima sessão.
 
-## ▶️ RETOMAR AQUI (W1b/H2v1/W2) — 2026-12-03, 22:39Z (19:39 de São Paulo) — a W1 fechou; a W1b espera o dono; o dia de uso corre
+## ▶️ RETOMAR AQUI (W1b/H2v1/W2) — 2026-12-03, 23:00Z (20:00 de São Paulo) — antes de um compact; a W1 fechou, o passo 1 da W1b foi feito, o passo 2 espera o "vai"
 
 **Estado do repositório:** a árvore fica limpa depois do commit deste bloco ("W1 fechada: …"); HEAD =
 esse commit, igual ao remoto. Travas: nenhuma. **Execuções em background (as duas importam):**
@@ -29,9 +29,9 @@ esse commit, igual ao remoto. Travas: nenhuma. **Execuções em background (as d
 - **O outro agente do PC** (o painel) segue pelo `handoff.md`. A P1 fechou; a dele é a P2.
 
 **Atualização de 22:39Z (19:39 de São Paulo), depois de um compact:**
-- **A W1 fechou:** o C6 (os docs) foi no commit "W1 fechada: …"; o CI do SHA está registrado no `handoff.md`.
+- **A W1 fechou:** o C6 (os docs) é o `c3543ff`, com o CI `success` (run 47219986786).
 - **A barra é 34 de 58,** contada na hora. A W1, a W1b e a W2 estavam fora do total de 55.
-- **A leitura do dia de uso:** 298 linhas de status, 0 ativações.
+- **A leitura do dia de uso:** 298 linhas de status, 0 ativações. Às 23:00Z (20:00 de São Paulo): 319 e 0.
 - **O `pulseaudio-utils` está instalado** pelo dono (`paplay` e `pactl`, a versão 1:16.1). É o
   pré-requisito do C2 da W2.
 - **O agente do painel espera a W1b** para o C5 da P2.
@@ -64,7 +64,25 @@ Depois, a W2.
    - o `.env` com o `VIKING_JEV_DIR` do Mac: o navegador fica para a 2ª metade.
    Depois escrevo no `handoff.md` "W1b 1ª metade fechada", com o que foi provado.
 
-**Próximo passo exato:** esperar a saída do passo 1 do dono e o "vai" do passo 2.
+**O passo 1 foi feito pelo dono às ~22:55Z.**
+- `shasum` do `~/w1b.tgz` = `93d7e3ed4b93…091f`. Conferido às 23:00Z pelo `ssh.exe mac`: o mesmo, com 12.729
+  bytes e modo 600.
+- Os nomes: `.env`, `secrets/` (`.gitkeep`, `google_token_drive.json`, `google_credentials.json`,
+  `google_token_gmail.json`, `google_token.json`) e `data/w1b-viking.db`.
+
+**Próximo passo exato:** o dono diz "vai" → o **passo 2**, na ordem do roteiro acima:
+1. `ssh.exe mac 'cat w1b.tgz' < /dev/null > <scratchpad>/w1b/w1b.tgz`, numa pasta nova;
+2. `sha256sum` = `93d7e3ed…091f`;
+3. `mv data/viking.db data/viking.db.pc-antes-w1b`;
+4. `tar -xzf` dentro de `~/LifeOs`, sem `-v`;
+5. `mv data/w1b-viking.db data/viking.db`;
+6. `chmod 600 .env secrets/*.json data/viking.db` e `chmod 700 secrets`;
+7. `grep -o '^[A-Z_]*=' .env`;
+8. `git status --short` sem nada novo (todos ignorados);
+9. apagar o pacote do scratchpad; o `~/w1b.tgz` do Mac só com o ok dele.
+
+Esperado: o sha igual, o `git status` limpo e os nomes do `.env` com `VIKING_NUVEM_URL`, `VIKING_NUVEM_PROJETO`
+e `VIKING_TIMEZONE`.
 
 **Quando o dono avisar que vai dormir:**
 1. `pkill -f 'serial_log.py 43200'` (só a leitura; o servidor fica);
@@ -73,7 +91,7 @@ Depois, a W2.
 4. a mensagem ao Colab, para o dono colar;
 5. `sessoes.md` "### H2v1" e este bloco.
 
-**Checkpoints da W1:** C0–C6 ✅ (fechada). **W1b 1ª metade:** passo 1 (o dono) ⬜. **Dia de uso:** 🔵 em curso. **W2:** plano escrito (`sessoes.md`,
+**Checkpoints da W1:** C0–C6 ✅ (fechada). **W1b 1ª metade:** passo 1 ✅ · passo 2 ⬜ (espera o "vai"). **Dia de uso:** 🔵 em curso. **W2:** plano escrito (`sessoes.md`,
 "Sessão W2"), nada construído.
 
 **Reler, nesta ordem:**
@@ -109,7 +127,7 @@ Depois, a W2.
 
 **Depende do dono:**
 - avisar quando for dormir (fecha a contagem);
-- os passos 1 e 4 da W1b, e o ok dos passos 2 e 3;
+- o "vai" do passo 2 da W1b, o ok do passo 3 e os logins do passo 4;
 - as respostas de abertura da P2, que o outro agente pediu;
 - a data da H2c3.
 
@@ -117,7 +135,10 @@ Depois, a W2.
 zera a contagem.
 
 **Antes de confiar neste bloco, confira:**
-- `git status` limpo e o HEAD igual ao `origin/master`; `gh run list --commit <HEAD>` em `success`;
+- `git status` limpo e o HEAD igual ao `origin/master`; `gh run list --commit $(git rev-parse HEAD)` em
+  `success` (o SHA **inteiro**: com o curto, o `gh` devolve vazio);
+- a W1b no ponto do bloco: `ls .env` sem o arquivo, `ls secrets/` só com o `.gitkeep`, e
+  `ssh.exe mac 'shasum -a 256 w1b.tgz' < /dev/null` = `93d7e3ed…091f`;
 - `pgrep -af 'serial_log.py 43200'` → 1 processo Python; `tail -2 ~/viking-wakeword/h2v1/uso_2026-12-03.txt`
   → uma linha recente, sem `Exception`; `grep -ac 'escuta: status' …` cresce 1 por minuto;
 - **Não** rode `nc` na 4000 com a leitura aberta: o servidor atende um cliente só, e a conexão ficaria na
