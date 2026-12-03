@@ -4013,6 +4013,35 @@ MUTACOES = [
         "    return texto",
         "tests/test_gerar_modelo.py::test_a_conferencia_le_o_log_do_serial_log_so_pela_ultima_captura",
     ),
+    # --- 2026-12-03: o vetor v3 do Colab (as saídas do modelo, a rampa) ---------------------------
+    Mutacao(
+        "gerar_modelo: a pasta com dois WAV de referência é aceita",
+        "firmware/viking-voz/gerar_modelo.py",
+        "    if len(achados) != 1:",
+        "    if not achados:",
+        "tests/test_gerar_modelo.py::test_a_pasta_tem_de_ter_exatamente_um_vetor_conhecido",
+    ),
+    Mutacao(
+        "gerar_modelo: o CSV das saídas com outra contagem é aceito",
+        "firmware/viking-voz/gerar_modelo.py",
+        "    if len(linhas) - 1 != invocacoes:",
+        "    if False:",
+        "tests/test_gerar_modelo.py::test_o_csv_das_saidas_fora_do_contrato_e_recusado",
+    ),
+    Mutacao(
+        "gerar_modelo: a rampa não entra na conta",
+        "firmware/viking-voz/gerar_modelo.py",
+        "        maior_rampa = max([maior_rampa] + [difs[i] for i in rampa])",
+        "        maior_rampa = 0",
+        "tests/test_gerar_modelo.py::test_as_saidas_da_placa_sao_comparadas_com_as_do_python_e_a_rampa_a_parte",
+    ),
+    Mutacao(
+        "gerar_modelo: a saída do modelo que diverge não reprova o conferir",
+        "firmware/viking-voz/gerar_modelo.py",
+        '                iguais = iguais and r["saidas_maior_diferenca"] == 0',
+        "                iguais = iguais",
+        "tests/test_gerar_modelo.py::test_o_conferir_reprova_quando_uma_saida_do_modelo_diverge",
+    ),
     # --- Sessão H2m2: a escuta contínua (a mesma conta que o teste provado igual ao Python) -------
     Mutacao(
         "casa: o HA não é perguntado de novo sem o chamamento",

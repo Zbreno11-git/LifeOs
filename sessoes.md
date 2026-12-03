@@ -1569,7 +1569,8 @@ na placa e no `.pio/`, fora do git).
 
 **Feito em 2026-12-03 (no fechamento da H2m2):** o v1 (`e3b2b546…`, 62.304 bytes, limiar 0,95, janela 5) na
 placa: carrega, a paridade de 2 s com 0 diferenças, a arena 20.988 (referência) e 26.540 (ESP-NN), as 195 saídas
-iguais com e sem o ESP-NN (maior diferença 0), e o uso com ele, ao vivo: 20 de 21. **Falta:** o dia de uso,
+iguais com e sem o ESP-NN (maior diferença 0), e o uso com ele, ao vivo: 20 de 21. Com o vetor v3 do Colab (um
+"Hey Viking", as saídas de 0 a 255), as 65 saídas iguais às do Python, com e sem o ESP-NN, também na rampa. **Falta:** o dia de uso,
 no PC (depois do C5 da W1), com as horas ligadas e as ativações sem ninguém chamar.
 
 - O `.tflite` do Colab (o alvo interno dele é 0,5 falsa por hora) pelo mesmo `gerar_modelo.py`; a H2m1 se

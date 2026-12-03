@@ -19,7 +19,8 @@ repo é público (D73).
 saídas do modelo, compara de novo com a referência (sem confiar no "0 diferentes" que a placa
 imprimiu) e grava, fora do repo, o CSV e as saídas para o agente do Colab.
 
-Só biblioteca padrão: roda com qualquer Python 3.11 do Mac.
+Só biblioteca padrão, Python 3.10 ou mais novo (o `python3` do Mac é o 3.9 do sistema: use o da venv do
+`~/esp32-mac`, como o `serial_log.py`).
 """
 
 from __future__ import annotations
@@ -49,11 +50,40 @@ JANELA_EM_PEDACOS = 3  # 30 ms: a primeira feature só sai no 3º pedaço
 MAX_RAW = 0xFFFF
 TETO_DO_MODELO = 1 << 20  # 1 MiB: o de hoje tem 62.304 bytes; muito mais é outro arquivo
 
-# O contrato do vetor (README_paridade.md, 2026-11-22): o sha do WAV e os três CSV.
-WAV_SHA256 = "8016ee17cd7405684a376159a4d745ef67aa97de4bdeda3561a879ae89b7266e"
-WAV = "ref_2s_16k_mono_s16.wav"
 CSV_RAW = "ref_features_raw_uint16.csv"
 CSV_INT8 = "ref_features_int8_model_input.csv"
+PASSO_DO_MODELO = 3  # o modelo lê 3 quadros por invocação
+
+
+@dataclass(frozen=True)
+class Vetor:
+    """Um vetor de paridade do Colab: o WAV com o sha fixo pelo README dele, os dois CSV de sempre e,
+    se ele trouxer, o CSV das saídas que o modelo de referência deu."""
+
+    nome: str
+    wav: str
+    wav_sha256: str
+    saidas: str | None
+
+
+VETORES = (
+    # README_paridade.md, 2026-11-22: silêncio e fala sem a palavra; as saídas ficam entre 0 e 2.
+    Vetor(
+        "v2",
+        "ref_2s_16k_mono_s16.wav",
+        "8016ee17cd7405684a376159a4d745ef67aa97de4bdeda3561a879ae89b7266e",
+        None,
+    ),
+    # README_paridade_v3.md, 2026-12-03: um "Hey Viking" de verdade, as saídas de 0 a 255 (para a
+    # comparação do ESP-NN com saída alta); as 65 esperadas, do modelo e3b2b546 com os kernels de
+    # referência.
+    Vetor(
+        "v3",
+        "ref_hey_viking_2s_16k_mono_s16.wav",
+        "40d7fd10ea68895d98611f6fbe4552988ff18cccd719545f46762d9975ce12cb",
+        "ref_model_outputs_uint8.csv",
+    ),
+)
 
 
 class ErroDoGerador(Exception):
@@ -95,11 +125,11 @@ def conferir_modelo(dados: bytes, sha256: str) -> str:
     return visto
 
 
-def ler_wav(dados: bytes) -> array:
+def ler_wav(dados: bytes, sha256: str) -> array:
     """As amostras do WAV de referência, se ele for o do contrato (o sha, 16 kHz, mono, 16 bits)."""
     visto = hashlib.sha256(dados).hexdigest()
-    if visto != WAV_SHA256:
-        raise ErroDoGerador(f"o sha256 do WAV é {visto}, e o do README_paridade é {WAV_SHA256}")
+    if visto != sha256:
+        raise ErroDoGerador(f"o sha256 do WAV é {visto}, e o do README do vetor é {sha256}")
     with wave.open(io.BytesIO(dados)) as w:
         if (w.getnchannels(), w.getsampwidth(), w.getframerate()) != (1, 2, TAXA):
             raise ErroDoGerador("o WAV não é mono, 16 bits, 16 kHz")
@@ -128,11 +158,25 @@ def ler_csv(texto: str, linhas: int, minimo: int, maximo: int) -> list[list[int]
     return valores
 
 
+def ler_saidas(texto: str, invocacoes: int) -> list[int]:
+    """O CSV das saídas esperadas do modelo: o cabeçalho `q` e uma saída uint8 por invocação."""
+    linhas = [linha.strip() for linha in texto.splitlines() if linha.strip()]
+    if not linhas or linhas[0] != "q":
+        raise ErroDoGerador("o CSV das saídas não começa pelo cabeçalho q")
+    if len(linhas) - 1 != invocacoes:
+        raise ErroDoGerador(f"o CSV tem {len(linhas) - 1} saídas, e os quadros dão {invocacoes}")
+    if not all(re.fullmatch(r"\d+", v) and int(v) <= 255 for v in linhas[1:]):
+        raise ErroDoGerador("o CSV das saídas tem um valor fora de 0 a 255")
+    return [int(v) for v in linhas[1:]]
+
+
 @dataclass(frozen=True)
 class Paridade:
     amostras: array
     raw: list[list[int]]
     int8: list[list[int]]
+    wav_sha256: str = ""
+    saidas: list[int] | None = None  # as do modelo de referência, se o vetor as traz
 
 
 def conferir_concordancia(raw: list[list[int]], int8: list[list[int]]) -> None:
@@ -148,13 +192,26 @@ def conferir_concordancia(raw: list[list[int]], int8: list[list[int]]) -> None:
         raise ErroDoGerador(f"o CSV int8 diverge da fórmula sobre o CSV cru em {errados} valores")
 
 
+def qual_vetor(pasta: Path) -> Vetor:
+    """O vetor da pasta, pelo WAV que ela tem: exatamente um dos conhecidos (`VETORES`)."""
+    achados = [v for v in VETORES if (pasta / v.wav).is_file()]
+    if len(achados) != 1:
+        nomes = ", ".join(v.wav for v in VETORES)
+        raise ErroDoGerador(f"a pasta {pasta} tem de ter exatamente um destes WAV: {nomes}")
+    return achados[0]
+
+
 def ler_paridade(pasta: Path) -> Paridade:
-    amostras = ler_wav((pasta / WAV).read_bytes())
+    vetor = qual_vetor(pasta)
+    amostras = ler_wav((pasta / vetor.wav).read_bytes(), vetor.wav_sha256)
     n = quadros_esperados(len(amostras))
     raw = ler_csv((pasta / CSV_RAW).read_text(), n, 0, MAX_RAW)
     int8 = ler_csv((pasta / CSV_INT8).read_text(), n, -128, 127)
     conferir_concordancia(raw, int8)
-    return Paridade(amostras, raw, int8)
+    saidas = None
+    if vetor.saidas is not None:
+        saidas = ler_saidas((pasta / vetor.saidas).read_text(), n // PASSO_DO_MODELO)
+    return Paridade(amostras, raw, int8, vetor.wav_sha256, saidas)
 
 
 # --- os cabeçalhos ---------------------------------------------------------------------------------
@@ -219,9 +276,9 @@ def cabecalho_paridade(p: Paridade) -> str:
     )
     return (
         "// Gerado por firmware/viking-voz/gerar_modelo.py: não editar, não comitar.\n"
-        "// O vetor de paridade do frontend (~/viking-wakeword/parity_v2, README_paridade.md).\n"
+        "// O vetor de paridade do frontend (~/viking-wakeword/parity_v*, o README do vetor).\n"
         "#pragma once\n#include <stddef.h>\n#include <stdint.h>\n\n"
-        f'constexpr char PARIDADE_WAV_SHA256[] = "{WAV_SHA256}";\n'
+        f'constexpr char PARIDADE_WAV_SHA256[] = "{p.wav_sha256}";\n'
         f"constexpr size_t PARIDADE_AMOSTRAS = {len(p.amostras)};\n"
         f"constexpr int PARIDADE_QUADROS = {len(p.raw)};\n"
         f"constexpr int PARIDADE_CANAIS = {CANAIS};\n"
@@ -340,12 +397,40 @@ def comparar(resposta: Resposta, p: Paridade) -> dict[str, int]:
                 maior = max(maior, abs(placa - ref))
             if int8_do_raw(placa) != q:
                 int8_diferentes += 1
-    return {
+    resultado = {
         "quadros": n,
         "valores": n * CANAIS,
         "diferentes": diferentes,
         "maior_diferenca": maior,
         "int8_diferentes": int8_diferentes,
+    }
+    if p.saidas is not None:
+        resultado.update(comparar_saidas(resposta.saidas, p.saidas))
+    return resultado
+
+
+def comparar_saidas(rodadas: dict[str, list[int]], esperadas: list[int]) -> dict[str, int]:
+    """As saídas do modelo na placa contra as do Python, em todas as rodadas. A **rampa** são as
+    esperadas que não são 0 nem 255: a saturação esconde um desvio (o Colab, 2026-12-03), e é ali
+    que um kernel diferente apareceria."""
+    if not rodadas:
+        raise ErroDoGerador("o log não tem nenhuma linha SAIDAS, e o vetor traz as esperadas")
+    rampa = [i for i, q in enumerate(esperadas) if 0 < q < 255]
+    maior = maior_rampa = 0
+    for rodada, valores in sorted(rodadas.items()):
+        if len(valores) != len(esperadas):
+            raise ErroDoGerador(
+                f"a rodada {rodada} tem {len(valores)} saídas, e são {len(esperadas)}"
+            )
+        difs = [abs(a - b) for a, b in zip(valores, esperadas, strict=True)]
+        maior = max(maior, *difs)
+        maior_rampa = max([maior_rampa] + [difs[i] for i in rampa])
+    return {
+        "saidas": len(esperadas),
+        "rodadas": len(rodadas),
+        "saidas_maior_diferenca": maior,
+        "rampa": len(rampa),
+        "rampa_maior_diferenca": maior_rampa,
     }
 
 
@@ -391,7 +476,15 @@ def main(argv: list[str] | None = None) -> int:
                 f"{r['valores']} (maior diferença {r['maior_diferenca']}); int8: "
                 f"{r['int8_diferentes']} de {r['valores']} diferentes"
             )
-            return 0 if r["diferentes"] == 0 and r["int8_diferentes"] == 0 else 1
+            iguais = r["diferentes"] == 0 and r["int8_diferentes"] == 0
+            if "saidas" in r:
+                print(
+                    f"saídas do modelo: {r['rodadas']} rodadas x {r['saidas']}; maior diferença "
+                    f"{r['saidas_maior_diferenca']} nas {r['saidas']}, e "
+                    f"{r['rampa_maior_diferenca']} nas {r['rampa']} da rampa (nem 0 nem 255)"
+                )
+                iguais = iguais and r["saidas_maior_diferenca"] == 0
+            return 0 if iguais else 1
     except (ErroDoGerador, OSError) as exc:
         print(f"RECUSADO: {exc}", file=sys.stderr)
         return 2

@@ -8,6 +8,7 @@ import importlib.util
 import re
 import struct
 import sys
+import wave
 from array import array
 from pathlib import Path
 
@@ -149,7 +150,27 @@ def test_a_referencia_cujo_int8_diverge_do_cru_e_recusada():
 
 def test_o_wav_que_nao_e_o_do_contrato_e_recusado():
     with pytest.raises(gm.ErroDoGerador, match="sha256 do WAV"):
-        gm.ler_wav(b"RIFF" + bytes(60))
+        gm.ler_wav(b"RIFF" + bytes(60), gm.VETORES[0].wav_sha256)
+
+
+def test_a_pasta_tem_de_ter_exatamente_um_vetor_conhecido(tmp_path):
+    with pytest.raises(gm.ErroDoGerador, match="exatamente um"):
+        gm.qual_vetor(tmp_path)
+    (tmp_path / gm.VETORES[1].wav).write_bytes(b"x")
+    assert gm.qual_vetor(tmp_path).nome == "v3"
+    (tmp_path / gm.VETORES[0].wav).write_bytes(b"x")  # dois WAV: qual seria a referência?
+    with pytest.raises(gm.ErroDoGerador, match="exatamente um"):
+        gm.qual_vetor(tmp_path)
+
+
+def test_o_csv_das_saidas_fora_do_contrato_e_recusado():
+    assert gm.ler_saidas("q\n0\n255\n18\n", 3) == [0, 255, 18]
+    with pytest.raises(gm.ErroDoGerador, match="2 saídas, e os quadros dão 3"):
+        gm.ler_saidas("q\n0\n255\n", 3)
+    with pytest.raises(gm.ErroDoGerador, match="fora de 0 a 255"):
+        gm.ler_saidas("q\n0\n256\n1\n", 3)
+    with pytest.raises(gm.ErroDoGerador, match="cabeçalho q"):
+        gm.ler_saidas("0\n1\n2\n", 3)
 
 
 # --- a saída, fora do repo público ------------------------------------------------------------
@@ -233,6 +254,71 @@ def test_as_saidas_do_modelo_saem_por_rodada():
     assert resposta.saidas == {"A": [0, 1, 255], "B": [0, 1, 255]}
     with pytest.raises(gm.ErroDoGerador, match="rodada A"):
         gm.ler_log("SAIDAS,A,1\nSAIDAS,A,2")
+
+
+def test_as_saidas_da_placa_sao_comparadas_com_as_do_python_e_a_rampa_a_parte():
+    esperadas = [0, 18, 251, 255]  # a rampa: as posições 1 e 2
+    iguais = gm.comparar_saidas({"A": esperadas[:], "B": esperadas[:]}, esperadas)
+    assert (iguais["saidas_maior_diferenca"], iguais["rampa"], iguais["rampa_maior_diferenca"]) == (
+        0,
+        2,
+        0,
+    )
+    fora_da_rampa = gm.comparar_saidas({"A": [3, 18, 251, 255]}, esperadas)
+    assert (fora_da_rampa["saidas_maior_diferenca"], fora_da_rampa["rampa_maior_diferenca"]) == (
+        3,
+        0,
+    )
+    na_rampa = gm.comparar_saidas({"A": esperadas[:], "B": [0, 16, 251, 255]}, esperadas)
+    assert (na_rampa["saidas_maior_diferenca"], na_rampa["rampa_maior_diferenca"]) == (2, 2)
+    with pytest.raises(gm.ErroDoGerador, match="3 saídas, e são 4"):
+        gm.comparar_saidas({"A": [0, 18, 251]}, esperadas)
+    with pytest.raises(gm.ErroDoGerador, match="nenhuma linha SAIDAS"):
+        gm.comparar_saidas({}, esperadas)
+
+
+def _vetor_pequeno(pasta: Path, saida_esperada: int, monkeypatch) -> list[list[int]]:
+    """Um vetor com a forma do v3, pequeno: 960 amostras dão 3 quadros e 1 invocação."""
+    amostras = array("h", [(k * 37) % 2000 - 1000 for k in range(960)])
+    caminho = pasta / "ref_pequeno.wav"
+    with wave.open(str(caminho), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(16000)
+        w.writeframes(amostras.tobytes())
+    sha = hashlib.sha256(caminho.read_bytes()).hexdigest()
+    pequeno = gm.Vetor("pequeno", caminho.name, sha, "saidas.csv")
+    monkeypatch.setattr(gm, "VETORES", (pequeno,))
+    raw = [[(k * 7 + j) % 600 for j in range(40)] for k in range(3)]
+    (pasta / gm.CSV_RAW).write_text(_csv(raw))
+    (pasta / gm.CSV_INT8).write_text(_csv([[gm.int8_do_raw(v) for v in linha] for linha in raw]))
+    (pasta / "saidas.csv").write_text(f"q\n{saida_esperada}\n")
+    return raw
+
+
+def test_o_conferir_reprova_quando_uma_saida_do_modelo_diverge(tmp_path, monkeypatch, capsys):
+    pasta = tmp_path / "vetor"
+    pasta.mkdir()
+    raw = _vetor_pequeno(pasta, 200, monkeypatch)
+    log = tmp_path / "serial.txt"
+    linhas = [f"FE,{k}," + ",".join(map(str, q)) for k, q in enumerate(raw)]
+    log.write_text("\n".join(linhas + ["SAIDAS,A,200"]))
+    argv = ["conferir", str(log), "--paridade", str(pasta), "--saida", str(tmp_path / "out")]
+    assert gm.main(argv) == 0
+    assert "maior diferença 0 nas 1, e 0 nas 1 da rampa" in capsys.readouterr().out
+    log.write_text("\n".join(linhas + ["SAIDAS,A,199"]))  # o frontend igual, o modelo a 1
+    assert gm.main(argv) == 1
+    assert "maior diferença 1 nas 1, e 1 nas 1 da rampa" in capsys.readouterr().out
+
+
+_V3 = Path.home() / "viking-wakeword" / "parity_v3" / "parity_v3"
+
+
+@pytest.mark.skipif(not _V3.is_dir(), reason="o vetor v3 do Colab só existe no Mac do dono")
+def test_o_vetor_v3_do_colab_se_cumpre_e_tem_a_rampa_que_o_readme_diz():
+    p = gm.ler_paridade(_V3)
+    assert (len(p.amostras), len(p.raw), len(p.saidas)) == (32000, 197, 65)
+    assert [q for q in p.saidas if 0 < q < 255] == [1, 1, 2, 4, 18, 88, 185, 238, 251]
 
 
 # --- as bibliotecas -------------------------------------------------------------------------------

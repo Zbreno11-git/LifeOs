@@ -35,6 +35,9 @@ serial aberta por horas, porque abrir a leitura reinicia a placa e zera a contag
 **Não pode ser esquecido:**
 - A diferença de ~20× do dia 30 era um erro de escala do script do Colab (faltava o fator 25,6); com o v1, a
   casa normal deu 0 a 159/255 por minuto. O código para injetar um WAV qualquer no teste **não** é preciso.
+- A paridade com saída alta (o vetor v3, `~/viking-wakeword/parity_v3/`): de referência e com o ESP-NN, as 65
+  saídas iguais às do Python do Colab, maior diferença 0 nas 65 e nas 9 da rampa (2026-12-03, as saídas em
+  `~/viking-wakeword/h2v1/v3_ref` e `v3_nn`). O `gerar_modelo.py` aceita o v2 e o v3, pelo sha do WAV.
 - O v1 dispara em "hey Vicky", "hey vizinho", "hey vida", "hey Vi" e "hey King" (o Colab); não com "viking"
   no meio de uma frase.
 - O `python3` do Mac é o 3.9 do sistema: o `gerar_modelo.py conferir` (o `zip(strict=)`) falha nele. Use o

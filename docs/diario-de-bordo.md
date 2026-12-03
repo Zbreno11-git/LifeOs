@@ -1064,6 +1064,12 @@ dono voltou depois de uns dias sem mexer; pediu um health check antes de gravar.
   **20 ativações em 21 tentativas**, um "Hey Viking" por aviso; a que falhou foi com outra pessoa falando
   junto. Os valores ao acordar, de 0,957 a 0,996. A escuta seguiu com folga: 2.000 invocações por minuto,
   nenhuma volta longa nem bloco curto, o heap parado.
+- **A paridade com saída alta** (o vetor v3 do Colab, um "Hey Viking" de 2 s com as saídas de 0 a 255; mais 3
+  gravações com o "vai" do dono): o `gerar_modelo.py` passou a conhecer os dois vetores pelo sha do WAV e a
+  comparar as saídas do modelo, com a rampa (nem 0 nem 255) à parte, onde a saturação não esconde desvio (5
+  testes, 4 mutações mortas). Na placa, de referência e com o ESP-NN: o frontend e o int8 com 0 diferenças, e
+  as 3 rodadas × 65 saídas **iguais às do Python**, maior diferença 0 nas 65 e 0 nas 9 da rampa (18, 88, 185,
+  238, 251 entre elas). O uso voltou com o v1.
 
 **Aprendido.** A diferença de ~20× do dia 30 era um erro de escala no script do Colab (ele mesmo corrigiu), não
 o caminho ao vivo: o código para injetar um WAV qualquer no teste deixou de ser preciso. O dono vê só os
