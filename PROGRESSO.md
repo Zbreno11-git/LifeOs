@@ -5,7 +5,11 @@
 > sessão fecha, o que era narrativa vai para o diário, lição para `docs/erros.md`, decisão para
 > `docs/decisoes.md`, e este bloco passa a apontar para a próxima sessão.
 
-## ▶️ RETOMAR AQUI (W1b/H2v1/W2) — 2026-12-03, 23:00Z (20:00 de São Paulo) — antes de um compact; a W1 fechou, o passo 1 da W1b foi feito, o passo 2 espera o "vai"
+## ▶️ RETOMAR AQUI (W1b/H2v1/W2) — 2026-12-03, 23:40Z (20:40 de São Paulo) — a W1b 1ª metade fechou; o dia de uso segue até o dono dormir
+
+**Próximo passo exato (23:40Z):** esperar o dono avisar que vai dormir e então fechar a contagem do dia de
+uso pela lista "Quando o dono avisar que vai dormir", abaixo. Depois, a W2 (`sessoes.md`, "Sessão W2"), e a 2ª
+metade da W1b numa sessão própria.
 
 **Estado do repositório:** a árvore fica limpa depois do commit deste bloco ("W1 fechada: …"); HEAD =
 esse commit, igual ao remoto. Travas: nenhuma. **Execuções em background (as duas importam):**
@@ -70,7 +74,46 @@ Depois, a W2.
 - Os nomes: `.env`, `secrets/` (`.gitkeep`, `google_token_drive.json`, `google_credentials.json`,
   `google_token_gmail.json`, `google_token.json`) e `data/w1b-viking.db`.
 
-**Próximo passo exato:** o dono diz "vai" → o **passo 2**, na ordem do roteiro acima:
+**O passo 2 foi feito às 23:15Z, com o "vai" do dono.**
+- O pacote puxado pelo `ssh.exe`: 12.729 bytes, `sha256sum` = `93d7e3ed…091f`, igual ao do Mac. Os 8
+  caminhos, todos relativos.
+- No PC, todos com o modo certo e ignorados pelo git (`git check-ignore`):
+  - o `.env` (600, 9 nomes: `GEMINI_API_KEY`, `VIKING_JEV_DIR`, `PLUGGY_*` ×4, `VIKING_TIMEZONE`,
+    `VIKING_NUVEM_PROJETO`, `VIKING_NUVEM_URL`);
+  - o `secrets/` (700, com 4 JSON 600);
+  - o `data/viking.db` (600, 90.112 bytes; `integrity_check` = ok; as tabelas `acoes`, `confirmacoes`,
+    `lembretes_na_nuvem`, `migracoes`, `reminders`).
+- O banco antigo do PC está em `data/viking.db.pc-antes-w1b`.
+- O `git status` só mostra o `handoff.md`. O pacote do scratchpad foi apagado.
+- O `~/w1b.tgz` do Mac foi apagado às 23:20Z, com o ok do dono (o `ls` depois: "No such file").
+
+**O passo 3 foi feito às 23:25Z, com o ok do dono.**
+- O arquivo é o `google-cloud-cli-linux-x86_64.tar.gz`, baixado de `dl.google.com`: 94.829.776 bytes.
+- O `sha256sum` = `c6fdba4c…b567`, igual ao publicado na página "versioned archives" do Google (lida às
+  23:07Z).
+- Ele foi extraído em `~/google-cloud-sdk` e instalado com
+  `install.sh --quiet --usage-reporting false --path-update true --command-completion true`.
+  - O `~/.bashrc` ganhou só as 2 linhas do `path.bash.inc` e do `completion.bash.inc`; o
+    `~/.bashrc.backup` é do instalador.
+- `gcloud --version`: Google Cloud SDK 594.0.1, com o Python 3.14.9 embutido.
+- `gcloud auth list`: "No credentialed accounts". Não há projeto padrão. O download foi apagado.
+**O passo 4 foi feito pelo dono às ~23:35Z:** `gcloud auth login` e `application-default login`, os dois
+com `--no-launch-browser`.
+- Conferido: `gcloud auth list` mostra 1 conta ativa (o e-mail fica fora daqui).
+- O ADC está em `~/.config/gcloud/application_default_credentials.json` (600), e não há projeto padrão.
+
+**O passo 5 foi feito às ~23:40Z. A W1b, 1ª metade, FECHOU.**
+- `viking lembretes --nuvem`: a saída 0, com 4 lembretes vindos da nuvem. O único aviso é o do
+  `google.auth` sobre o "quota project", esperado no ADC de usuário.
+- `viking registro`: a saída 0, "O Viking não fez nada nos últimos 7 dia(s)". A tabela `acoes` do banco
+  copiado tem 0 linhas.
+- O `CLAUDE.md` ("Quando a sessão roda no PC") diz que os segredos estão no PC. O `handoff.md` diz
+  "W1b 1ª metade fechada".
+
+**Falta da W1b (a 2ª metade, outra sessão):** o clone do Jev com o `.env` dele, o `VIKING_JEV_DIR` do PC,
+o Chrome do Windows pela porta de depuração e `viking browser --doctor`.
+
+**(Feito; o roteiro de antes)** o dono diz "vai" → o **passo 2**, na ordem do roteiro acima:
 1. `ssh.exe mac 'cat w1b.tgz' < /dev/null > <scratchpad>/w1b/w1b.tgz`, numa pasta nova;
 2. `sha256sum` = `93d7e3ed…091f`;
 3. `mv data/viking.db data/viking.db.pc-antes-w1b`;
@@ -91,11 +134,11 @@ e `VIKING_TIMEZONE`.
 4. a mensagem ao Colab, para o dono colar;
 5. `sessoes.md` "### H2v1" e este bloco.
 
-**Checkpoints da W1:** C0–C6 ✅ (fechada). **W1b 1ª metade:** passo 1 ✅ · passo 2 ⬜ (espera o "vai"). **Dia de uso:** 🔵 em curso. **W2:** plano escrito (`sessoes.md`,
+**Checkpoints da W1:** C0–C6 ✅ (fechada). **W1b 1ª metade:** passo 1 ✅ · passo 2 ✅ (23:15Z) · passos 3–5 ✅ — **a 1ª metade fechou às ~23:40Z**; a 2ª (o navegador) fica para outra sessão. **Dia de uso:** 🔵 em curso. **W2:** plano escrito (`sessoes.md`,
 "Sessão W2"), nada construído.
 
 **Reler, nesta ordem:**
-1. `CLAUDE.md` e `AGENTS.md` (o `CLAUDE.md` ainda descreve o Mac: o C6 corrige).
+1. `CLAUDE.md` ("Quando a sessão roda no PC", com os segredos já no PC) e `AGENTS.md`.
 2. Este bloco, o `handoff.md` inteiro e o bloco "▶️ W1 EM CURSO" mais abaixo (a lista do C6).
 3. `sessoes.md`: o ▶️, "Sessão W1", "### H2v1" e "Sessão W2".
 4. `docs/decisoes.md` D74, D77, D78; o índice de `docs/erros.md`.
@@ -127,18 +170,18 @@ e `VIKING_TIMEZONE`.
 
 **Depende do dono:**
 - avisar quando for dormir (fecha a contagem);
-- o "vai" do passo 2 da W1b, o ok do passo 3 e os logins do passo 4;
+- quando fazer a 2ª metade da W1b (o navegador) e a W2;
 - as respostas de abertura da P2, que o outro agente pediu;
 - a data da H2c3.
 
-**Riscos do próximo passo:** nenhum irreversível; o C6 é só texto. **Não abrir o serial nem gravar:** isso
-zera a contagem.
+**Riscos do próximo passo:** nenhum irreversível. **Não abrir o serial nem gravar:** isso zera a
+contagem. Os segredos estão no PC: nada que gaste, envie, apague ou arquive sem o dono pedir.
 
 **Antes de confiar neste bloco, confira:**
 - `git status` limpo e o HEAD igual ao `origin/master`; `gh run list --commit $(git rev-parse HEAD)` em
   `success` (o SHA **inteiro**: com o curto, o `gh` devolve vazio);
-- a W1b no ponto do bloco: `ls .env` sem o arquivo, `ls secrets/` só com o `.gitkeep`, e
-  `ssh.exe mac 'shasum -a 256 w1b.tgz' < /dev/null` = `93d7e3ed…091f`;
+- a W1b no ponto do bloco: `stat -c '%a %n' .env secrets secrets/*.json data/viking.db` → 600, 700 e 600;
+  `gcloud auth list` com 1 conta ativa (sem colar o e-mail); `gcloud config list` sem `project`;
 - `pgrep -af 'serial_log.py 43200'` → 1 processo Python; `tail -2 ~/viking-wakeword/h2v1/uso_2026-12-03.txt`
   → uma linha recente, sem `Exception`; `grep -ac 'escuta: status' …` cresce 1 por minuto;
 - **Não** rode `nc` na 4000 com a leitura aberta: o servidor atende um cliente só, e a conexão ficaria na

@@ -19,8 +19,8 @@ com o freio de clique destrutivo — ver Sessão 4b).
 - **Sessão:** a **W1** (o PC Windows como máquina principal, D74) **fechou em 2026-12-03**: a placa na USB
   do PC, gravada de lá com o v1, um "Hey Viking" a acordou, e os docs ("Quando a sessão roda no PC", no
   `CLAUDE.md`). **O dia de uso da H2v1 está correndo desde 2026-12-03 17:41Z** (a leitura do serial no PC,
-  até o dono dormir). **Agora: a W1b** (os segredos do Mac para o PC, com o ok do dono a cada passo; a 1ª
-  metade destrava a P2). Depois, a **W2 — a voz pelo PC** (D78, escrita abaixo da W1): até ela, a voz fica
+  até o dono dormir). **A W1b, 1ª metade, fechou no mesmo dia** (os segredos e o `gcloud` no PC;
+  destravou a P2); falta a 2ª (o navegador). Depois, a **W2 — a voz pelo PC** (D78, escrita abaixo da W1): até ela, a voz fica
   sem som (a Scarlett está no PC) e **nenhuma aprovação pela voz**.
   A **H2m2 fechou em 2026-12-03** no Mac, com o v1 de verdade na placa: 20 ativações em 21 tentativas ao vivo
   (a que falhou foi com outra voz por cima) e 0 em 11 min de casa normal. Da **H2v1** já está feito o v1 na
@@ -32,9 +32,11 @@ com o freio de clique destrutivo — ver Sessão 4b).
   que reconheceu 1 de 2), a **H1b** (o som no aparelho, quando o MAX98357A chegar), a **H3** e a **15 —
   coach 1**. A H1 fechou no Mac em 2026-11-22 (D70); a 14b, em 2026-11-21, e os alertas dela estão no ar
   desde 2026-11-22 ~22:55Z. A 11b (formulários) segue na fila, sem posição decidida.
-- **A W1b** (os segredos, o chat e o navegador; D74): o plano está no fim da seção "Sessão W1". A 1ª metade
-  (o `.env`, o `secrets/`, o `data/viking.db` e o `gcloud` com o login do dono) começou em 2026-12-03; o
-  navegador e o Jev ficam para a 2ª.
+- **A W1b** (os segredos, o chat e o navegador; D74): o plano está no fim da seção "Sessão W1". A **1ª metade
+  fechou em 2026-12-03**: o `.env`, o `secrets/` e o `data/viking.db` estão no PC, e o `gcloud` em
+  `~/google-cloud-sdk` tem o login do dono, sem projeto padrão. `viking lembretes --nuvem` e `viking registro`
+  saíram com 0. Ela destravou o C5 da P2. A **2ª metade** (o Jev, o Chrome do Windows e `viking browser
+  --doctor`) fica para outra sessão.
 - **Em paralelo, no PC: o painel do Viking** (D77, as "Sessões P0–P6"). A P0 (a marca, a paleta Líquen,
   os docs) fechou em 2026-12-03; a **P1** fechou no mesmo dia; a **P2** tem pronto tudo o que não depende de
   segredo, e a medida com os dados do dono espera a W1b. A P3 depende da W2 (a ponte passa ao PC). Os dois agentes do PC se

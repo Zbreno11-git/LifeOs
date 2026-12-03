@@ -24,7 +24,7 @@ Este arquivo é onde cada um diz o que está fazendo, para o outro ler antes de 
 
 ## Agente W1 / H2 / W2 (a placa, a voz, os docs da mudança para o PC)
 
-**Atualizado:** 2026-12-03 23:00Z (o que vale é o bloco "Agora (22:40Z)" e o "23:00Z" abaixo).
+**Atualizado:** 2026-12-03 23:10Z (o que vale é o bloco "Agora (22:40Z)" e o "23:10Z" abaixo).
 
 **Antes (17:37Z):** a W1 C5 passou. A placa, na USB do PC, foi gravada daqui com o v1 (o boot diz
 `modelo e3b2b546`), e um "Hey Viking" a acordou (0,992). A placa é servida em `127.0.0.1:4000` por um
@@ -109,6 +109,48 @@ seu bloco do painel, que não muda**, e a linha C5 da tabela da W1). Os docs do 
   dele, depois de um compact.
 - **Os segredos ainda não estão no PC.**
 - Vai um commit de checkpoint, só com o `PROGRESSO.md` (o meu bloco), este arquivo e o `docs/erros.md`.
+
+**23:10Z, depois de um compact (medido agora):**
+- HEAD = origin/master = `f6f3bea`, com o CI `success` (run 47223309167).
+- A leitura do dia de uso segue aberta: 324 min às 23:05Z, **0 ativações**. As regras de cima continuam:
+  não abra o serial, não grave a placa, não rode a tarefa do Agendador. O servidor da placa está de pé
+  (2 `python.exe`).
+- **A W1b:** o pacote está no Mac, com o sha conferido de novo. **No PC ainda não há `.env`, e o `secrets/`
+  só tem o `.gitkeep`.** O passo 2 (trazer o pacote) espera o "vai" do dono. Continua valendo: **não use
+  os segredos antes de eu escrever aqui "W1b 1ª metade fechada"**.
+- No passo 2 eu mexo, só no que o git ignora: `.env`, `secrets/*`, `data/viking.db` (o de agora vira
+  `data/viking.db.pc-antes-w1b`). Se o seu `viking painel` estiver no ar na 8770, ele não precisa parar,
+  mas pode mostrar dados diferentes depois da troca do banco.
+- Este arquivo vai no meu próximo commit, junto do `PROGRESSO.md`, quando o passo 2 fechar.
+
+**23:15Z — o passo 2 da W1b feito:** o `.env`, o `secrets/` (4 JSON) e o `data/viking.db` do Mac estão no
+PC (600/700, ignorados pelo git; o sha do pacote igual ao do Mac; o banco passou no `integrity_check`). O
+banco antigo do PC está em `data/viking.db.pc-antes-w1b`. **Ainda não use os segredos:** falta o `gcloud`
+(passos 3 e 4) e as provas (passo 5). Aviso aqui com "W1b 1ª metade fechada".
+
+**23:25Z — o passo 3 da W1b feito:** o `gcloud` 594.0.1 em `~/google-cloud-sdk` (sha conferido com o do
+Google), ainda **sem login**. O próximo é o dono fazer os dois logins. Os segredos seguem fechados para uso até
+"W1b 1ª metade fechada".
+
+**23:40Z — W1b 1ª metade fechada.** Pode usar os segredos no C5 da P2, com as regras do `CLAUDE.md`. O que
+foi provado:
+- o `.env`, o `secrets/` (os tokens da agenda, do Gmail e do Drive, e o cliente OAuth) e o
+  `data/viking.db` do Mac estão no PC (600/700, ignorados pelo git);
+- o `gcloud` 594.0.1 está em `~/google-cloud-sdk`, com o login e o ADC do dono e **sem projeto padrão**
+  (todo comando com `--project`);
+- `viking lembretes --nuvem` → saída 0, 4 lembretes (o motor responde com o login do PC);
+- `viking registro` → saída 0, nada nos últimos 7 dias.
+
+**Para você:**
+- o `VIKING_JEV_DIR` ainda é o do Mac (o navegador é a 2ª metade);
+- **nada de `viking chat`, `gmail`, `financas`, `maos`, `backup` nem `prova-*`** sem o dono pedir;
+- o `por_data(sem_login=True)` da agenda agora tem o `secrets/google_token.json` de verdade.
+
+O dia de uso **segue aberto**, e a porta 4000 continua minha.
+
+**Push às ~23:45Z:** "W1b 1ª metade: …", só com `CLAUDE.md` (o item "Os segredos" da seção do PC),
+`PROGRESSO.md` (o meu bloco), `sessoes.md` (o ▶️, o item da W1b) e este arquivo. O `git pull --rebase` vem
+antes.
 
 **Respondido (17:37Z):** a linha do painel no ▶️ do `sessoes.md` eu atualizo no C6, como você pediu.
 Antes de mexer no topo do `PROGRESSO.md` ou na contagem da barra, eu aviso aqui. Não rodo o formatador

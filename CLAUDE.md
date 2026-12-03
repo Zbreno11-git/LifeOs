@@ -54,10 +54,15 @@ O PC é um Windows 11 com o WSL2: Ubuntu 24.04, `networkingMode=mirrored`, com t
 em `~/LifeOs`, no disco Linux, nunca em `/mnt/c`. O Claude Code roda dentro do WSL (o VS Code com a
 extensão WSL). A placa e o som ficam do lado do Windows.
 
-- **Os segredos:** a W1b os traz do Mac: o `.env`, o `secrets/` e o `data/viking.db`. O `gcloud` entra
-  com um login novo do dono. Com eles aqui, valem as regras da seção do Mac, abaixo: nada de `viking chat`,
-  `gmail`, `financas`, `maos`, `backup`, `prova-*` ou outro comando que gaste, envie, apague ou arquive sem
-  o dono pedir, e arquivo de segredo nunca se lê.
+- **Os segredos estão no PC desde 2026-12-03** (a W1b, 1ª metade): o `.env`, o `secrets/` e o
+  `data/viking.db` vieram do Mac. O banco que o PC tinha antes ficou em `data/viking.db.pc-antes-w1b`.
+  - O `gcloud` mora em `~/google-cloud-sdk` (o `~/.bashrc` o põe no PATH), com o login e o ADC do dono e
+    **sem projeto padrão**. Não rode `gcloud init` nem `config set project`: todo comando do Viking leva o
+    `--project`.
+  - O `VIKING_JEV_DIR` do `.env` ainda aponta para o Mac. O navegador é a 2ª metade da W1b.
+  - Valem as regras da seção do Mac, abaixo: nada de `viking chat`, `gmail`, `financas`, `maos`,
+    `backup`, `prova-*` ou outro comando que gaste, envie, apague ou arquive sem o dono pedir, e arquivo
+    de segredo nunca se lê.
 - **O terminal:** o bash do Ubuntu, sem conda. A venv do `uv` fica em `.venv` (Python 3.12), e é sempre
   `python -m`. O `pyserial` **não** está na `.venv`: o `serial_log.py` e o que fala com a placa rodam pelo
   `~/.platformio/penv/bin/python`.
