@@ -289,6 +289,9 @@ def test_o_app_instalado_tem_manifesto_e_icones_do_tamanho_declarado():
     assert resposta.headers["content-type"].startswith("application/manifest+json")
     manifesto = resposta.json()
     assert manifesto["start_url"] == "/" and manifesto["display"] == "standalone"
+    # o id próprio dá ao app outra pasta e outro .ico: o Windows guardava, pelo caminho, o "V" da
+    # 1ª instalação (sem manifesto), e o atalho da área de trabalho não pegava o capacete
+    assert manifesto["id"] == "/painel"
     pngs = [i for i in manifesto["icons"] if i["type"] == "image/png"]
     assert {i["sizes"] for i in pngs} >= {"192x192", "512x512"}
     for icone in manifesto["icons"]:

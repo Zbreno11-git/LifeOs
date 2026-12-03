@@ -63,6 +63,10 @@ não depende de nada além da P2.
   - Portões: 3092 passed e 468 skipped; mypy, ruff, gitleaks e o lock limpos; 14 de 14 mutações do
     painel mortas.
   - **Falta o dono:** reinstalar o app, para ele pegar o ícone, e dar o ok para fechar a P1.
+  - O atalho da área de trabalho seguia com o "V" mesmo depois de reinstalar. O `.ico` estava certo
+    (medido: o capacete em 13 tamanhos), mas tinha sempre o mesmo caminho, e o Windows guardava pelo
+    caminho o "V" da 1ª instalação, feita sem manifesto. A correção: `"id": "/painel"` no manifesto, que
+    dá ao app outra pasta e outro `.ico`. O Chrome resolveu o id para `http://127.0.0.1:8770/painel`.
 - **Desde ~16:35Z, outro agente trabalha no mesmo clone** (a W1 C5, a H2v1, o plano da W2): a coordenação
   é pelo `handoff.md` da raiz (cada um, a sua seção). Commit só dos próprios arquivos, nomeados um a um.
 
