@@ -1046,6 +1046,32 @@ calendário passaram a fixar Brasília no dublê. 5 mutações novas, 5 mortas; 
 **Erro meu:** a rodada de mutações do conserto foi com o `timeout` da ferramenta (classe 6,
 segunda vez; terminou sem estrago).
 
+### 2026-12-03 — Painel P0: a marca do painel do PC, na paleta Líquen (D77)
+
+**Por quê.** Com a H2m2 fechada no Mac, o dono pediu, pelo Claude Code do PC, um painel do Viking no PC:
+ver o dia, a casa e o aparelho, e uma esfera que acompanha a voz; "ele tem que me ajudar e não complicar".
+
+**Feito.**
+- **O briefing**, em duas rodadas de perguntas, e o plano (P0–P6) aprovado pelo dono; a divisão de
+  arquivos combinada com o Claude do Mac, que só edita o repo quando o dono pede.
+- **As referências** (10 imagens de terceiros) saíram do repo público para `~/viking-painel/referencias/`
+  no PC, e a pasta entrou no `.gitignore`.
+- **Três paletas de verde** (Floresta, Fiorde, Líquen) num artifact, a mesma tela "esfera calma" em cada
+  uma, com o contraste WCAG **medido** (um script converte OKLCH em sRGB): o texto de 14,9 a 16,7:1, o
+  texto 2 de 9,4 a 10,5:1, os estados de 6,2 a 15,4:1, o "desligado" de 3,6 a 4,1:1 (componente). O
+  "falando" da Fiorde saía do gamut e teve o croma baixado. O dono escolheu a **Líquen**.
+- **Um ajuste depois da escolha:** na Líquen, o "ouvindo" e o "falando" ficavam a 0,044 em OKLab (a mesma
+  cor); o "ouvindo" passou a âmbar (`#f7c15f`, 11,5:1), a 0,132. E o "desligado" clareou de 56% para 62% de luz: a palavra do estado é texto, e ficava em
+  4,09:1 (abaixo de 4,5); agora 5,22:1.
+- `docs/painel/` (briefing, marca, tokens), a D77, as Sessões P0–P6, a nota do Windows-MCP no `AGENTS.md`.
+
+**Aprendido.** O Node do Playwright no WSL pede a `libatomic1`, que este WSL (Ubuntu 24.04) não tem; a captura
+estática pelo Chrome do Windows em headless funciona do WSL. O PC desligou no meio de um checkout (o pull
+do `a672bee`) e deixou 6 arquivos com 0 bytes: o `git fsck` limpo e o diff só de linhas apagadas mostraram
+que bastava o `git checkout --` deles (o dono rodou).
+
+**Não medido.** O painel em si (a P1); a paleta num monitor que não seja o do dono.
+
 ### 2026-12-03 — H2m2 fechada: o v1 de verdade reconhece o dono, 20 de 21 ao vivo
 
 **Por quê.** O Colab mandou o v1 de verdade em 2026-11-30 (`e3b2b546…`), no lugar do teste de fumaça, e o

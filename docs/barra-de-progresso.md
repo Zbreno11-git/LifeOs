@@ -7,18 +7,28 @@
 > **Como contar:** uma sessão só está "fechada" quando funcionou no Mac do dono, não quando o
 > código foi enviado. Se parte dela ainda não foi testada lá, ela conta como parcial.
 
-**Última atualização: 2026-12-03 (o aparelho reconhece "Hey Viking" na sua voz).**
+**Última atualização: 2026-12-03 (o painel do PC ganhou cara: a paleta Líquen).**
 
-`████████████▉░░░░░░░ 31 de 48 sessões fechadas`
+`███████████▋░░░░░░░░ 32 de 55 sessões fechadas`
 
 Contagem (em `sessoes.md`): fechadas 1, 2, 3, 3b, 4, 4b, Gmail, Gmail 2, Pluggy, 5, 6, 7, 8, 8b, 9,
-10, 10b, 10c, 11, 11c, 11d, 12, 13, 13b, 14, 14b, H1, H2c1, H2c2, H2m1 e H2m2; parciais: a H2 (a palavra de ativação:
+10, 10b, 10c, 11, 11c, 11d, 12, 13, 13b, 14, 14b, H1, H2c1, H2c2, H2m1, H2m2 e P0 (a marca do painel); parciais: a H2 (a palavra de ativação:
 as coletas 1 e 2, o modelo no aparelho e a escuta feitos), a H2v1 (o modelo de verdade no aparelho; falta o dia
 de uso) e a W1 (o PC: 5 de 7 passos); na fila: H2c3, H2m3 e H2r (a palavra), H1b (o som no aparelho),
-H1h (o reforço da voz), H3 (o Viking mandando no Home Assistant), 15 a 21, 11b (formulários) e a sessão
+H1h (o reforço da voz), H3 (o Viking mandando no Home Assistant), P1 a P6 (o painel do PC), 15 a 21, 11b (formulários) e a sessão
 final (o repo privado de novo). O total passou de 36 para 40 em 2026-11-22 (a H1b, a H2 e a H3 já estavam
 no roteiro desde 21/11 e não tinham entrado na conta, e a H1h nasceu no dia); de 40 para 44 no mesmo dia
-(as 4 coletas); e de 44 para 48 em 2026-11-23: a coleta 4 saiu, e entraram H2m1, H2m2, H2m3, H2v1 e H2r.
+(as 4 coletas); e de 44 para 48 em 2026-11-23: a coleta 4 saiu, e entraram H2m1, H2m2, H2m3, H2v1 e H2r. De 48 para 55 em 2026-12-03: as 7 do painel do PC (P0 a P6).
+
+## 2026-12-03 — o painel do PC ganhou cara: a paleta Líquen
+
+**O que aconteceu:** o painel do Viking no PC tem briefing, marca e cores. Você escolheu a Líquen (verde-oliva
+escuro, com o destaque amarelo-esverdeado) entre três. Depois da escolha, a cor de "ouvindo" virou âmbar, porque
+era quase igual à de "falando". O texto tem contraste acima de 9 para 1 (o mínimo recomendado é 4,5); só a palavra "desligado", apagada de propósito, fica em 5.
+
+**O que vem:** a P1, o painel de verdade no Chrome do PC, ainda com dados inventados. Ele só lê, e só o próprio
+PC o abre. Os seus dados entram depois que os segredos chegarem ao PC (a W1b), e a esfera passa a seguir a voz
+depois que a placa for para o PC (a W1 C5).
 
 ## 2026-12-03 — o aparelho reconhece "Hey Viking" na sua voz
 

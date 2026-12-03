@@ -1,0 +1,61 @@
+/*
+ * Os tokens do painel do Viking: a fonte única (D77, docs/painel/marca.md).
+ * Paleta "Líquen", escolhida pelo dono em 2026-12-03. Tema escuro só.
+ * Cada cor em OKLCH (a que vale) com o hex medido ao lado (o sRGB de referência).
+ * Contraste WCAG medido em 2026-12-03 sobre o fundo e a superfície: a tabela está em marca.md.
+ * Não mude um valor sem medir de novo; o painel (src/lifeos/painel/estatico/) copia este arquivo.
+ */
+:root {
+  color-scheme: dark;
+
+  /* Base */
+  --fundo: oklch(17.5% 0.02 115);        /* #101207 */
+  --superficie: oklch(22% 0.025 115);    /* #1a1c0e */
+  --linha: oklch(35% 0.03 115);          /* #3a3d2b  1,69:1  enfeite (molduras); nunca borda de controle */
+  --texto: oklch(95% 0.015 110);         /* #eff0e4  16,4:1 */
+  --texto-2: oklch(81% 0.03 110);        /* #c2c3ad  10,5:1  também a borda dos controles */
+  --acento: oklch(88% 0.16 118);         /* #cee560  13,6:1  o que está ligado / a ação */
+  --sobre-acento: var(--fundo);          /* texto sobre o acento */
+
+  /* A esfera: cada estado tem cor, movimento e palavra (nunca só a cor) */
+  --esfera-pronto: oklch(76% 0.1 125);     /* #a2bc75   9,1:1  respira devagar */
+  --esfera-ouvindo: oklch(84% 0.13 80);    /* #f7c15f  11,5:1  abre e fica atento */
+  --esfera-pensando: oklch(78% 0.09 175);  /* #75cbb4   9,8:1  gira mais rápido */
+  --esfera-falando: oklch(92% 0.17 118);   /* #dbf363  15,4:1  pulsa com o volume da voz */
+  --esfera-erro: oklch(72% 0.15 40);       /* #f28058   7,2:1  treme e para */
+  --esfera-desligado: oklch(62% 0.02 115); /* #85887a   5,2:1  parada, apagada (a palavra é texto: piso 4,5:1) */
+
+  /* Tipo: Saira larga só em marca, números e rótulos; Atkinson Hyperlegible no resto */
+  --fonte-display: "Saira", "Segoe UI", system-ui, sans-serif;
+  --fonte-corpo: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --largura-display: 125%;               /* font-stretch da Saira */
+  --t-rotulo: 0.8125rem;                 /* 13 px: o menor texto da tela, em maiúsculas espaçadas */
+  --t-corpo: 1rem;                       /* 16 px */
+  --t-destaque: 1.25rem;                 /* 20 px: a linha principal de cada resumo */
+  --t-hora: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
+  --t-marca: 1.125rem;
+  --espaco-rotulo: 0.16em;               /* letter-spacing dos rótulos e da palavra do estado */
+
+  /* Espaço (escala 4/8) e forma */
+  --e-1: 4px;
+  --e-2: 8px;
+  --e-3: 12px;
+  --e-4: 16px;
+  --e-6: 24px;
+  --e-8: 32px;
+  --e-12: 48px;
+  --raio-tela: 10px;
+  --raio-resumo: 4px;                    /* os resumos são molduras de HUD, quase retas */
+  --canto-hud: 10px;                     /* o colchete dos cantos */
+  --alvo: 44px;                          /* o menor alvo de clique */
+
+  /* Movimento */
+  --duracao-curta: 200ms;
+  --foco: 2px solid var(--acento);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duracao-curta: 0ms;
+  }
+}

@@ -5,7 +5,39 @@
 > sessão fecha, o que era narrativa vai para o diário, lição para `docs/erros.md`, decisão para
 > `docs/decisoes.md`, e este bloco passa a apontar para a próxima sessão.
 
-## ▶️ RETOMAR AQUI — 2026-12-03, ~15:10Z (12:10 de São Paulo) — a H2m2 fechou; o próximo é a W1 no PC
+## ▶️ RETOMAR AQUI — 2026-12-03, ~15:50Z (12:50 de São Paulo) — o painel do PC: a P0 fechou, a P1 é a próxima
+
+**Estado do repositório:** árvore limpa · HEAD = o commit "Painel: a P0…" (o anterior, `1ffc5e3`, do Mac,
+com CI `success`) · travas: nenhuma · execuções em background: nenhuma. O Mac está parado e só edita o repo
+quando o dono pede.
+
+**Feito (P0, D77):** o briefing, a marca e os tokens em `docs/painel/`; a paleta **Líquen**, escolhida pelo
+dono entre três num artifact privado ("Paletas do Viking", na conta do dono; o link na memória do Claude do PC), com o "ouvindo" passado a
+âmbar pelo agente (o proposto ficava a 0,044 do "falando" em OKLab; agora 0,132); a D77; as Sessões P0–P6 em
+`sessoes.md`; a nota do Windows-MCP reativado no `AGENTS.md`; `viking_referencias/` no `.gitignore`.
+
+**Fora do repo, no PC (WSL):** `~/viking-painel/` = `paletas/` (`medir.py`, que mede o contraste, o
+`molde.html` e o `medido.json` das três), `referencias/` (as 10 imagens do dono, de terceiros: nunca no
+repo), `venv/` (o Playwright, que **não roda** sem a `libatomic1`: `sudo apt install libatomic1` é do dono) e
+o `RETOMAR.md` antigo (atendido por este bloco).
+
+**Próximo passo exato:** a **P1, C1** (`sessoes.md`, "P1"): `src/lifeos/painel/fonte.py`, `demo.py` e
+`estado.py`, com `tests/test_painel_estado.py` por tabela; o extra `painel` no `pyproject` e `uv lock --check`
+verde. O commit começa com "Painel:", e `git pull --rebase` antes do push.
+
+**Não pode ser esquecido:**
+- O servidor escuta **só em 127.0.0.1**; `0.0.0.0` abriria a agenda (e, na P4, as ações) à rede de casa.
+- A V1 só lê. Tarefas = lembretes sem prazo. A tela não mostra o texto falado.
+- O menor texto do painel é 13 px (a miniatura da escolha usava ~11 px). Os tokens só mudam medindo de novo.
+- Uma captura estática funciona pelo Chrome do Windows: `chrome.exe --headless=new --screenshot=<caminho
+  Windows> file:///<caminho wslpath -w>`, com `--user-data-dir` em `C:\Windows\Temp\...`.
+
+**Depende do dono:** a `libatomic1` (para a P1 C4); o ok da W1 C5 (destrava a P3) e da W1b (destrava a P2).
+
+**Antes de confiar neste bloco, confira:** `git status` limpo e o HEAD igual ao `origin/master`, com o CI do
+SHA em `success`; `ls ~/viking-painel`.
+
+## (em espera: a W1 C5 pede o ok do dono) RETOMAR AQUI — 2026-12-03, ~15:10Z (12:10 de São Paulo) — a H2m2 fechou; o próximo é a W1 no PC
 
 **Estado do repositório:** árvore limpa · HEAD = o commit do fechamento da H2m2 (o anterior, `5652684`, com
 CI `success`) · travas: nenhuma · execuções em background: nenhuma.

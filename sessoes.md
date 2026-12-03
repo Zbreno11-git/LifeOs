@@ -30,6 +30,9 @@ com o freio de clique destrutivo — ver Sessão 4b).
   desde 2026-11-22 ~22:55Z. A 11b (formulários) segue na fila, sem posição decidida.
 - **A Sessão W1** (o PC Windows como máquina principal, com os segredos; D74): o plano está na seção
   "Sessão W1", e o Claude Code do PC a segue. A H2m2, que vinha antes dela, fechou em 2026-12-03.
+- **Em paralelo, no PC: o painel do Viking** (D77, as "Sessões P0–P6"). A P0 (a marca, a paleta Líquen,
+  os docs) fechou em 2026-12-03; a **P1** (o painel com dados de demonstração) não depende da placa nem dos
+  segredos e pode abrir já. A P2 espera a W1b, e a P3 o C5 da W1.
 - **Fora do repo, no estúdio:** o som do laptop sai pela Scarlett 2i2 (`~/.asoundrc` no laptop);
   sem ela plugada, a voz falha com erro no LED. A luz NEEWER RGB62 precisa de uma ESP32 com o
   ESPHome (o laptop não tem Bluetooth).
@@ -1853,6 +1856,53 @@ plataforma fixa no `platformio.ini` (61.04.00); o servidor da placa (`~/esp32-ma
   diz se funciona; se não, a decisão volta ao dono (Chrome dentro do WSL, sem os logins, ou ficar no Mac).
 - **Uma máquina só com o `viking maos`** (as duas pegariam a mesma fila). O Mac sai de uso quando o dono
   disser; até lá, uma chave trocada se troca nas duas máquinas.
+
+## Sessões P0–P6 — o painel do Viking no PC (criadas em 2026-12-03, D77)
+
+**Objetivo:** o Viking visível e controlável numa janela do PC: o dia (agenda, lembretes, tarefas), a casa,
+o aparelho e a esfera que acompanha a voz. Briefing, marca e tokens em `docs/painel/`. **Quem roda:** o
+Claude Code do PC; commits com "Painel:" no começo, sempre `git pull --rebase` antes do push (o Mac só edita
+o repo quando o dono pede). **P0 fechada em 2026-12-03** (a marca e estes docs).
+
+### P1 — o painel com dados de demonstração (~1h30; não precisa de segredo nem da placa)
+
+| C | Faz | ✅ Checkpoint | 🐞 Previsto → depurar |
+|---|---|---|---|
+| C1 | `src/lifeos/painel/`: `fonte.py` (o `Protocol` dos dados: agenda, lembretes, tarefas, casa, aparelho, voz), `demo.py` (a fonte falsa), `estado.py` (puro: o que a faixa e a esfera mostram, com "sem dado" e "fonte fora do ar" **alto**, nunca uma lista vazia); o extra `painel = ["starlette", "uvicorn"]` no `pyproject` (já chegam pelo `mcp`: nenhum pacote novo, o lock muda só nos marcadores) | `tests/test_painel_estado.py` por tabela, verde; `uv lock --check` | — |
+| C2 | `servidor.py` (Starlette, como `casa/servidor.py`): **só `127.0.0.1`**, `Host` que não seja local → 403, CSP `default-src 'self'; script-src 'self'`, sem CDN; só rotas `GET` na V1; `viking painel --demo` em `cli.py` | `tests/test_painel_servidor.py`: o bind, o 403, a CSP, todo texto de dado escapado (um lembrete com `<script>` aparece como texto), e a régua que **recusa rota de escrita** na V1 (lê as rotas) | o `Host` com a porta (`127.0.0.1:8770`) → comparar sem a porta |
+| C3 | `estatico/`: o HTML, o `tokens.css` copiado de `docs/painel/` (um teste confere que são iguais), o JS puro, a esfera em canvas (os 6 estados, `prefers-reduced-motion`), as fontes Saira e Atkinson Hyperlegible servidas daqui (a licença de cada uma conferida e o arquivo dela junto) | a página abre no Chrome do Windows em `http://127.0.0.1:PORTA`; pelo IP da rede de casa, **recusada** (medido, como a 4000 da placa) | o Chrome do Windows não alcança o WSL → conferir o modo espelhado (W1 C0) |
+| C4 | a conferência renderizada (skills `frontend-e-ux`, `webapp-testing`): capturas em 1920×1080 e em largura de celular, os 6 estados, o foco por teclado, o contraste medido sobre a cor composta; mutações curadas das réguas do servidor (bind, Host, escape, escrita) | as capturas olhadas uma a uma; as mutações mortas; os portões de "Comandos" verdes; push e CI do SHA; o dono usa e diz se ajuda | o Playwright não roda: falta a `libatomic1` no WSL (medido 2026-12-03; `sudo apt install libatomic1` é do dono); sem ela, só captura estática pelo Chrome do Windows em headless |
+
+### P2 — os dados de verdade, só leitura (depois da **W1b**: os segredos no PC)
+- Lembretes e tarefas pelo `nuvem/cliente.py` (o que o `viking lembretes --nuvem` usa); a agenda por
+  `calendar/service.por_data`, local, com o token da agenda do PC (sem rota nova nem deploy).
+- A casa: o HA pela rede de casa, `GET /api/states` só das entidades de uma lista fixa, com o token de um
+  usuário **não admin** do HA, criado pelo dono, em `~/.config/viking-painel/` (700/600, a régua do
+  `casa/config.py`). O endereço e o token nunca vão ao repo.
+- O aparelho: `GET /saude` da ponte (ligada ou não); o resto do estado vem na P3.
+
+### P3 — a esfera ligada à voz (depois do **C5 da W1**; mexe em `casa/` e no firmware)
+- A ponte ganha um canal de estado só de leitura para o painel (SSE, token próprio, só a rede de casa):
+  `pensando`, `falando` com o **envelope de volume** (o RMS por janela do áudio que ela toca, nunca o
+  texto), `pronto`, `erro`.
+- O `ouvindo` nasce na placa: um aviso curto à ponte ao acordar ou ao apertar o botão (junto da H2m3).
+  Uma camada por vez, com o roteiro e o "vai" do dono.
+
+### P4 — agir pela tela
+- Concluir lembrete; os switches ON/OFF da casa (o clique é do dono, nunca do modelo; uma lista fechada).
+- **Aprovar pela tela (D52):** o código e os dados da ação aparecem só no painel e se aprovam lá; o
+  painel vira um canal do `ao_dono`, que o modelo nunca lê. Com a skill `seguranca` e as réguas de
+  `tests/test_gmail_aprovacao.py`.
+
+### P5 — os e-mails de hoje que importam, e as finanças
+- O Viking lê os e-mails de hoje e traz só os relevantes, em tópicos curtos: uma chamada separada, sem
+  tools, com os e-mails no bloco de não confiável (`nao_confiavel.py`) e o resultado como texto escapado;
+  quando o dono pede ou 1× por dia, dentro do teto de gasto. O dono diz o que é "relevante" na abertura.
+- Saldo e fatura (`financas/tools.py`, só leitura), escondidos até o clique.
+
+### P6 — o controle do PC (Windows-MCP, reativado pelo dono em 2026-12-03)
+- Uma sessão própria e uma decisão nova: é acesso total ao Windows, sem isolamento. Entra com uma lista
+  fechada de ações, aprovação para o que muda algo e o registro de ações (`registro.acao`).
 
 ## Sessão 17 — app 1 (planejada em 2026-09-28)
 

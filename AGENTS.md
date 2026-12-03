@@ -32,7 +32,10 @@ a auditoria que saiu dele estão em `docs/historico/` (entregues e respondidos; 
   disponível é um 2017 Intel Ventura 13 sem upgrade). Ver `docs/fontes/mac-control-mcp-dead-end.md`.
 - **Construir/expandir o Windows Agent (Windows-MCP) para controle local de PC**: essa trilha está
   pausada — a automação de navegador (Jev + Browser Harness) é hoje o mecanismo padrão de execução. Só
-  proponha retomar isso se o usuário reativar a trilha de hardware explicitamente.
+  proponha retomar isso se o usuário reativar a trilha de hardware explicitamente. **Reativado pelo
+  dono em 2026-12-03** (D77), só para a **Sessão P6** do painel do PC: uma sessão própria, com uma
+  decisão nova (é acesso total ao Windows), uma lista fechada de ações, aprovação para o que muda algo
+  e o registro de ações. Até ela, nada de Windows-MCP no código; o navegador segue sendo o Jev.
 
 ## Estrutura do repo
 
@@ -280,6 +283,9 @@ a auditoria que saiu dele estão em `docs/historico/` (entregues e respondidos; 
   - `erros.md` — catálogo dos erros do agente neste repo, por classe, com índice
   - `barra-de-progresso.md` — o estado para o dono, sem jargão, atualizado ao fechar cada sessão
   - `historico/` — documentos entregues e respondidos (handoff de 2026-09-20, auditoria do Codex)
+  - `painel/` — o painel do Viking no PC (D77, Sessões P1–P6): `briefing.md`, `marca.md` (a paleta
+    Líquen, a esfera, o tipo, o contraste medido) e `tokens.css` (a fonte única dos tokens; o
+    painel copia este arquivo)
   - `arquitetura/` — visão/arquitetura: `viking-visao-e-arquitetura.md` (atual, principal),
     `viking-visao-e-arquitetura-v1-pulso.docx` (histórico, v1, só a trilha de pulso),
     `browser-automation-stack.md` (relatório de validação da automação de navegador),

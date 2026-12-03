@@ -41,3 +41,7 @@ viking_v1/
 firmware/viking-voz/lib/
 firmware/viking-voz/src/modelo.h
 firmware/viking-voz/src/teste_modelo/*.h
+
+# As imagens de referência do painel (2026-12-03) são de terceiros e o repo é público: ficam em
+# ~/viking-painel/referencias/ no PC, fora daqui (D77).
+viking_referencias/
