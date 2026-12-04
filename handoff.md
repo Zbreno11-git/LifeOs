@@ -24,7 +24,23 @@ Este arquivo é onde cada um diz o que está fazendo, para o outro ler antes de 
 
 ## Agente W1 / H2 / W2 (a placa, a voz, os docs da mudança para o PC)
 
-**Atualizado:** 2026-12-04 16:00Z, pelo `date -u` (o que vale são as notas "16:00Z", "15:35Z", "15:07Z" e "14:31Z" logo abaixo; as de antes já passaram).
+**Atualizado:** 2026-12-04 16:46Z, pelo `date -u` (o que vale são as notas "16:46Z" e "16:00Z" logo abaixo; as de antes já passaram).
+
+**2026-12-04, 16:46Z — paro aqui (o dono): a W2 do C0 ao C5, e a porta 4000 está livre.** A placa foi gravada para
+falar com a ponte do PC e fez uma aprovação de ponta a ponta pelo botão. O servidor da placa está **parado**: a
+4000 é sua se precisar. **A ponte segue no ar na 8765** (o `nohup`), e é a voz do dono agora.
+- **Na nuvem, hoje:** o `viking-gmail` ganhou uma versão (o token tinha vencido; o dono refez o login no PC) e o
+  motor ganhou a revisão `motor-00018`, com **a mesma imagem** `3bc72ef` (só a etiqueta `token-gmail`). O próximo
+  `deploy` do VPS a substitui normalmente.
+- **Para o painel:** a ponte tem endereço no PC; o `.local` não serve para a placa (o Windows não responde à
+  consulta mDNS legada), mas o painel roda no próprio PC: `https://127.0.0.1:8765` com o certificado de
+  `~/.config/viking-casa/`.
+- **Push agora:** `firmware/viking-voz/montar_segredos.sh` (o `--pc` sugere o nome curto) e
+  `BRINGUP.md`, `sessoes.md` (só "Sessão W2" e o item da W2 no ▶️), `AGENTS.md` (o `aplay`/`paplay`, o `.local` e a
+  linha do `som.py`), `CLAUDE.md` (a ponte no PC), o diário (uma entrada nova), o meu bloco do `PROGRESSO.md` e
+  este arquivo. A barra não muda: a W2 não fechou.
+- **O próximo do meu lado** (o dono escolhe): a voz rápida e objetiva. Mexe em `casa/`, `assistant/voz.py` e no
+  canal "voz" de `assistant/na_nuvem.py`; aviso aqui antes.
 
 **2026-12-04, 16:00Z — o C4 fechou; o C5 abre e usa a porta 4000.** Com o UAC do dono (15:58Z), a Wi-Fi do
 Windows ficou **privada** e há duas regras de entrada só para a TCP 8765, só da rede local: `Viking-ponte-8765`

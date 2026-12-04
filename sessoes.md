@@ -38,9 +38,10 @@ com o freio de clique destrutivo — ver Sessão 4b).
   saíram com 0. Ela destravou o C5 da P2. A **2ª metade fechou na mesma noite** (2026-12-04 01:05Z): o Jev
   em `~/LifeOs/jev-ultrafast`, o Chrome do Windows com um perfil só do Viking na `127.0.0.1:9335`
   (`scripts/chrome_viking.sh`, D80), e uma tarefa em `example.com` feita de ponta a ponta.
-- **A W2** (a voz pelo PC, D78): o **C1 está feito** (o tocador da lista fechada e a saída de som conferida
-  antes de cada fala, com 9 mutações mortas). Faltam o C2 (o dono ouve), o C3 (o certificado), o C4 (o
-  firewall), o C5 (gravar a placa) e o C6 (desligar a ponte do laptop), todos com o dono.
+- **A W2** (a voz pelo PC, D78): **do C0 ao C5 feitos em 2026-12-04** (a vigia do Windows, D82; a ponte na
+  8765 do WSL; a Wi-Fi privada e o firewall; a placa gravada falando com o PC pelo nome curto; uma aprovação
+  de ponta a ponta pelo botão). Faltam o mudo ao vivo, o N7 (voltar sozinho) e o C6 (o laptop), depois de um
+  dia de uso. **A prioridade do dono agora:** a voz rápida e objetiva ("Depois da W2", na seção dela).
 - **Em paralelo, no PC: o painel do Viking** (D77, as "Sessões P0–P6"). A P0 (a marca, a paleta Líquen,
   os docs) fechou em 2026-12-03; a **P1** fechou no mesmo dia; a **P2** (os dados de verdade) **fechou em
   2026-12-04**, com o Aparelho declarado "falta o endereço da ponte" até a W2. A **1ª parte da P4** (o painel
@@ -1991,6 +1992,47 @@ a cada ~0,1 s, aberto antes da fala e fechado depois do fim **calculado pelos by
 duração a partir de quando chegou) mais uma folga. Mudo, volume 0, uma saída cujo nome não contém o da
 configuração (`saida_windows`, "Scarlett 2i2"), ou a vigia sem ler por mais de 1 s → `ErroDoSom`, e a proposta
 fecha. No WSL, o `paplay` sem a vigia é configuração recusada.
+
+**Estado (2026-12-04 16:45Z): do C0 ao C5 feitos, menos o corte pelo mudo ao vivo; a voz do estúdio sai pelo
+PC.** O dono parou aqui: a prioridade dele agora é a voz **rápida e objetiva** (abaixo, "Depois da W2").
+- **C3 (15:17Z–15:35Z):** o `--preparar` falhou uma vez sem dizer qual campo ("a conta tem de ser…" juntava
+  três conferências). Agora a conta e a URL do motor vêm do `config`, as aspas saem, e o token do HA se testa
+  no HA na hora, cada pergunta repetida até 3 vezes (`ce6221d`, 13 testes novos). O certificado subiu com o ok
+  do dono às 15:34:58Z: a `viking-casa@` tem **2 chaves** (a do laptop até o C6). O `--conferir` passou
+  inteiro. A ponte ouve na 8765 do WSL num `nohup` (o log em `~/.local/state/viking-casa/`).
+- **C4 (15:50Z–15:59Z, dois UACs do dono):** a Wi-Fi do Windows ficou privada, e há duas regras de entrada
+  só da TCP 8765 e só da rede local: `Viking-ponte-8765` (Windows) e `Viking-ponte-8765-wsl` (Hyper-V, o que
+  barra o WSL; ele bloqueava toda entrada). O 1º UAC criou só a rede privada: a conta da sub-rede estourava
+  o `int32` do PowerShell (`192 -shl 24`), e o log estava numa pasta que só o administrador lê. Do laptop,
+  o `/saude` dá 401.
+- **C5 (16:05Z–16:45Z):** o boot log antes, a placa gravada duas vezes com o ok do dono (91 s e 102 s, os 4
+  blocos verificados). **Achado:** a placa não acha o PC pelo `.local`. O `hostByName` do core faz a
+  consulta mDNS **legada** (de uma porta qualquer), e o Windows só responde à que vem da porta 5353 (medido
+  do laptop com as duas; o avahi do laptop responde às duas, por isso o `laptop.local` funcionava). O nome
+  **curto** do PC, que o DNS do roteador resolve pelo DHCP (TTL 0, o IP certo), já estava no certificado:
+  o `montar_segredos.sh --pc` o sugere (`7ad1a8f` e o commit de fechamento). Ao vivo, pelo botão:
+  - "que horas são": o HA local respondeu, pelos monitores (a vigia não acusou nada);
+  - o token do Gmail na nuvem tinha vencido: o dono refez o `viking gmail --login` no PC, o segredo
+    `viking-gmail` ganhou uma versão (16:35Z), e o motor ganhou a revisão `motor-00018` com a **mesma imagem**
+    (`3bc72ef`; só a etiqueta `token-gmail`), porque o motor lê o segredo uma vez por processo e o agendador
+    não o deixa morrer;
+  - **uma aprovação de ponta a ponta:** a proposta de arquivar foi falada por 1 min 45 s, a ponte passou a
+    `aguardando` **só depois do fim** (13:40:15 de São Paulo), os dois toques às 13:40:17, confirmado às 13:40:37;
+  - a proposta seguinte passou do que se fala inteiro, e o motor a recusou (`erro`): fechou, do lado seguro.
+  - **Não testado ao vivo:** o mudo no meio da fala (só nos testes do N3).
+- **O "Hey Viking" só acende o LED** (é a H2v1): abrir a conversa pela palavra é a **H2m3**.
+- **Falta:** o mudo ao vivo, o N7 (a ponte e o servidor da placa voltando sozinhos) e o C6 (o laptop
+  desligado), depois de um dia de uso.
+
+**Depois da W2: a voz rápida e objetiva (o dono, 2026-12-04 16:45Z).** "O raciocínio dele demora muito, e ele
+é muito enrolado. Preciso que ele seja mais objetivo, como ter uma conversa com você. E ele demora muito para
+me responder." O que se viu hoje: do fim da fala do dono ao fim da resposta, 11 a 27 s nas falas curtas; a
+proposta de arquivar lida por 1 min 45 s (os e-mails inteiros, com repetição); o áudio quebrando às vezes.
+**Primeiro passo, antes de escolher:** a ponte medir, sem texto, o tempo de cada etapa (ouvir, o HA, o turno,
+a primeira frase do TTS, a fala inteira). As alternativas a pesar com os números: um texto de sistema próprio
+da voz (curto, sem ler e-mail inteiro, a proposta em uma frase); o raciocínio do modelo no mínimo pela voz; o
+áudio direto ao modelo (sem a transcrição separada); um TTS mais rápido ou o modelo de áudio nativo; e o
+dono ver a transcrição e a resposta de uma sessão de teste (um registro que ele liga e desliga, decisão dele).
 
 **Estado (2026-12-04 15:06Z): C0, C1 e C2 feitos, e o código do C2 também (`2d3c66e`):** a vigia do Windows
 (`som.VigiaDoWindows`) e o fim calculado pelos bytes (`CAUDA_S` 0,5 s), a `saida_windows` no `casa.json`

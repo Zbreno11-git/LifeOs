@@ -1074,6 +1074,20 @@ segunda vez; terminou sem estrago).
   horários do `handoff.md` escritos de cabeça, adiantados, corrigidos pelo `date -u`.
 - **Não medido:** um reinício de verdade do WSL com as unidades (só o `instalar` e o `estado`).
 
+### 2026-12-04 (tarde) — W2: a voz do estúdio sai pelo PC (C3 a C5)
+
+- **A ponte no WSL do PC** (8765), com o certificado na `viking-casa@` (2 chaves; o ok do dono às 15:34:58Z), a
+  Wi-Fi do Windows privada e duas regras de entrada só da 8765 e da rede local (dois UACs: o 1º só criou a rede
+  privada, porque a conta da sub-rede estourava o `int32` do PowerShell). Do laptop, `/saude` → 401.
+- **A placa gravada (2 vezes, com o ok do dono) fala com o PC pelo nome curto:** o `.local` falha, porque o
+  `hostByName` da placa faz a consulta mDNS legada e o Windows só responde à da porta 5353 (medido do laptop).
+- **Ao vivo, pelo botão:** a hora pelo HA, pelos monitores; o token do Gmail na nuvem vencido, refeito pelo dono
+  (o segredo novo e a revisão `motor-00018` com a mesma imagem); **uma aprovação de ponta a ponta**, com a janela
+  dos dois toques aberta só depois de 1 min 45 s de fala; e uma proposta longa demais recusada pelo motor (fechou).
+- **Não testado ao vivo:** o mudo no meio da fala. **O "Hey Viking" só acende o LED** (a H2m3 abre a conversa).
+- **O dono, ao parar:** a voz é lenta (11 a 27 s nas falas curtas), enrolada e repetitiva, e o áudio quebra às
+  vezes; a prioridade agora é ela ficar rápida e objetiva (`sessoes.md`, "Depois da W2").
+
 ### 2026-12-04 — H2v1 fechada: o dia de uso aceito pelo dono
 
 - **O número:** 7,8 h ouvindo no estúdio (468 linhas de status, das 14:42 às 22:29 de São Paulo de

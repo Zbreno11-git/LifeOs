@@ -198,7 +198,7 @@ a auditoria que saiu dele estão em `docs/historico/` (entregues e respondidos; 
     `no_intent_match` vai ao turno do Viking; a conversa em memória, zerada em 5 min; o código da
     aprovação guardado só aqui por 1 min depois da fala, e dois toques no botão o mandam), `ha.py`,
     `remoto.py` (as `/voz/*` com o token da `viking-casa@`, assinado pela chave deste laptop),
-    `som.py` (o tocador de uma lista fechada, `aplay` ou `paplay`, e a saída de som conferida antes de cada fala; W2), `config.py` (a pasta `~/.config/viking-casa/`, 700/600, recusada se aberta)
+    `som.py` (o tocador de uma lista fechada, `aplay` ou `paplay`, e a saída de som conferida antes de cada fala; no WSL, a vigia do Windows durante a fala; W2, D82), `config.py` (a pasta `~/.config/viking-casa/`, 700/600, recusada se aberta)
     e `terminal.py` (`viking casa`). O firmware do aparelho mora em `firmware/viking-voz/`
     (desde 2026-11-22; antes no git local do VPS), e se grava do PC desde 2026-12-03 (`BRINGUP.md`,
     "No PC"; antes, do Mac, "No Mac"; a pinagem em `ESQUEMA.md`); o `segredos.h` dele sai do `montar_segredos.sh` (o token e o
@@ -742,8 +742,17 @@ I/O Plugin"), que toca numa saída vazia e sai com 0. A ponte registrou `fala: o
 nada. Nesse estado, uma proposta abriria a janela sem o dono ter ouvido. "O processo terminou bem" não
 prova que alguém ouviu. A W2 (D78) confere a saída de verdade antes de tocar, e uma saída vazia é
 `ErroDoSom` (`som.conferir_saida`, feito no C1 em 2026-12-03). **No WSL do PC isso não basta:** o PulseAudio
-do WSLg só mostra uma saída, `RDPSink`, e não diz se o Windows manda o som para os monitores ou para o mudo
-(o C2 da W2 mede). Até a W2 fechar, nenhuma aprovação pela voz.
+do WSLg só mostra uma saída, `RDPSink`, e não diz se o Windows manda o som para os monitores ou para o mudo.
+Medido no C2 (2026-12-04): o `paplay` sai 0,02 a 7,5 s depois de começar, sem relação com o tamanho do som,
+e sai com 0 com o Windows no mudo. Por isso, no WSL, o fim da fala sai da conta dos bytes (mais 0,5 s), e uma
+**vigia do Windows** (`som.VigiaDoWindows`: um `powershell.exe` de script fixo, lendo o Core Audio a cada
+100 ms) fecha a proposta se o Windows for ao mudo, ao volume zero ou a outra saída durante a fala (D82).
+
+**A placa não acha o PC pelo `.local`.** Medido em 2026-12-04: o `hostByName` do core (o `lwip_getaddrinfo`)
+faz a consulta mDNS **legada**, de uma porta qualquer, e o Windows só responde à que vem da porta 5353 (o
+avahi do laptop responde às duas; por isso o `laptop.local` funcionava). O `PONTE_HOST` do PC é o nome
+**curto**, que o DNS do roteador resolve pelo DHCP e que o certificado da ponte já tem
+(`montar_segredos.sh --pc` o sugere).
 
 **No motor, o stdout e o stderr são o log do Cloud Run.** Um `print` do código de aprovação ali
 iria para o log, não ao dono. Por isso o que só o dono vê passa por `ao_dono.mostrar`, que no

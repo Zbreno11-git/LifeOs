@@ -47,6 +47,13 @@ nomes="$(printf '%s\n' "$certificado" | openssl x509 -noout -text |
   grep -A1 'Subject Alternative Name' | tail -1 | tr -d ' ')"
 echo "O certificado da ponte vale para: $nomes"
 padrao="$(printf '%s' "$nomes" | tr ',' '\n' | sed -n 's/^DNS://p' | head -1)"
+if [[ "${1:-}" == "--pc" ]]; then
+  # O Windows não responde à consulta mDNS "legada" (de uma porta qualquer), que é a que o
+  # `hostByName` da placa faz para um `.local` (medido em 2026-12-04): o nome curto, que o DNS do
+  # roteador resolve pelo DHCP, é o que a placa alcança.
+  padrao="$(printf '%s' "$nomes" | tr ',' '\n' | sed -n 's/^DNS://p' | { grep -v '\.local$' || true; } | head -1)"
+  padrao="${padrao:-$(printf '%s' "$nomes" | tr ',' '\n' | sed -n 's/^DNS://p' | head -1)}"
+fi
 read -r -p "PONTE_HOST [$padrao]: " host
 host="${host:-$padrao}"
 [[ "$host" =~ ^[A-Za-z0-9.-]+$ ]] || { echo "❌ host inválido"; exit 1; }

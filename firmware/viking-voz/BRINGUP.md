@@ -168,8 +168,9 @@ rodam no WSL.
 - **O modelo:** `.venv/bin/python -I gerar_modelo.py gerar --tflite <o .tflite> --sha256 <o sha> --so-modelo`.
   - O modelo mora em `~/viking-wakeword/`, fora do repo.
   - Ele veio do Mac pelo `ssh.exe mac`, num `tar` com `COPYFILE_DISABLE=1`.
-- **O `segredos.h`:** sai do `montar_segredos.sh`, que lê do laptop por `ssh home-server`, e nunca se
-  lê. Depois da W2 (D78), ele lê a pasta do PC.
+- **O `segredos.h`:** sai do `montar_segredos.sh --pc` (desde 2026-12-04, a W2), que lê a pasta da ponte
+  deste PC, e nunca se lê. O `PONTE_HOST` é o nome **curto** do PC: o `.local` falha, porque o Windows não
+  responde à consulta mDNS legada da placa (`AGENTS.md`). Sem o `--pc`, lê o laptop por `ssh home-server`.
 - **Camadas 4 e 5:** o PC está na rede de casa, a mesma do laptop. A placa fica na USB do PC, e o
   serial se lê daqui.
 
