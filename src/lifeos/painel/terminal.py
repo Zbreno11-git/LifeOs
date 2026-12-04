@@ -24,6 +24,7 @@ from lifeos.painel.fonte import Fonte, FonteFora
 from lifeos.painel.ha import HA, HAFora
 
 HA_PELO_SSH = "http://127.0.0.1:8124"
+SEM_PONTE = "-"  # a resposta que tira o endereço guardado da ponte (o Enter o mantém)
 DICA_DO_SSH = (
     "O Home Assistant mora no laptop de casa. O caminho recomendado é um encaminhamento SSH, para\n"
     "o token não viajar aberto pela Wi-Fi. Num outro terminal, deixe rodando:\n"
@@ -111,11 +112,18 @@ def preparar(
         dizer("Não entendi: digite números da lista, por exemplo 1, 3, 4.")
 
     dizer(
-        "\nA ponte de casa (a voz): o endereço dela, por exemplo https://NOME-OU-IP:8765.\n"
-        "Enter deixa sem (o resumo Aparelho dirá que falta)."
+        "\nA ponte de casa (a voz) não é o Home Assistant: é o `viking casa`, na porta 8765, por\n"
+        "exemplo https://NOME-OU-IP:8765. "
+        + (
+            "Enter mantém o endereço guardado; um - (hífen) tira a ponte."
+            if atual and atual.ponte_url
+            else "Enter deixa sem (o resumo Aparelho dirá que falta)."
+        )
     )
     ponte_padrao = atual.ponte_url if atual else ""
     ponte_url = perguntar(f"Endereço da ponte [{ponte_padrao}]: ").strip() or ponte_padrao
+    if ponte_url == SEM_PONTE:
+        ponte_url = ""
     certificado = ""
     if ponte_url.startswith("https://"):
         cert_padrao = atual.ponte_certificado if atual else ""

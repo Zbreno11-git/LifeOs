@@ -173,6 +173,23 @@ def test_preparar_de_novo_pergunta_antes_e_o_enter_no_token_mantem_o_guardado(tm
     assert MARCA not in t.tudo() and MARCA not in json.dumps(t.perguntas)
 
 
+def test_preparar_de_novo_com_um_hifen_tira_a_ponte_guardada(tmp_path):
+    """Medido ao vivo em 2026-12-04: um endereço errado na ponte não saía mais (o Enter o mantém)."""
+    rodar(tmp_path, [HA_URL, "1", "https://ponte.exemplo:8765", "/pasta/cert.pem"])
+    base = tmp_path / "viking-painel"
+    t = Terminal(["s", "", "1", "-"], token="")  # sem ponte: não pergunta o certificado
+    assert (
+        terminal.preparar(
+            perguntar=t.perguntar, segredo=t.segredo, dizer=t.dizer, http=Http(), base=base
+        )
+        == 0
+    )
+    cfg = config.carregar(base)
+    assert t.respostas == [] and (cfg.ponte_url, cfg.ponte_certificado) == ("", "")
+    assert (cfg.ha_url, cfg.ha_token) == (HA_URL, MARCA)
+    assert "um - (hífen) tira a ponte" in t.tudo()
+
+
 # --- conferir ------------------------------------------------------------------------------------
 
 

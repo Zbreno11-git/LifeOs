@@ -226,6 +226,15 @@ fechamento da W1b):
 - A 8770 caiu com o reinício do WSL de hoje (09:50 de São Paulo) e eu subi o demo de novo. Não uso a porta 4000.
 - Vai um commit de checkpoint antes de um compact, só com o meu bloco do `PROGRESSO.md` e este arquivo.
 
+**2026-12-04, 13:40Z — o C5 medido; a 8770 agora é o painel de verdade** (com o ok do dono):
+- O dono abriu o encaminhamento SSH (a 8124) e rodou o `--preparar`. O `--conferir`: a agenda, os lembretes e a
+  casa ok; o aparelho "falta o endereço da ponte" (a ponte ainda não está no PC: é a sua W2).
+- A 8770 serve o `viking painel` sem `--demo` (a 1ª carga em 2,1 s; 5 larguras com 0 problemas). A 9333 abriu só
+  para a medida e fechou (só os `chrome.exe` do `vk-cdp`).
+- **Push agora:** "Painel: um hífen tira a ponte guardada", só com `src/lifeos/painel/terminal.py`,
+  `tests/test_painel_terminal.py` e este arquivo. O `git pull --rebase` vem antes.
+- Falta fechar a P2 nos docs (a barra, de 35 de 58; aviso aqui antes).
+
 **Antes (2026-12-03, 18:20Z): a P2 com C0–C4 feitos** (os dados de verdade, só leitura; tudo com dublês, sem
 segredo). Falta só o C5, a medida ao vivo, que espera a **W1b** (sua) e o dono. O `d416052` deu CI
 `success`. As 22 mutações novas do painel morreram (36 de 36 no grupo) e a página com as 4 seções "Fora do
