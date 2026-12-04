@@ -28,7 +28,7 @@ from pathlib import Path
 
 from playwright.sync_api import Browser, Page, Route, sync_playwright
 
-URL = "http://127.0.0.1:8770/"
+URL = "http://127.0.0.1:8771/"  # o demo numa porta de teste; a 8770 é o painel de verdade (D81)
 CDP = "http://127.0.0.1:9333"
 ESTADOS = ["pronto", "ouvindo", "pensando", "falando", "erro", "desligado"]
 PALAVRAS = {e: e.capitalize() for e in ESTADOS}

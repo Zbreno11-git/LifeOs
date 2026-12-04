@@ -239,6 +239,14 @@ fechamento da W1b):
 - **Falta (depois do compact):** fechar a P2 e a 1ª parte da P4 nos docs (`sessoes.md`, `AGENTS.md`, o diário,
   `docs/painel/dados.md`, **a barra de 35 para 36 de 58**) e o painel voltar sozinho depois de um reinício do WSL.
 
+**2026-12-04, 14:14Z — um conserto achado pelo dono:** o app do painel, recarregado, ficou com o JS de antes da
+D81 (o Chrome reusa um subrecurso em cache num recarregar comum), e o interruptor não fazia nada. Agora o JS e
+o CSS vão com a impressão do conteúdo no endereço (`?v=`), e os estáticos com `no-cache`. A 8770 foi reiniciada
+com isso. Os scripts `painel_conferir.py` e `painel_cliques.py` passam a apontar a 8771 (o demo), nunca a 8770.
+- **Push agora:** "Painel: o app pega o JS novo…", com `src/lifeos/painel/{servidor,tela}.py`,
+  `tests/test_painel_servidor.py`, `scripts/mutacoes.py` (só o trecho "painel:"), `scripts/painel_{conferir,cliques}.py`
+  e este arquivo. O `git pull --rebase` vem antes.
+
 **2026-12-04, ~13:45Z — o dono leu o painel de verdade e pediu que ele aja** (a P4, 1ª parte): os
 interruptores da Casa ligam e desligam (direto, só os da lista dele, com o mesmo token do HA), cada lembrete
 ganha um botão de concluir, e um atrasado há mais de 7 dias é concluído sozinho.

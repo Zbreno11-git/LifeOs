@@ -16,13 +16,16 @@ As rotas são funções **síncronas** de propósito (P2): o Starlette as roda n
 lenta (o Google, o motor, o HA) não trava o laço que atende os outros pedidos.
 
 Todo pedido sai com a CSP `script-src 'self'` (nada inline, nada de CDN), `nosniff`, sem referrer e
-sem frame; o que muda a cada pedido sai com `no-store`.
+sem frame; o que muda a cada pedido sai com `no-store`. Os estáticos saem com `no-cache` (o
+navegador confere com o servidor antes de reusar) e a página os pede com a impressão do conteúdo
+no endereço (`?v=`): sem isso, o recarregar comum do Chrome reaproveita o JS velho.
 
 Pode ter `from __future__ import annotations`: nada daqui é tool do Gemini.
 """
 
 from __future__ import annotations
 
+import hashlib
 import hmac
 import json
 import secrets
@@ -103,13 +106,31 @@ def _painel(request: Request) -> estado.Painel:
     return estado.resumir(estado.ler(fonte, agora.date()), agora)
 
 
+def versao_dos_estaticos(pasta: Path = ESTATICO) -> str:
+    """A impressão do JS e dos dois CSS, que a página põe no endereço deles."""
+    impressao = hashlib.sha256()
+    for nome in ("tokens.css", "painel.css", "painel.js"):
+        impressao.update((pasta / nome).read_bytes())
+    return impressao.hexdigest()[:12]
+
+
+class Estaticos(StaticFiles):
+    """Os arquivos de `estatico/`, sempre conferidos antes de reusar (o 304 é de graça aqui)."""
+
+    def file_response(self, *args: Any, **kwargs: Any) -> Response:
+        resposta = super().file_response(*args, **kwargs)
+        resposta.headers["cache-control"] = "no-cache"
+        return resposta
+
+
 def _sem_cache(resposta: Response) -> Response:
     resposta.headers["cache-control"] = "no-store"
     return resposta
 
 
 def inicio(request: Request) -> Response:
-    html = tela.pagina(_painel(request), demo=request.app.state.demo, ficha=request.app.state.ficha)
+    do_app = request.app.state
+    html = tela.pagina(_painel(request), demo=do_app.demo, ficha=do_app.ficha, versao=do_app.versao)
     return _sem_cache(HTMLResponse(html))
 
 
@@ -200,7 +221,7 @@ ROTAS = [
     Route("/agora", agora, methods=["GET"]),
     Route("/acao/casa", acao_casa, methods=["POST"]),
     Route("/acao/lembrete", acao_lembrete, methods=["POST"]),
-    Mount("/estatico", app=StaticFiles(directory=ESTATICO), name="estatico"),
+    Mount("/estatico", app=Estaticos(directory=ESTATICO), name="estatico"),
 ]
 
 
@@ -211,6 +232,7 @@ def app(
     aplicacao.state.fonte = fonte
     aplicacao.state.acoes = acoes
     aplicacao.state.ficha = secrets.token_urlsafe(32)  # nova a cada partida do painel
+    aplicacao.state.versao = versao_dos_estaticos()  # lida uma vez, na partida
     aplicacao.state.relogio = relogio
     aplicacao.state.demo = demo
     return aplicacao

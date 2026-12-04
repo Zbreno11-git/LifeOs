@@ -4518,6 +4518,20 @@ MUTACOES = [
         "            pass  #",
         "tests/test_painel_acoes.py::test_a_recusa_da_acao_volta_com_o_motivo_fixo_e_o_cache_da_secao_e_esquecido",
     ),
+    Mutacao(
+        "painel: a página pede o JS sem a impressão (o app reusa o JS velho)",
+        "src/lifeos/painel/tela.py",
+        '    v = f"?v={_e(versao)}" if versao else ""',
+        '    v = ""',
+        "tests/test_painel_servidor.py::test_a_pagina_pede_o_js_e_o_css_pela_impressao_do_conteudo",
+    ),
+    Mutacao(
+        "painel: o estático sai sem o no-cache",
+        "src/lifeos/painel/servidor.py",
+        '        resposta.headers["cache-control"] = "no-cache"',
+        "        pass",
+        "tests/test_painel_servidor.py::test_o_estatico_e_conferido_antes_de_reusar",
+    ),
 ]
 
 

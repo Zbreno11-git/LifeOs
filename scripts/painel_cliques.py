@@ -25,7 +25,7 @@ from pathlib import Path
 
 from playwright.sync_api import Page, sync_playwright
 
-URL = "http://127.0.0.1:8770/"
+URL = "http://127.0.0.1:8771/"  # o demo numa porta de teste; a 8770 é o painel de verdade (D81)
 CDP = "http://127.0.0.1:9333"
 LARGA = 1101  # a partir daqui o detalhe flutua por cima da esfera (painel.css)
 TELAS = [

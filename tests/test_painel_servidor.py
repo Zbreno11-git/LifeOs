@@ -179,7 +179,10 @@ def test_texto_das_fontes_e_escapado(rota):
 
 def test_a_pagina_nao_tem_script_nem_estilo_inline():
     html = cliente().get("/").text
-    assert re.findall(r"<script\b[^>]*>", html) == ['<script src="/estatico/painel.js" defer>']
+    v = servidor.versao_dos_estaticos()
+    assert re.findall(r"<script\b[^>]*>", html) == [
+        f'<script src="/estatico/painel.js?v={v}" defer>'
+    ]
     assert "<style" not in html and " style=" not in html
     assert not re.search(r"\son[a-z]+\s*=", html)
 
@@ -290,6 +293,37 @@ def test_estatico_e_servido_com_o_tipo_certo():
     assert c.get("/estatico/painel.js").headers["content-type"].startswith("text/javascript")
     assert c.get("/estatico/painel.css").headers["content-type"].startswith("text/css")
     assert c.get("/estatico/../servidor.py").status_code == 404
+
+
+def test_a_pagina_pede_o_js_e_o_css_pela_impressao_do_conteudo():
+    """O app do dono ficou com o JS de antes da D81 (sem clique) depois de recarregar: o Chrome
+    reusava o subrecurso em cache. Com a impressão no endereço, um arquivo novo é outro endereço."""
+    html = cliente().get("/").text
+    v = servidor.versao_dos_estaticos()
+    assert re.fullmatch(r"[0-9a-f]{12}", v)
+    for nome in ("tokens.css", "painel.css", "painel.js"):
+        assert f'"/estatico/{nome}?v={v}"' in html, nome
+        assert cliente().get(f"/estatico/{nome}?v={v}").status_code == 200
+
+
+@pytest.mark.parametrize("nome", ["tokens.css", "painel.css", "painel.js"])
+def test_a_impressao_muda_quando_um_dos_arquivos_muda(tmp_path, nome):
+    for arquivo in ("tokens.css", "painel.css", "painel.js"):
+        (tmp_path / arquivo).write_bytes((servidor.ESTATICO / arquivo).read_bytes())
+    antes = servidor.versao_dos_estaticos(tmp_path)
+    assert antes == servidor.versao_dos_estaticos()
+    (tmp_path / nome).write_bytes((tmp_path / nome).read_bytes() + b"\n")
+    assert servidor.versao_dos_estaticos(tmp_path) != antes
+
+
+@pytest.mark.parametrize("nome", ["painel.js", "painel.css", "tokens.css", "painel.webmanifest"])
+def test_o_estatico_e_conferido_antes_de_reusar(nome):
+    c = cliente()
+    resposta = c.get(f"/estatico/{nome}")
+    assert resposta.headers["cache-control"] == "no-cache"
+    de_novo = c.get(f"/estatico/{nome}", headers={"if-none-match": resposta.headers["etag"]})
+    assert de_novo.status_code == 304
+    assert de_novo.headers["cache-control"] == "no-cache"
 
 
 def _lado_do_png(dados: bytes) -> tuple[int, int]:

@@ -76,9 +76,13 @@ def faixa(painel: Painel) -> str:
     return "".join(_resumo(r) for r in painel.resumos)
 
 
-def pagina(painel: Painel, *, demo: bool, ficha: str = "") -> str:
-    """`ficha`: o segredo deste processo que a página devolve em cada ação (a guarda do servidor)."""
+def pagina(painel: Painel, *, demo: bool, ficha: str = "", versao: str = "") -> str:
+    """`ficha`: o segredo deste processo que a página devolve em cada ação (a guarda do servidor).
+    `versao`: a impressão do JS e do CSS, no endereço deles: um arquivo novo é outro endereço, e o
+    recarregar comum não reusa a cópia velha do cache (o app do dono ficou com o JS de antes da D81,
+    sem clique, e o botão novo não fazia nada)."""
     aviso = '<span class="demo">dados de demonstração</span>' if demo else ""
+    v = f"?v={_e(versao)}" if versao else ""
     return f"""<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -89,9 +93,9 @@ def pagina(painel: Painel, *, demo: bool, ficha: str = "") -> str:
 <meta name="viking-ficha" content="{_e(ficha)}">
 <link rel="icon" href="/estatico/icone.svg" type="image/svg+xml">
 <link rel="manifest" href="/estatico/painel.webmanifest">
-<link rel="stylesheet" href="/estatico/tokens.css">
-<link rel="stylesheet" href="/estatico/painel.css">
-<script src="/estatico/painel.js" defer></script>
+<link rel="stylesheet" href="/estatico/tokens.css{v}">
+<link rel="stylesheet" href="/estatico/painel.css{v}">
+<script src="/estatico/painel.js{v}" defer></script>
 </head>
 <body data-voz="{_e(painel.voz)}">
 <header class="topo">
