@@ -59,7 +59,12 @@ extensão WSL). A placa e o som ficam do lado do Windows.
   - O `gcloud` mora em `~/google-cloud-sdk` (o `~/.bashrc` o põe no PATH), com o login e o ADC do dono e
     **sem projeto padrão**. Não rode `gcloud init` nem `config set project`: todo comando do Viking leva o
     `--project`.
-  - O `VIKING_JEV_DIR` do `.env` ainda aponta para o Mac. O navegador é a 2ª metade da W1b.
+  - **O navegador está no PC desde 2026-12-03 (a W1b, 2ª metade; D80):** o Jev em `~/LifeOs/jev-ultrafast`
+    (com o `.env` dele, 600) e um Chrome do Windows com **perfil só do Viking** em `127.0.0.1:9335`.
+    `bash scripts/chrome_viking.sh abrir|estado|fechar`; o `fechar` para só os `chrome.exe` desse perfil.
+    Com a janela fechada, a tarefa falha em 30 s com "BU_CDP_URL … unreachable": abra-a antes.
+  - No PC o `viking browser --doctor` sai com 1 e mostra dois `[FAIL]` esperados (`chrome running`, que
+    procura um Chrome no Linux, e a nuvem do harness). O que vale: `daemon alive` e a conexão ativa.
   - Valem as regras da seção do Mac, abaixo: nada de `viking chat`, `gmail`, `financas`, `maos`,
     `backup`, `prova-*` ou outro comando que gaste, envie, apague ou arquive sem o dono pedir, e arquivo
     de segredo nunca se lê.

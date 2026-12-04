@@ -5,114 +5,66 @@
 > sessão fecha, o que era narrativa vai para o diário, lição para `docs/erros.md`, decisão para
 > `docs/decisoes.md`, e este bloco passa a apontar para a próxima sessão.
 
-## ▶️ RETOMAR AQUI (W1b 2ª metade / W2 / H2v1) — 2026-12-03, 23:13Z (20:13 de São Paulo, pelo `date -u`) — antes de um compact; a W1b 1ª metade fechou
+## ▶️ RETOMAR AQUI (W2 / H2v1) — 2026-12-04, 01:09Z (22:09 de São Paulo do dia 3, pelo `date -u`) — a W1b fechou; da W2, o C0 e o C1 feitos
 
-**O que o dono pediu para depois do compact (2026-12-03):** "planeja e implementa a segunda parte do plano, e
-o restante dos faltantes". Isto é:
-1. a **W1b, 2ª metade** (o navegador no PC);
-2. a **W2** (a voz pelo PC);
-3. fechar o **dia de uso da H2v1** quando ele for dormir.
+**Onde estamos:** a **W1b fechou** (os segredos, o `gcloud` e o navegador no PC). A **W2** (a voz pelo PC,
+D78; `sessoes.md`, "Sessão W2") tem o C0 e o C1 feitos; o C2 ao C6 são com o dono. O **dia de uso da H2v1**
+fecha às **22:30 de São Paulo de 2026-12-03 (01:30Z do dia 4)**, a hora em que o dono disse que ia dormir.
 
-Cada um segue o `software-build`: o plano com as perguntas do dono em rodadas, o "vai" antes de cada passo de
-hardware ou de segredo, e as duas passadas de revisão ao fechar.
-
-**Estado do repositório (medido às 23:13Z):** HEAD = origin/master = `057d34c` ("W1b 1ª metade: …"), com o CI
-`success` (run 47224971641). Este bloco vai num commit de checkpoint logo em cima. Travas: nenhuma.
-
-**Execuções em background (as duas importam; não as mate sem ler isto):**
-1. **O servidor da placa:** um `powershell.exe` que esta sessão chamou do WSL. Ele roda
-   `C:\Users\<dono>\esp32-win\.venv\Scripts\python.exe rfc2217_local.py -v -p 4000 COM3`, desde 13:33 de São
-   Paulo, e serve a placa em `127.0.0.1:4000`. A tarefa do Agendador **não** o substitui: ela morre quando a
-   placa reinicia. **Não a ligue**, porque as duas brigariam pela COM3. Se a sessão do Claude Code fechar,
-   esse servidor pode morrer junto, e a leitura abaixo com ele.
-2. **A leitura do dia de uso:** `serial_log.py 43200 --reset` (PID 42706), destacada por `setsid nohup`,
-   gravando em `~/viking-wakeword/h2v1/uso_2026-12-03.txt` (fora do repo).
-   - Ela começou às 17:41Z (14:41 de São Paulo), com o PRONTO e `modelo e3b2b546`.
-   - **Medido às 23:13Z: 332 linhas `escuta: status` (= 332 min), 0 `escuta: acordou`, 0 exceções.**
-   - **Ela para sozinha às 05:41Z (02:41 de São Paulo),** no fim dos 43.200 s.
-
-**Estado do mundo (medido 2026-12-03, entre 23:05Z e 23:13Z):**
-- **Os segredos estão no PC** (a W1b, 1ª metade): o `.env` (600; 9 nomes, o `VIKING_JEV_DIR` ainda é o
-  caminho do Mac), o `secrets/` (700; 4 JSON 600) e o `data/viking.db` (600, 90.112 bytes, o do Mac;
-  `integrity_check` ok). O banco antigo do PC está em `data/viking.db.pc-antes-w1b`. O pacote foi apagado no
-  PC e no Mac.
-- **O `gcloud`:**
-  - 594.0.1 em `~/google-cloud-sdk`, com o sha do arquivo igual ao publicado pelo Google;
-  - o `~/.bashrc` põe o `gcloud` no PATH, e o `~/.bashrc.backup` é do instalador;
-  - o dono fez o login e o ADC (`--no-launch-browser`);
-  - **não há projeto padrão, de propósito.**
-- **As provas da 1ª metade:** `viking lembretes --nuvem` → saída 0, 4 lembretes. `viking registro` → saída 0,
-  "não fez nada nos últimos 7 dia(s)" (a tabela `acoes` copiada tem 0 linhas).
-- **A placa:** na COM3, com o firmware de uso + o v1 (`e3b2b546`, limiar 0,950, janela 5), gravada do PC.
-- **O som:** a Scarlett está no PC. O laptop toca numa saída vazia e diz "ok". **Nenhuma aprovação pela voz
-  até a W2.** O `pulseaudio-utils` (`paplay`, `pactl`) está no WSL.
-- **O laptop:** a ponte `viking-casa` ativa, no `dc99502` (medido às 17:45Z, não de novo).
-- **O agente do painel** foi liberado no `handoff.md` ("W1b 1ª metade fechada") para o C5 da P2, que é dele,
-  com o dono.
+**Execuções em background:**
+1. **O servidor da placa:** um `powershell.exe` que a sessão do Claude Code chamou do WSL
+   (`rfc2217_local.py -v -p 4000 COM3`), desde 13:33 de São Paulo. A tarefa do Agendador **não** o
+   substitui (ela morre quando a placa reinicia): **não a ligue**. Se a sessão do Claude Code fechar, ele
+   pode morrer junto.
+2. **A leitura do dia de uso:** `serial_log.py 43200 --reset` (PID 42706), em
+   `~/viking-wakeword/h2v1/uso_2026-12-03.txt`. Começou às 14:41 de São Paulo e para sozinha às 02:41.
+   Medido às 00:56Z: 434 linhas de status, 0 `escuta: acordou`.
+3. **O Chrome do Viking:** uma janela do Chrome do Windows, perfil `viking-chrome`, na `127.0.0.1:9335`
+   (`bash scripts/chrome_viking.sh estado`). Pode ficar aberta ou ser fechada; o `fechar` do script para só
+   os processos desse perfil.
+4. Um daemon do Browser Harness no WSL (`pgrep -af browser_harness`), que a primeira tarefa subiu. Ele
+   guarda o ambiente de quando nasceu (`AGENTS.md`, "Armadilhas").
 
 **Próximo passo exato:**
-1. A leitura e as conferências abaixo.
-2. Se o dono ainda não foi dormir: perguntar a hora em que vai, e fechar a contagem nessa hora pela lista
-   "Fechar o dia de uso".
-3. Abrir o plano da **W1b, 2ª metade**: o rascunho abaixo, as perguntas ao dono e o "vai".
+1. **Fechar o dia de uso** (a lista abaixo), cortando o arquivo em `22:30:00`.
+2. **W2, C2, com o dono e o "vai":** um tom de 1 s e uma fala de teste pelo `paplay` do WSL, nos monitores.
+   Medir o atraso do começo e a cauda do fim. **E medir o achado do C1:** com a saída do Windows no mudo, ou
+   sem dispositivo, o `paplay` sai com 0? (O WSL só vê `RDPSink`.) O resultado decide se a ponte pergunta
+   ao Windows qual é o dispositivo padrão ou se o tocador passa para o lado do Windows.
+3. Depois: C3 (`viking casa --preparar` no PC e `casa-chave --executar`, com o ok), C4 (o firewall), C5
+   (gravar a placa, só com o dia de uso fechado) e C6.
 
 **Fechar o dia de uso (H2v1):**
-1. `pkill -f 'serial_log.py 43200'`, só a leitura; o servidor fica.
-2. **Se o dono só avisar depois:** perguntar a hora em que ele dormiu e cortar o arquivo nela (a primeira
-   coluna é a hora de São Paulo). As horas da noite vazia **não** contam (H2v1). Se a leitura já tiver
-   parado sozinha, ela parou às 02:41.
-3. As horas = as linhas `escuta: status` até o corte ÷ 60. As falsas = as `escuta: acordou` até o corte,
-   com a hora de cada uma e o que soava, se ele lembrar.
-4. Se der 0, o limite de 95% pela regra do três: 3 ÷ horas por hora.
-5. A mensagem ao Colab, para o dono colar; `sessoes.md` "### H2v1"; este bloco; o diário e a barra (a
-   H2v1 fecha? só se o dono aceitar o número).
+1. `pkill -f 'serial_log.py 43200'`, só a leitura; o servidor fica. Se ela já parou sozinha, parou às 02:41.
+2. Cortar em 22:30: contar só as linhas cuja primeira coluna (a hora de São Paulo) é ≥ `14:41` e
+   < `22:30:00`. As horas da noite vazia **não** contam.
+3. As horas = as linhas `escuta: status` até o corte ÷ 60. As falsas = as `escuta: acordou` até o corte.
+4. Se der 0, o limite de 95% pela regra do três: 3 ÷ horas, por hora.
+5. A mensagem ao Colab, para o dono colar; `sessoes.md` "### H2v1"; este bloco; o diário e a barra (a H2v1
+   só fecha se o dono aceitar o número).
 6. Com a leitura fechada, a porta 4000 fica livre: avisar no `handoff.md`.
 
-**Rascunho da W1b, 2ª metade (a planejar com o dono; nada disto foi medido ainda):**
-- **O que entrega:** `viking browser --doctor` verde no PC e uma tarefa simples (`viking browser --url
-  https://example.com --goal ...`) feita pelo Chrome do Windows. Uma tarefa gasta pouco no OpenRouter: só
-  com o ok do dono.
-- **O Jev:** o clone do fork (`Zbreno11-git/jev-ultrafast`, ramo `viking-openrouter`) em `~/LifeOs/jev-ultrafast`,
-  ignorado pelo git. `viking browser --doctor` confere o ramo, o commit e o patch.
-- **O `.env` do Jev** (a chave do OpenRouter e os `TEXT_MODEL_*`) mora no Mac.
-  - **Hipótese:** em `~/Desktop/LifeOs/jev-ultrafast/.env`.
-  - O SSH não lê o `~/Desktop`, então o dono empacota no Mac, como no passo 1 da 1ª metade. Depois vêm o
-    sha, a cópia por `ssh.exe`, o modo 600 e os nomes conferidos por `grep -o`.
-- **O `VIKING_JEV_DIR` do `.env` do Viking:** trocar só essa linha, sem ler o arquivo, com o ok do dono
-  (`sed -i 's|^VIKING_JEV_DIR=.*|VIKING_JEV_DIR=jev-ultrafast|' .env`; o caminho relativo ancora no repo).
-  Outra saída é tirar a linha, porque o padrão já é `REPO_ROOT/jev-ultrafast`.
-- **O Chrome:** o Browser Harness dirige um Chrome de verdade pelo CDP. No PC:
-  - é o Chrome do Windows com os logins do dono, alcançado do WSL pelo 127.0.0.1 (o modo espelhado);
-  - **o risco a medir primeiro:** o Chrome recente recusa a porta de depuração no perfil padrão. É uma
-    hipótese, a conferir na documentação do Chrome e do Browser Harness antes de propor;
-  - a primeira vez pede o clique humano em "Allow remote debugging";
-  - o painel já usa um Chrome em headless no perfil `vk-cdp`, na 9333 (`AGENTS.md`, "Armadilhas"): não
-    confundir as portas nem parar o Chrome do dono.
-- **A decisão que pode voltar ao dono** (está na W1b): o Chrome dentro do WSL, sem os logins dele, ou o
-  navegador ficar no Mac.
-- **Uma máquina só com o `viking maos`.** O Mac parou, mas só o dono diz que ele saiu de uso.
+**O que a W1b deixou no PC (medido entre 00:50Z e 01:05Z de 2026-12-04):**
+- `jev-ultrafast/` no `afbee69`, com o `.env` dele (600; 6 nomes; o sha igual ao do Mac, onde o clone mora
+  em `~/jev-ultrafast`).
+- No `.env` do Viking: `VIKING_JEV_DIR=jev-ultrafast` e `BU_CDP_URL=http://127.0.0.1:9335`.
+- `viking browser --url https://example.com --goal "diga o título da página"` → saída 0, "Example Domain".
+- O `viking browser --doctor` sai com 1 no PC por dois `[FAIL]` esperados (`CLAUDE.md`, seção do PC).
+- **Não medido:** cliques e digitação, um site com login, o `viking maos` no PC.
 
-**Depois: a W2** (o plano inteiro está no `sessoes.md`, "Sessão W2"; C0–C6, nada construído):
-- **Enquanto o dia de uso corre,** dá para fazer o C0 (os docs), o C1 (`casa/som.py` com a lista fechada e a
-  conferência da saída, testes e mutações) e o C2 (um tom e uma fala pelos monitores, pelo `paplay` do WSL,
-  medindo o atraso e a cauda: o dono ouve, com o "vai").
-- **O C3 já pode rodar no PC,** porque o `gcloud` está aqui: `viking casa --preparar` e `casa-chave
-  --executar`, este com o ok do dono.
-- **O C5 grava a placa:** só depois de fechar o dia de uso.
-- **O conserto da tarefa do Agendador** (o servidor da placa) entra na W2, com um teste de reinício.
-- **O `casa/` também é tocado pela P3 do painel:** avisar no `handoff.md` antes.
+**O que o C1 da W2 deixou:** `casa/som.py` (`COMANDOS`, `conferir_saida`, `da_configuracao`),
+`casa/config.py` (`tocador`, `saida`), `casa/terminal.py` (`conferir_som`, o `--preparar` pergunta os
+dois). 101 testes em `tests/test_casa.py`; a suíte, 3248 passed e 466 skipped; 9 mutações mortas. **O
+laptop não recebeu este código** (`git pull` lá só com o ok do dono); com ele, a ponte de lá passaria a
+recusar a saída vazia, que é o estado de hoje.
 
 **Faltantes que não são desta leva (do dono escolher):** a H2c3 (a data), a H2m3, a H1h, a H1b, a H3 e a 15.
 O C5 da P2 é do agente do painel.
 
 **Checkpoints:**
-- **W1:** ✅ fechada (`c3543ff`).
-- **W1b:**
-  - 1ª metade ✅ (`057d34c`): o passo 1 pelo dono; o passo 2 entre 23:05Z e 23:06Z; o pacote do Mac
-    apagado às ~23:07Z; o passo 3 às ~23:08Z; os logins do passo 4 e as provas do passo 5 até 23:11Z;
-  - 2ª metade ⬜.
-- **H2v1, o dia de uso:** 🔵 em curso.
-- **W2:** ⬜ (o plano escrito).
+- **W1:** ✅ (`c3543ff`). **W1b:** ✅ (a 1ª metade no `057d34c`; a 2ª no commit deste bloco).
+- **H2v1, o dia de uso:** 🔵 fecha às 22:30.
+- **W2:** C0 ✅, C1 ✅, C2–C6 ⬜.
 
 **Reler, nesta ordem:**
 1. `CLAUDE.md` (o topo e "Quando a sessão roda no PC") e `AGENTS.md` (as armadilhas: o `aplay` que sai com
@@ -121,9 +73,8 @@ O C5 da P2 é do agente do painel.
 3. `sessoes.md`: o ▶️, "Sessão W1" com a W1b no fim, "### H2v1", "Sessão W2", "### P2" e "### P3".
 4. `docs/decisoes.md`: D38, D40 e D41 (o navegador), D70, D74, D77, D78 e D79; o índice de `docs/erros.md`
    (a classe 3, com a hora escrita de cabeça duas vezes hoje).
-5. `docs/fontes/jev-typesafe.md` e `docs/fontes/browser-harness.md`, para a W1b; `docs/arquitetura/browser-automation-stack.md`.
-6. As skills `software-build`, `evidencia`, `seguranca`, `integracoes` (o Jev e o OpenRouter) e
-   `esp32-development` (a W2).
+5. `src/lifeos/casa/som.py`, `ponte.py` e `terminal.py`, e `tests/test_casa.py` (a seção do alto-falante), para a W2; `docs/fontes/browser-harness.md` ("No PC"), se o navegador falhar.
+6. As skills `software-build`, `evidencia`, `seguranca`, `testes-que-provam` e `esp32-development` (a W2).
 7. A memória do Claude (`MEMORY.md`).
 
 **Decisões do dono nesta conversa (e onde ficaram escritas):**
@@ -133,7 +84,8 @@ O C5 da P2 é do agente do painel.
 - O dia de uso vai até ele dormir. Está neste bloco e em "### H2v1".
 - O ok para trazer os segredos, apagar o pacote do Mac, instalar o `gcloud` e fazer os logins. Está neste
   bloco e no `handoff.md`.
-- O próximo contexto planeja e faz a W1b 2ª metade, a W2 e o fechamento da H2v1. Está neste bloco.
+- O navegador do PC usa um perfil só do Viking. Está na D80.
+- Dorme "umas 22:30"; da W2, hoje, só o código. Está neste bloco e no `sessoes.md`, "Sessão W2".
 
 **Não pode ser esquecido (medido em 2026-12-03):**
 - **A hora num documento sai de um comando** (`date -u` na mesma chamada, ou o `mtime`). Escrevi horas de
@@ -153,12 +105,9 @@ O C5 da P2 é do agente do painel.
 - O `tr` num pipe para arquivo segura a saída até o fim.
 
 **Depende do dono:**
-- avisar quando for dormir (ou dizer depois a hora em que dormiu);
-- as respostas do plano da W1b 2ª metade;
-- empacotar no Mac o `.env` do Jev;
-- o ok de trocar o `VIKING_JEV_DIR`;
-- o clique "Allow remote debugging" no Chrome;
-- o ok de uma tarefa que gasta no OpenRouter;
+- aceitar (ou não) o número do dia de uso, e colar a mensagem no Colab;
+- fazer, na janela do Chrome do Viking, os logins que ele deve usar;
+- na W2, o C2: ouvir o tom e a fala nos monitores;
 - na W2: o ok do `casa-chave --executar`, de gravar a placa, do firewall (PowerShell de administrador) e de
   desligar a ponte do laptop;
 - a data da H2c3.
@@ -166,12 +115,12 @@ O C5 da P2 é do agente do painel.
 **Riscos:**
 - **Não abrir o serial nem gravar a placa** enquanto a leitura corre: zera a contagem.
 - Os segredos estão no PC: nada que gaste, envie, apague ou arquive sem o dono pedir.
-- **O Chrome do dono com a porta de depuração aberta** dá acesso às contas dele a qualquer processo local:
-  só em 127.0.0.1, e só enquanto se usa.
+- **O Chrome do Viking com a porta 9335 aberta** dá o perfil dele a qualquer programa do PC: só em
+  127.0.0.1, só com os logins que o dono puser lá, e fechado quando não se usa (D80).
 - **Irreversível na W2:** subir o certificado e apagar a chave velha do laptop.
 
 **Antes de confiar neste bloco, confira:**
-- `git status` limpo; HEAD = `origin/master` (o checkpoint em cima de `057d34c`, ou mais novo do painel);
+- `git status` limpo; HEAD = `origin/master` (o commit "W1b fechada…", ou mais novo);
   `gh run list --commit $(git rev-parse HEAD)` em `success`;
 - `pgrep -af 'serial_log.py 43200'` → 1 processo Python (ou nenhum, se passou das 05:41Z);
   `tail -1 ~/viking-wakeword/h2v1/uso_2026-12-03.txt`; `grep -ac 'escuta: status'` e

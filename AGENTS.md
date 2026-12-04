@@ -197,7 +197,7 @@ a auditoria que saiu dele estão em `docs/historico/` (entregues e respondidos; 
     `no_intent_match` vai ao turno do Viking; a conversa em memória, zerada em 5 min; o código da
     aprovação guardado só aqui por 1 min depois da fala, e dois toques no botão o mandam), `ha.py`,
     `remoto.py` (as `/voz/*` com o token da `viking-casa@`, assinado pela chave deste laptop),
-    `som.py` (`aplay`), `config.py` (a pasta `~/.config/viking-casa/`, 700/600, recusada se aberta)
+    `som.py` (o tocador de uma lista fechada, `aplay` ou `paplay`, e a saída de som conferida antes de cada fala; W2), `config.py` (a pasta `~/.config/viking-casa/`, 700/600, recusada se aberta)
     e `terminal.py` (`viking casa`). O firmware do aparelho mora em `firmware/viking-voz/`
     (desde 2026-11-22; antes no git local do VPS), e se grava do PC desde 2026-12-03 (`BRINGUP.md`,
     "No PC"; antes, do Mac, "No Mac"; a pinagem em `ESQUEMA.md`); o `segredos.h` dele sai do `montar_segredos.sh` (o token e o
@@ -723,7 +723,9 @@ para o PC. Sem ela, o ALSA do laptop caiu no plugin do PulseAudio (`aplay -v` di
 I/O Plugin"), que toca numa saída vazia e sai com 0. A ponte registrou `fala: ok ha`, e o dono não ouviu
 nada. Nesse estado, uma proposta abriria a janela sem o dono ter ouvido. "O processo terminou bem" não
 prova que alguém ouviu. A W2 (D78) confere a saída de verdade antes de tocar, e uma saída vazia é
-`ErroDoSom`. Até lá, nenhuma aprovação pela voz.
+`ErroDoSom` (`som.conferir_saida`, feito no C1 em 2026-12-03). **No WSL do PC isso não basta:** o PulseAudio
+do WSLg só mostra uma saída, `RDPSink`, e não diz se o Windows manda o som para os monitores ou para o mudo
+(o C2 da W2 mede). Até a W2 fechar, nenhuma aprovação pela voz.
 
 **No motor, o stdout e o stderr são o log do Cloud Run.** Um `print` do código de aprovação ali
 iria para o log, não ao dono. Por isso o que só o dono vê passa por `ao_dono.mostrar`, que no
@@ -859,7 +861,7 @@ a `libatomic1` do Node o dono instalou). O caminho que funciona: o Chrome do Win
 modo espelhado, e o Playwright com `connect_over_cdp` (`scripts/painel_conferir.py`). E o
 `wait_for_function` com texto **falha** no painel: avalia texto como JS, e a CSP (sem
 `'unsafe-eval'`) o recusa; espere com `page.evaluate` num laço. Ao fechar, pare só os `chrome.exe`
-do perfil `vk-cdp`, nunca o Chrome do dono.
+do perfil `vk-cdp`, nunca o Chrome do dono. O navegador do Viking (o Jev) usa **outro** perfil e outra porta: `viking-chrome`, na 9335, com janela, pelo `scripts/chrome_viking.sh` (D80); no PC o `viking browser --doctor` marca `[FAIL] chrome running` mesmo funcionando, porque procura um Chrome no Linux.
 
 **O `gcloud` do VPS é o login do dono, e o projeto padrão é outro projeto dele.** Todo comando
 de nuvem do Viking passa por `scripts/nuvem.py._gcloud`, que põe o `--project` do Viking, e

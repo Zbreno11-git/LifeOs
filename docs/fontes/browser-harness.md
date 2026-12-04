@@ -40,3 +40,26 @@ lenta tem explicação visível.
 
 `_IPCResponseTimeout` herda de `TimeoutError`, então falhas de IPC no meio da tarefa (não no
 preflight) caem no código de erro `harness_ipc`.
+
+## No PC: o harness no WSL, o Chrome no Windows (W1b, 2026-12-03, D80)
+
+Medido com o harness 0.1.13 (o que o Jev fixa) e o Chrome 158:
+
+- **A porta fixa não vale no perfil padrão.** A página do Chrome diz que, desde o 136, os
+  `--remote-debugging-port`/`--remote-debugging-pipe` "will no longer be respected if attempting to debug
+  the default Chrome data directory" e pedem `--user-data-dir`
+  (https://developer.chrome.com/blog/remote-debugging-port, lida em 2026-12-03).
+- **O harness acha o Chrome de dois jeitos** (`daemon.py`, `get_ws_url`): pelo arquivo
+  `DevToolsActivePort` de um perfil conhecido (no Linux, só os de `~/.config/…`; nunca o do Windows), ou
+  por `BU_CDP_URL`/`BU_CDP_WS`. Do WSL, só o segundo serve.
+- **O que funciona:** o Chrome do Windows aberto com `--remote-debugging-port=9335` e
+  `--user-data-dir=%LOCALAPPDATA%\viking-chrome` (`scripts/chrome_viking.sh`), e
+  `BU_CDP_URL=http://127.0.0.1:9335` no `.env` do Viking (o `ambiente_do_jev` repassa `BU_*`). O WSL em
+  modo espelhado alcança o 127.0.0.1 do Windows. Não há o diálogo "Allow remote debugging": ele é do
+  perfil de sempre.
+- **O `doctor` no WSL** marca `[FAIL] chrome running` (procura o processo no Linux) mesmo com tudo certo.
+  Leia `daemon alive` e `active browser connections`.
+- **Sem a janela aberta,** a tarefa espera 30 s e falha com "BU_CDP_URL=… unreachable after 30s".
+- **Não medido:** o perfil de sempre do dono pela caixa de `chrome://inspect/#remote-debugging` (Chrome
+  144+), que do WSL pediria montar o `BU_CDP_WS` a partir do `DevToolsActivePort` do Windows a cada
+  abertura.

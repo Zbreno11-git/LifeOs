@@ -18,6 +18,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from lifeos.casa import som
+
 ARQUIVO = "casa.json"
 PRIVADA = "casa-privada.pem"  # a chave da conta viking-casa@: nunca sai do laptop
 PUBLICA = "casa-publica.pem"  # o certificado dela: o único que sobe ao Google (`casa-chave`)
@@ -37,6 +39,9 @@ CAMPOS = (
     "aparelho_token",
     "porta",
 )
+# Os do som (W2, D78). Podem faltar num `casa.json` de antes: valem o `aplay` e nenhuma saída fixa
+# (a ponte ainda recusa a saída vazia). O tocador é um NOME da lista de `som.COMANDOS`.
+TOCADOR_PADRAO = "aplay"
 
 
 class ConfigInsegura(RuntimeError):
@@ -67,6 +72,8 @@ class Config:
     aparelho_token: str
     porta: int
     base: Path
+    tocador: str = TOCADOR_PADRAO
+    saida: str = ""  # o nome da saída de som esperada; vazio = qualquer uma de verdade
 
     def caminho(self, nome: str) -> Path:
         return self.base / nome
@@ -100,6 +107,11 @@ def carregar(base: Path | None = None) -> Config:
     faltam = [c for c in CAMPOS if c not in dados or (c != "chave_id" and dados[c] in ("", None))]
     if faltam:
         raise ConfigInsegura(f"{arquivo} sem: {', '.join(faltam)}")
+    tocador = str(dados.get("tocador") or TOCADOR_PADRAO)
+    if tocador not in som.COMANDOS:
+        raise ConfigInsegura(
+            f"{arquivo}: o tocador tem de ser um de {', '.join(sorted(som.COMANDOS))}"
+        )
     return Config(
         conta=str(dados["conta"]),
         chave_id=str(dados["chave_id"]),
@@ -110,6 +122,8 @@ def carregar(base: Path | None = None) -> Config:
         aparelho_token=str(dados["aparelho_token"]),
         porta=int(dados["porta"]),
         base=base,
+        tocador=tocador,
+        saida=str(dados.get("saida") or ""),
     )
 
 

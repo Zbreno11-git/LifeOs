@@ -7,18 +7,33 @@
 > **Como contar:** uma sessão só está "fechada" quando funcionou na máquina do dono (o Mac até
 > 2026-12-03, o PC desde então), não quando o código foi enviado. Se parte dela ainda não foi testada lá, ela conta como parcial.
 
-**Última atualização: 2026-12-03 (o PC é a máquina do aparelho: W1).**
+**Última atualização: 2026-12-03, à noite (o navegador do Viking no PC: W1b).**
 
-`████████████░░░░░░░░ 34 de 58 sessões fechadas`
+`████████████░░░░░░░░ 35 de 58 sessões fechadas`
 
 Contagem (em `sessoes.md`): fechadas 1, 2, 3, 3b, 4, 4b, Gmail, Gmail 2, Pluggy, 5, 6, 7, 8, 8b, 9,
-10, 10b, 10c, 11, 11c, 11d, 12, 13, 13b, 14, 14b, H1, H2c1, H2c2, H2m1, H2m2, P0 (a marca do painel), P1 (o painel de exemplo no Chrome) e W1 (o PC como a máquina do aparelho); parciais: a H2 (a palavra de ativação:
+10, 10b, 10c, 11, 11c, 11d, 12, 13, 13b, 14, 14b, H1, H2c1, H2c2, H2m1, H2m2, P0 (a marca do painel), P1 (o painel de exemplo no Chrome), W1 (o PC como a máquina do aparelho) e W1b (os segredos e o navegador no PC); parciais: a W2 (a voz pelo PC: o código do som feito, falta tudo o que é com o aparelho e com você), a H2 (a palavra de ativação:
 as coletas 1 e 2, o modelo no aparelho e a escuta feitos), a H2v1 (o modelo de verdade no aparelho; falta o dia
-de uso, que começou hoje); na fila: W1b (os segredos no PC), W2 (a voz pelo PC), H2c3, H2m3 e H2r (a palavra), H1b (o som no aparelho),
+de uso, que começou hoje); na fila: H2c3, H2m3 e H2r (a palavra), H1b (o som no aparelho),
 H1h (o reforço da voz), H3 (o Viking mandando no Home Assistant), P2 a P6 (o painel do PC), 15 a 21, 11b (formulários) e a sessão
 final (o repo privado de novo). O total passou de 36 para 40 em 2026-11-22 (a H1b, a H2 e a H3 já estavam
 no roteiro desde 21/11 e não tinham entrado na conta, e a H1h nasceu no dia); de 40 para 44 no mesmo dia
 (as 4 coletas); e de 44 para 48 em 2026-11-23: a coleta 4 saiu, e entraram H2m1, H2m2, H2m3, H2v1 e H2r. De 48 para 55 em 2026-12-03: as 7 do painel do PC (P0 a P6). De 55 para 58 no mesmo dia, contado na hora: a W1 (criada em 2026-11-30, listada como parcial, mas fora do total), a W1b (os segredos no PC) e a W2 (a voz pelo PC).
+
+## 2026-12-03, à noite — o navegador do Viking funciona no PC (W1b)
+
+**O que aconteceu:**
+- O Viking agora navega pelo PC. Ele usa uma janela do Chrome só dele, separada do seu Chrome de sempre:
+  só enxerga os sites em que você fizer login nessa janela.
+- Um teste de ponta a ponta passou: ele abriu um site de exemplo e disse o título da página.
+- A voz pelo PC começou: o código que toca a resposta agora recusa falar quando não há alto-falante, em
+  vez de dizer "ok" para ninguém.
+
+**O que falta:**
+- Na voz pelo PC, tudo o que precisa de você: ouvir um teste nos monitores, autorizar o certificado novo,
+  abrir a porta no firewall e gravar o aparelho.
+- No WSL não dá para ver se o Windows está mandando o som para os monitores ou para o mudo. O teste de
+  ouvir decide como resolver.
 
 ## 2026-12-03 — o PC virou a máquina do aparelho (W1)
 

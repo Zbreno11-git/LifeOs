@@ -1046,6 +1046,26 @@ calendário passaram a fixar Brasília no dublê. 5 mutações novas, 5 mortas; 
 **Erro meu:** a rodada de mutações do conserto foi com o `timeout` da ferramenta (classe 6,
 segunda vez; terminou sem estrago).
 
+### 2026-12-03 (noite) — W1b fechada: o navegador no PC; e o C1 da W2 (o som conferido)
+
+**O navegador (W1b, 2ª metade; 2026-12-04 00:50Z–01:05Z).** O dono escolheu um perfil só do Viking (D80).
+- O Jev foi clonado do fork no PC (`afbee69`). O `.env` dele veio do Mac por `ssh.exe`, sem ser aberto: o
+  sha256 igual nos dois lados, 600, os 6 nomes. O clone do Mac mora em `~/jev-ultrafast`, e não dentro do
+  repo no Desktop, como o plano supunha; por isso o SSH pôde ler e o dono não precisou empacotar.
+- `scripts/chrome_viking.sh` abre o Chrome do Windows com `--user-data-dir` próprio e a porta 9335. O
+  PowerShell vai codificado (`-EncodedCommand`): a primeira versão, com aspas dentro do `-Command`, perdeu as
+  aspas no caminho e deu erro de sintaxe.
+- Medido: o harness do WSL se ligou ao Chrome do Windows (`page_info()`, uma conexão ativa); a suíte com o
+  clone presente, 3248 passed e 466 skipped; uma tarefa em `example.com` saiu com 0 e o título, em 0,5 s. O
+  saldo do OpenRouter foi lido antes, só os números, a pedido do dono.
+- A primeira tentativa da tarefa falhou: a janela do Chrome do Viking estava fechada. A suíte não a fecha
+  (medido). Quem fechou não foi medido.
+
+**O som (W2, C1).** `casa/som.py` passou a escolher o tocador numa lista fechada e a conferir a saída de
+som antes de cada fala. 18 testes novos e 9 mutações, todas mortas no teste esperado. **O achado:** no WSL
+só existe a saída `RDPSink`, então a conferência pega a falta de saída, mas não vê o que o Windows faz com
+o som. O C2 mede isso com o dono.
+
 ### 2026-12-03 — W1b, 1ª metade: os segredos e o `gcloud` no PC
 
 **Por quê.** O painel (P2) e a W2 precisam do `.env`, dos tokens do Google e do `gcloud` no PC (D74). O

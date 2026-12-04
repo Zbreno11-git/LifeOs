@@ -20,7 +20,7 @@ com o freio de clique destrutivo — ver Sessão 4b).
   do PC, gravada de lá com o v1, um "Hey Viking" a acordou, e os docs ("Quando a sessão roda no PC", no
   `CLAUDE.md`). **O dia de uso da H2v1 está correndo desde 2026-12-03 17:41Z** (a leitura do serial no PC,
   até o dono dormir). **A W1b, 1ª metade, fechou no mesmo dia** (os segredos e o `gcloud` no PC;
-  destravou a P2); falta a 2ª (o navegador). Depois, a **W2 — a voz pelo PC** (D78, escrita abaixo da W1): até ela, a voz fica
+  destravou a P2), **e a 2ª também** (o navegador: o Jev no WSL e um Chrome do Windows com perfil só do Viking, D80). A W1b está fechada. Em curso, a **W2 — a voz pelo PC** (D78, escrita abaixo da W1): até ela, a voz fica
   sem som (a Scarlett está no PC) e **nenhuma aprovação pela voz**.
   A **H2m2 fechou em 2026-12-03** no Mac, com o v1 de verdade na placa: 20 ativações em 21 tentativas ao vivo
   (a que falhou foi com outra voz por cima) e 0 em 11 min de casa normal. Da **H2v1** já está feito o v1 na
@@ -35,8 +35,12 @@ com o freio de clique destrutivo — ver Sessão 4b).
 - **A W1b** (os segredos, o chat e o navegador; D74): o plano está no fim da seção "Sessão W1". A **1ª metade
   fechou em 2026-12-03**: o `.env`, o `secrets/` e o `data/viking.db` estão no PC, e o `gcloud` em
   `~/google-cloud-sdk` tem o login do dono, sem projeto padrão. `viking lembretes --nuvem` e `viking registro`
-  saíram com 0. Ela destravou o C5 da P2. A **2ª metade** (o Jev, o Chrome do Windows e `viking browser
-  --doctor`) fica para outra sessão.
+  saíram com 0. Ela destravou o C5 da P2. A **2ª metade fechou na mesma noite** (2026-12-04 01:05Z): o Jev
+  em `~/LifeOs/jev-ultrafast`, o Chrome do Windows com um perfil só do Viking na `127.0.0.1:9335`
+  (`scripts/chrome_viking.sh`, D80), e uma tarefa em `example.com` feita de ponta a ponta.
+- **A W2** (a voz pelo PC, D78): o **C1 está feito** (o tocador da lista fechada e a saída de som conferida
+  antes de cada fala, com 9 mutações mortas). Faltam o C2 (o dono ouve), o C3 (o certificado), o C4 (o
+  firewall), o C5 (gravar a placa) e o C6 (desligar a ponte do laptop), todos com o dono.
 - **Em paralelo, no PC: o painel do Viking** (D77, as "Sessões P0–P6"). A P0 (a marca, a paleta Líquen,
   os docs) fechou em 2026-12-03; a **P1** fechou no mesmo dia; a **P2** tem pronto tudo o que não depende de
   segredo, e a medida com os dados do dono espera a W1b. A P3 depende da W2 (a ponte passa ao PC). Os dois agentes do PC se
@@ -1573,7 +1577,7 @@ na placa e no `.pio/`, fora do git).
 - A resposta não acorda o aparelho: a placa já fica em "pensando" até o `/estado` sair dele (o turno
   termina depois do `aplay`), e não escuta nesse tempo, mais 2 s.
 - O botão e os dois toques continuam: **a palavra nunca aprova** (D26, D70).
-- **As horas ouvindo e as ativações** (hora, probabilidade, desfecho) num log do laptop
+- **As horas ouvindo e as ativações** (hora, probabilidade, desfecho) num log da ponte (no PC, depois da W2; era o laptop)
   (`~/.config/viking-casa/`, 600), sem áudio nem transcrição: é o denominador, e entra antes do v1.
 - Medir o tempo da palavra ao som (uma conexão TLS nova por pedido).
 
@@ -1867,6 +1871,34 @@ plataforma fixa no `platformio.ini` (61.04.00); o servidor da placa (`~/esp32-ma
 - **Uma máquina só com o `viking maos`** (as duas pegariam a mesma fila). O Mac sai de uso quando o dono
   disser; até lá, uma chave trocada se troca nas duas máquinas.
 
+**W1b, 2ª metade — o navegador no PC (feita em 2026-12-03 à noite; 2026-12-04 00:50Z–01:05Z):**
+
+| Pergunta ao dono | Resposta | Consequência |
+|---|---|---|
+| Qual Chrome o Viking dirige? | um perfil só do Viking, no Chrome do PC | a D80; ele faz login nessa janela só no que quiser |
+| Como a chave do Jev chega ao PC? | do Mac | veio direto por `ssh.exe` (o clone do Mac mora em `~/jev-ultrafast`, fora do Desktop: a hipótese do plano estava errada) |
+| A tarefa que gasta? | "vê se eu tenho crédito lá; se sim, pode usar" | o saldo lido antes (só os números) |
+
+Medido antes de escolher: desde o Chrome 136, `--remote-debugging-port` não vale no perfil padrão (a página
+do Chrome, lida em 2026-12-03; o do PC é o 158), e o harness 0.1.13, no Linux, só procura perfis em
+`~/.config`. O caminho que funciona é o `BU_CDP_URL` com um perfil próprio.
+
+| N | Fez | Medido |
+|---|---|---|
+| N1 | o clone do fork, ramo `viking-openrouter`, e o `uv sync` dele | o commit `afbee69`, o mesmo do Mac |
+| N2 | o `.env` do Jev, do Mac para `jev-ultrafast/.env` (600), sem abrir | o sha256 igual nos dois lados; os 6 nomes |
+| N3 | no `.env` do Viking: `VIKING_JEV_DIR=jev-ultrafast` e `BU_CDP_URL=http://127.0.0.1:9335` | as 2 linhas, o arquivo em 600 |
+| N4 | `bash scripts/chrome_viking.sh abrir`; `page_info()` pelo harness; `viking browser --doctor` | `daemon alive` e `active browser connections — 1`; a suíte com o clone: 3248 passed, 466 skipped (2 contratos com o Jev deixaram de ser pulados) |
+| N5 | `viking browser --url https://example.com --goal "diga o título da página"` | saída 0, "Example Domain", 0,5 s; o total gasto no OpenRouter igual antes e 1 min depois (US$ 3,473 de 5; pode haver atraso na conta) |
+
+**O que o `--doctor` ainda mostra no PC, e é esperado:** `[FAIL] chrome running` (ele procura um Chrome no
+Linux; o nosso está no Windows) e `[FAIL] Browser Use cloud auth` (a nuvem do harness, que o Viking não
+usa). Por isso o `viking browser --doctor` sai com 1 no PC. O que vale é `daemon alive` e a conexão ativa.
+**Não medido:** uma tarefa com cliques e digitação; um site com login; o `viking maos` no PC (uma máquina
+só, e só com o pedido do dono). Na primeira tentativa a tarefa falhou porque a janela do Chrome do Viking
+tinha sido fechada (0 processos do perfil); a suíte de testes não a fecha (medido), e quem fechou não foi
+medido.
+
 ## Sessão W2 — a voz pelo PC (criada em 2026-12-03, D78; depois do C6 da W1 e do dia de uso da H2v1)
 
 **Entrega (verificável):** o aparelho do estúdio fala com a ponte no PC (WSL), a resposta sai pelos
@@ -1914,6 +1946,20 @@ a janela dos dois toques sem o dono ter ouvido a proposta.** Até a W2 fechar, n
 
 **Riscos:** subir o certificado e apagar a chave velha (irreversível: com ok); o PC dormindo = o aparelho
 mostra erro; com o PC desligado, as luzes pela voz param também (o app do HA segue).
+
+**Estado (2026-12-04 01:00Z): C0 e C1 feitos; C2–C6 esperam o dono.**
+- **C1:** `casa/som.py` tem a lista fechada (`COMANDOS`: `aplay` e `paplay`), `conferir_saida` (por `pactl
+  get-default-sink`) e `da_configuracao`, que é o que o `viking casa` monta; `casa/config.py` lê `tocador` e
+  `saida` do `casa.json` (um arquivo de antes vale `aplay` e nenhuma saída fixa); o `--preparar` pergunta os
+  dois e o `--conferir` usa a mesma conferência. `tests/test_casa.py`: 101 passam (18 novos). As 9 mutações
+  do som morreram no teste esperado (`python scripts/mutacoes.py "casa: o tocador" …`).
+- **Achado que muda o C2 (medido no WSL do PC):** o PulseAudio do WSLg só mostra **uma** saída, `RDPSink`,
+  que entrega o som ao Windows. Daqui a ponte recusa a falta de saída (`auto_null`, ou o `pactl` mudo), mas
+  **não vê** se o Windows manda o som para a Scarlett, para outra placa ou para o mudo. A conferência do
+  C1 é necessária e não basta no PC. No C2: medir se o `paplay` sai com 0 com a saída do Windows no mudo
+  ou sem dispositivo; se sair, a ponte pergunta ao Windows qual é o dispositivo padrão (um `powershell.exe`
+  de lista fechada) ou o tocador passa para o lado do Windows. Até lá, a regra continua: nenhuma aprovação
+  pela voz.
 
 ## Sessões P0–P6 — o painel do Viking no PC (criadas em 2026-12-03, D77)
 

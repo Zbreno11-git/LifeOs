@@ -22,11 +22,10 @@ import json
 import secrets
 import shutil
 import socket
-import subprocess
 import sys
 from pathlib import Path
 
-from lifeos.casa import config
+from lifeos.casa import config, som
 
 VALIDADE_DA_CONTA_DIAS = 365  # a rotação da chave da conta (o Google aceita sem limite aqui)
 VALIDADE_DO_TLS_DIAS = 10 * 365  # o certificado fixado no aparelho: trocar = gravar o firmware
@@ -66,7 +65,8 @@ def _certificado(chave, cn: str, dias: int, nomes=()):
 
 
 def gerar(base: Path, *, nomes: list[str], conta: str, motor_url: str, ha_url: str,
-          ha_token: str, interruptor: str, porta: int) -> str:  # fmt: skip
+          ha_token: str, interruptor: str, porta: int,
+          tocador: str = config.TOCADOR_PADRAO, saida: str = "") -> str:  # fmt: skip
     """Cria a pasta e todos os arquivos (nunca sobrescreve) e devolve o token do aparelho."""
     from cryptography.hazmat.primitives import serialization
     from cryptography.hazmat.primitives.asymmetric import ec, rsa
@@ -109,6 +109,8 @@ def gerar(base: Path, *, nomes: list[str], conta: str, motor_url: str, ha_url: s
         "interruptor": interruptor,
         "aparelho_token": token,
         "porta": porta,
+        "tocador": tocador,
+        "saida": saida,
     }
     config.gravar_fechado(base / config.ARQUIVO, json.dumps(dados, indent=2).encode())
     return token
@@ -129,6 +131,19 @@ def preparar(nomes_extra: list[str]) -> int:
     ha_url = _perguntar("A URL do Home Assistant deste laptop", config.HA_PADRAO)
     ha_token = getpass.getpass("O token de longa duração do Home Assistant (não aparece): ").strip()
     interruptor = _perguntar("O interruptor da voz no HA", config.INTERRUPTOR_PADRAO)
+    tocador = _perguntar(
+        f"O tocador ({' ou '.join(sorted(som.COMANDOS))})",
+        "paplay" if shutil.which("paplay") else config.TOCADOR_PADRAO,
+    )
+    if tocador not in som.COMANDOS:
+        print(f"❌ o tocador tem de ser um de: {', '.join(sorted(som.COMANDOS))}")
+        return 1
+    try:
+        saida_de_agora = som.conferir_saida()
+    except som.ErroDoSom as exc:
+        print(f"⚠️ som: {exc}. Ligue o alto-falante antes de servir.")
+        saida_de_agora = ""
+    saida = _perguntar("A saída de som (a de agora; a ponte recusa outra)", saida_de_agora)
     if not (conta.startswith("viking-casa@") and motor_url.startswith("https://") and ha_token):
         print("❌ a conta tem de ser a viking-casa@, a URL https://, e o token não pode ser vazio")
         return 1
@@ -142,6 +157,8 @@ def preparar(nomes_extra: list[str]) -> int:
             ha_token=ha_token,
             interruptor=interruptor,
             porta=config.PORTA_PADRAO,
+            tocador=tocador,
+            saida=saida,
         )
     except FileExistsError as exc:
         print(f"❌ {exc}")
@@ -204,11 +221,10 @@ def _montar(cfg: config.Config):  # a ponte, com as dependências de verdade
     from lifeos.casa import remoto
     from lifeos.casa.ha import HA
     from lifeos.casa.ponte import Ponte
-    from lifeos.casa.som import Tocador
 
     motor = remoto.Motor(cfg.motor_url, remoto.sessao(cfg.credencial(), cfg.motor_url))
     ha = HA(cfg.ha_url, cfg.ha_token, cfg.interruptor, requests.Session())
-    return motor, ha, Ponte(motor, ha, Tocador().tocar)
+    return motor, ha, Ponte(motor, ha, som.da_configuracao(cfg.tocador, cfg.saida).tocar)
 
 
 def conferir() -> int:
@@ -242,15 +258,25 @@ def conferir() -> int:
     except Exception as exc:  # noqa: BLE001 - o que deu errado, sem segredo
         print(f"❌ motor: {exc}")
         falhas += 1
-    if shutil.which("aplay") is None:
-        print("❌ falta o aplay: sudo apt install alsa-utils")
-        falhas += 1
-    else:
-        placas = subprocess.run(["aplay", "-l"], capture_output=True, text=True, check=False)
-        tem = "card" in placas.stdout
-        print("✅ o aplay vê uma placa de som" if tem else "❌ o aplay não vê placa de som")
-        falhas += 0 if tem else 1
+    falhas += conferir_som(cfg.tocador, cfg.saida)
     return 1 if falhas else 0
+
+
+def conferir_som(tocador: str, saida: str) -> int:
+    """O tocador existe e a saída de som é de verdade (a mesma conferência de antes de cada fala).
+    Devolve quantas falhas. Não toca nada: quem prova que o dono ouve é o dono."""
+    falhas = 0
+    programa = som.comando(tocador)[0]
+    if shutil.which(programa) is None:
+        print(f"❌ falta o {programa} (alsa-utils para o aplay, pulseaudio-utils para o paplay)")
+        falhas += 1
+    try:
+        som.conferir_saida(saida)
+    except som.ErroDoSom as exc:
+        print(f"❌ som: {exc}")
+        return falhas + 1
+    print("✅ a saída de som é a configurada" if saida else "✅ há uma saída de som de verdade")
+    return falhas
 
 
 def servir() -> int:

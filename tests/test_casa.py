@@ -796,3 +796,140 @@ def test_o_aplay_que_toca_ate_o_fim_devolve_os_bytes():
 
 def test_o_comando_do_aplay_e_o_formato_do_motor():
     assert som.COMANDO[:1] == ("aplay",) and "24000" in som.COMANDO and "S16_LE" in som.COMANDO
+
+
+def test_o_comando_do_paplay_e_o_formato_do_motor():
+    paplay = som.COMANDOS["paplay"]
+    assert paplay[:2] == ("paplay", "--raw")
+    assert {"--format=s16le", "--rate=24000", "--channels=1"} <= set(paplay)
+
+
+@pytest.mark.parametrize("nome", ["sh", "paplay --raw; rm -rf ~", "", "APLAY"])
+def test_o_tocador_fora_da_lista_e_recusado(nome):
+    """A configuração escolhe um nome da lista, nunca o comando que roda."""
+    with pytest.raises(som.ErroDoSom, match="fora da lista"):
+        som.comando(nome)
+    with pytest.raises(som.ErroDoSom):
+        som.da_configuracao(nome, "")
+
+
+def test_o_casa_json_com_tocador_fora_da_lista_nao_abre(preparada):
+    base, _ = preparada
+    arquivo = base / config.ARQUIVO
+    dados = json.loads(arquivo.read_text())
+    arquivo.write_text(json.dumps(dados | {"tocador": "sh"}))
+    with pytest.raises(config.ConfigInsegura, match="tocador"):
+        config.carregar(base)
+
+
+def test_o_casa_json_de_antes_da_w2_vale_o_aplay_sem_saida_fixa(preparada):
+    base, _ = preparada
+    arquivo = base / config.ARQUIVO
+    dados = json.loads(arquivo.read_text())
+    assert dados["tocador"] == "aplay" and dados["saida"] == ""  # o `gerar` grava os dois
+    del dados["tocador"], dados["saida"]
+    arquivo.write_text(json.dumps(dados))
+    cfg = config.carregar(base)
+    assert (cfg.tocador, cfg.saida) == ("aplay", "")
+
+
+def test_o_gerar_grava_o_tocador_e_a_saida(tmp_path):
+    base = tmp_path / "pc"
+    terminal.gerar(base, nomes=["pc"], conta=CONTA, motor_url=URL, ha_url="h", ha_token="t",
+                   interruptor="i", porta=1, tocador="paplay", saida="RDPSink")  # fmt: skip
+    cfg = config.carregar(base)
+    assert (cfg.tocador, cfg.saida) == ("paplay", "RDPSink")
+
+
+@pytest.mark.parametrize("achada", ["auto_null", ""])
+def test_a_saida_vazia_e_erro(achada):
+    """Sem alto-falante o PulseAudio inventa a `auto_null`, toca nela e sai com 0 (2026-12-03)."""
+    with pytest.raises(som.ErroDoSom, match="vazia"):
+        som.conferir_saida("", lambda: achada)
+    with pytest.raises(som.ErroDoSom, match="vazia"):
+        som.conferir_saida("auto_null", lambda: achada)  # nem configurada ela vale
+
+
+def test_a_saida_diferente_da_configurada_e_erro():
+    with pytest.raises(som.ErroDoSom, match="não é a configurada"):
+        som.conferir_saida("Scarlett", lambda: "HDMI")
+    assert som.conferir_saida("Scarlett", lambda: "Scarlett") == "Scarlett"
+    assert som.conferir_saida("", lambda: "HDMI") == "HDMI"  # sem nome fixo: qualquer de verdade
+
+
+def test_o_pactl_que_nao_responde_e_erro(monkeypatch):
+    monkeypatch.setattr(som, "PERGUNTA", ("false",))
+    with pytest.raises(som.ErroDoSom, match="saiu com 1"):
+        som.saida_padrao()
+    monkeypatch.setattr(som, "PERGUNTA", ("viking-nao-existe-este-programa",))
+    with pytest.raises(som.ErroDoSom, match="não respondeu"):
+        som.saida_padrao()
+    monkeypatch.setattr(som, "PERGUNTA", ("sleep", "30"))
+    monkeypatch.setattr(som, "PERGUNTA_MAX_S", 0.2)
+    with pytest.raises(som.ErroDoSom, match="não respondeu"):
+        som.saida_padrao()
+    monkeypatch.setattr(som, "PERGUNTA", ("sh", "-c", "echo Alto-falante"))
+    assert som.saida_padrao() == "Alto-falante"
+
+
+def test_o_tocador_confere_a_saida_antes_de_tocar(tmp_path):
+    """Nada vai ao tocador quando a saída não é de verdade: o arquivo nem nasce."""
+    saida = tmp_path / "som.raw"
+    tocador = som.Tocador(
+        ["sh", "-c", f"cat > {saida}"], conferir=lambda: som.conferir_saida("", lambda: "auto_null")
+    )
+    with pytest.raises(som.ErroDoSom, match="vazia"):
+        tocador.tocar([b"ab"])
+    assert not saida.exists()
+    de_verdade = som.Tocador(
+        ["sh", "-c", f"cat > {saida}"], conferir=lambda: som.conferir_saida("", lambda: "Alto")
+    )
+    assert de_verdade.tocar([b"ab"]) == 2 and saida.read_bytes() == b"ab"
+
+
+def test_o_tocador_da_ponte_sempre_confere_a_saida(monkeypatch):
+    """O que o `viking casa` monta: com a saída vazia, ou outra que a do `casa.json`, não toca."""
+    monkeypatch.setitem(som.COMANDOS, "aplay", ("cat",))
+    monkeypatch.setattr(som, "PERGUNTA", ("sh", "-c", "echo auto_null"))
+    with pytest.raises(som.ErroDoSom, match="vazia"):
+        som.da_configuracao("aplay", "").tocar([b"x"])
+    monkeypatch.setattr(som, "PERGUNTA", ("sh", "-c", "echo HDMI"))
+    with pytest.raises(som.ErroDoSom, match="não é a configurada"):
+        som.da_configuracao("aplay", "Scarlett").tocar([b"x"])
+    assert som.da_configuracao("aplay", "HDMI").tocar([b"xy"]) == 2
+
+
+@pytest.mark.parametrize("pergunta", [("sh", "-c", "echo auto_null"), ("false",)])
+def test_a_saida_vazia_na_aprovacao_fecha_a_proposta(monkeypatch, pergunta):
+    """O achado de 2026-12-03, de ponta a ponta: sem alto-falante, a proposta não fica aberta, e os
+    dois toques não enviam o que o dono não ouviu."""
+    monkeypatch.setitem(som.COMANDOS, "paplay", ("cat",))
+    monkeypatch.setattr(som, "PERGUNTA", pergunta)
+    motor = _Motor(respostas=[_com_aprovacao()])
+    p = ponte.Ponte(motor, _HA(), som.da_configuracao("paplay", "").tocar, _Relogio())
+    assert p.falou(WAV).estado == "erro"
+    assert p.tocou_duas_vezes().estado == "nada" and len(motor.pedidos) == 1
+
+
+def test_o_conferir_do_som_conta_as_falhas(monkeypatch, capsys):
+    monkeypatch.setattr(som, "PERGUNTA", ("sh", "-c", "echo auto_null"))
+    monkeypatch.setitem(som.COMANDOS, "paplay", ("viking-nao-existe-este-programa",))
+    assert terminal.conferir_som("paplay", "") == 2
+    assert "❌ falta o" in capsys.readouterr().out
+    monkeypatch.setitem(som.COMANDOS, "paplay", ("cat",))
+    monkeypatch.setattr(som, "PERGUNTA", ("sh", "-c", "echo RDPSink"))
+    assert terminal.conferir_som("paplay", "RDPSink") == 0
+    assert terminal.conferir_som("paplay", "Outra") == 1
+
+
+def test_o_viking_casa_monta_o_tocador_que_confere(preparada, monkeypatch):
+    """O `viking casa` de verdade (o `_montar`), sem rede: a ponte nasce com o tocador que confere
+    a saída, e com a saída vazia ele não toca."""
+    base, _ = preparada
+    monkeypatch.setitem(som.COMANDOS, "aplay", ("cat",))
+    monkeypatch.setattr(som, "PERGUNTA", ("sh", "-c", "echo auto_null"))
+    _motor, _ha, p = terminal._montar(config.carregar(base))
+    with pytest.raises(som.ErroDoSom, match="vazia"):
+        p.tocar([b"x"])
+    monkeypatch.setattr(som, "PERGUNTA", ("sh", "-c", "echo Alto"))
+    assert p.tocar([b"xy"]) == 2
