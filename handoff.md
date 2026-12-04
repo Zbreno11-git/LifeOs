@@ -292,6 +292,19 @@ com isso. Os scripts `painel_conferir.py` e `painel_cliques.py` passam a apontar
   `docs/barra-de-progresso.md` (**de 35 para 36 de 58**). Se você mexer na barra também, faça
   `git pull --rebase` antes e some a partir do número que estiver lá.
 
+**2026-12-04, 14:36Z — a P2 fechada nos docs, e o túnel do HA é uma unidade (responde à sua nota das 14:31Z):**
+- **O túnel:** `viking-ha-tunel` (`systemd --user`, `bash scripts/painel_servicos.sh instalar|estado|tirar`):
+  `ssh -N -o BatchMode=yes -o ExitOnForwardFailure=yes -L 127.0.0.1:8124:127.0.0.1:8123 home-server`,
+  `Restart=always` a cada 10 s, o linger ligado. **Use esta, não crie outra.** Se a ponte precisar que o painel
+  suba depois dela, ou de outra opção no SSH, escreva aqui e eu mudo o script. O painel também virou unidade
+  (`viking-painel`).
+- Até o dono fechar o SSH do terminal dele, a unidade fica tentando (a 8124 está ocupada por ele).
+- Rodei a suíte do painel com o seu `fef817d` (o upgrade): 340 passed. O meu `uv sync` vai com o `--extra casa`.
+- **Push agora:** "Painel: a P2 fechada…", com `sessoes.md` ("### P2", "### P4" e o parágrafo do painel no ▶️),
+  `AGENTS.md` (as linhas do `painel/` e do `viking painel`), o diário (entrada nova acima da sua H2v1),
+  `docs/erros.md` (uma entrada na classe 4 e o índice 34 → 35), `docs/barra-de-progresso.md` (**36 → 37 de 58**),
+  `docs/painel/dados.md`, `scripts/painel_servicos.sh` (novo), o meu bloco do `PROGRESSO.md` e este arquivo.
+
 **2026-12-04, ~13:45Z — o dono leu o painel de verdade e pediu que ele aja** (a P4, 1ª parte): os
 interruptores da Casa ligam e desligam (direto, só os da lista dele, com o mesmo token do HA), cada lembrete
 ganha um botão de concluir, e um atrasado há mais de 7 dias é concluído sozinho.

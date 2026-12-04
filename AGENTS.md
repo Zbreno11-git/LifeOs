@@ -204,8 +204,9 @@ a auditoria que saiu dele estão em `docs/historico/` (entregues e respondidos; 
     certificado do laptop por SSH, nada impresso), e o teto da fala (30 s) fica preso ao `MAX_WAV`
     da ponte e do motor por `tests/test_firmware_voz.py`
   - `painel/` — o painel do Viking no PC (D77, Sessões P0–P6; `docs/painel/`): `servidor.py`
-    (Starlette **só em 127.0.0.1**, `Host` que não seja local → 403, só `GET` na V1, CSP sem inline,
-    `eval` ou CDN), `tela.py` (o HTML, todo texto de fonte escapado), `estado.py` (puro: a hora, a
+    (Starlette **só em 127.0.0.1**, `Host` que não seja local → 403, as rotas de leitura só `GET`, CSP sem
+    inline, `eval` ou CDN; o JS e o CSS com a impressão do conteúdo no endereço, e os estáticos com
+    `no-cache`: sem isso o app do Chrome reusava o JS velho), `tela.py` (o HTML, todo texto de fonte escapado), `estado.py` (puro: a hora, a
     esfera e os 4 resumos; uma seção fora do ar aparece alta, nunca vazia), `fonte.py` (o `Protocol`
     das cinco perguntas), `demo.py` (a fonte inventada da P1) e `estatico/` (a esfera em canvas, o
     CSS só de tokens, a cópia exata de `docs/painel/tokens.css`, e as fontes OFL com sha256).
@@ -216,7 +217,13 @@ a auditoria que saiu dele estão em `docs/historico/` (entregues e respondidos; 
     administrador, e a lista fechada é a proteção), `config.py` (a pasta
     `~/.config/viking-painel/`, 700/600, recusada se aberta), `cache.py` (um prazo por seção; a
     falha guardada por 15 s) e `terminal.py` (`--preparar` e `--conferir`). Uma régua lê o código
-    de `painel/`: nada ali escreve (`tests/test_painel_real.py`)
+    de `painel/`: só o `acoes.py` escreve (`tests/test_painel_real.py`). Desde a 1ª parte da P4 (D81) o
+    painel **age**, só pelo clique do dono: `acoes.py` liga e desliga um aparelho da lista fechada (nunca o
+    interruptor da voz) e conclui um lembrete, e `ComLimpeza` conclui sozinha um lembrete atrasado há mais
+    de 7 dias; as duas rotas `POST /acao/casa` e `/acao/lembrete` passam pela `_guarda` do `servidor.py`
+    (a `Origin` do próprio painel, JSON e a ficha do processo). O painel não é tool: o modelo não alcança
+    nada dali. `scripts/painel_servicos.sh instalar` faz o painel e o túnel SSH do HA (`127.0.0.1:8124`, o
+    mesmo da ponte da W2) voltarem sozinhos pelo `systemd --user`
   - `mcp_server/` — servidor MCP próprio do Viking (calendário + lembretes como tools). Apagar e
     reagendar só **pedem**: o dono aprova em `viking aprovar` (D36)
   - `nuvem/` — a nuvem (Sessão 10, D58): `motor.py` é o serviço no Cloud Run (Starlette), fechado
@@ -412,11 +419,14 @@ viking documentos              # os documentos que o Viking aprendeu (na nuvem);
                                # --desfazer ID. No chat da nuvem, o modelo consulta por tema
                                # e a linha 📄 diz o que ele achou
 viking painel                   # no PC: o painel em http://127.0.0.1:8770, com a agenda, os
-                               # lembretes, a casa e o aparelho de verdade, só lidos (P2). Só
+                               # lembretes, a casa e o aparelho de verdade (P2); o clique do
+                               # dono liga e desliga a casa e conclui um lembrete (D81). Só
                                # 127.0.0.1; --porta N. --demo usa dados inventados; --preparar
                                # pergunta o endereço e o token do HA (sem eco) e quais luzes e
                                # tomadas entram; --conferir diz, por fonte, ok ou o motivo (só
-                               # contagens). Pede o extra `painel` (`uv sync --locked --extra dev --extra painel`)
+                               # contagens). Pede o extra `painel` (no PC, `uv sync --locked --extra dev
+                               # --extra painel --extra casa`: o sync tira da venv o extra que
+                               # falta na lista, e a ponte da W2 usa o `casa`)
 viking casa                     # no laptop de casa: serve a voz do estúdio (HTTPS para o
                                # aparelho); --preparar gera aqui a chave da conta, o HTTPS e o
                                # token do aparelho; --chave-id ID depois do casa-chave; --conferir

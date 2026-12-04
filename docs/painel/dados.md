@@ -1,8 +1,9 @@
-# O painel do Viking no PC — os dados de verdade (P2)
+# O painel do Viking no PC — os dados de verdade (P2) e o que ele faz (P4, 1ª parte)
 
-Desde a P2 (D77, D79), `viking painel` sem `--demo` mostra os dados do dono. **Só lê**: nenhuma rota e
-nenhum módulo de `src/lifeos/painel/` escreve, envia ou conclui nada (uma régua lê o código:
-`tests/test_painel_real.py`). Agir pela tela é a P4.
+Desde a P2 (D77, D79), `viking painel` sem `--demo` mostra os dados do dono. Desde a 1ª parte da P4 (D81,
+2026-12-04) ele também **age**, só pelo clique do dono: liga e desliga as luzes e tomadas da lista e conclui
+um lembrete. Tudo o que escreve mora em `src/lifeos/painel/acoes.py`; os outros módulos de `painel/` só
+leem (uma régua lê o código: `tests/test_painel_real.py`). Aprovar pela tela (D52) é a 2ª parte da P4.
 
 ## De onde vem cada seção
 
@@ -25,7 +26,8 @@ nome da classe do erro).
 
 O dono escolheu usar o token do usuário de sempre dele, que no HA vale como administrador. O que protege:
 
-1. **Só `GET`.** `painel/ha.py` não sabe pedir outra coisa.
+1. **Ler é só `GET`.** `painel/ha.py` não sabe pedir outra coisa. Agir (D81) é só
+   `POST /api/services/homeassistant/turn_on` ou `turn_off`, em `painel/acoes.py`, com um `entity_id` só.
 2. **Lista fechada.** O painel só pergunta por um aparelho que está no `painel.json` (ou o interruptor da
    voz), um por pedido, com o id conferido no formato e no domínio (`light`, `switch`, `input_boolean`)
    antes da rede. Ele nunca recebe o estado do resto da casa.
@@ -36,10 +38,32 @@ O dono escolheu usar o token do usuário de sempre dele, que no HA vale como adm
 
 A lista inteira de luzes e tomadas do HA é lida **só** no `viking painel --preparar`, no terminal do dono.
 
+## O que o painel faz (D81)
+
+| No painel | O que acontece | O que protege |
+|---|---|---|
+| Clicar no interruptor de um aparelho da Casa | liga ou desliga na hora, sem confirmar (escolha do dono) | só um id da lista do `painel.json`, **nunca** o interruptor da voz (é do Aparelho); conferido antes da rede; o HA demorou mais de 5 s → "não sei se o aparelho mudou"; cada clique vai ao registro de ações (`viking registro`, origem `painel`) |
+| O botão de concluir de um lembrete | o lembrete some, e o "Desfazer" fica 5 s na tela antes de o pedido sair | só um id no formato UUID; o mesmo `POST /lembretes/concluir` do motor que o `viking lembretes` usa |
+| Nada (sozinho) | um lembrete atrasado há mais de 7 dias é concluído e sai da lista | nunca uma tarefa (sem prazo); até 20 por leitura; o que falhar continua na lista |
+
+As duas rotas de ação (`POST /acao/casa` e `/acao/lembrete`) só aceitam um pedido da página deste painel:
+a `Origin` tem de ser a dele, o corpo JSON, e o cabeçalho `X-Viking-Ficha` tem de trazer o segredo que o
+processo sorteou ao subir e pôs na página. Sem os três: 403 e nada acontece. Depois de reiniciar o painel,
+uma página aberta antes diz "pedido recusado: recarregue o painel". O modelo não alcança nada disso: o
+painel não é tool.
+
+## Voltar sozinho
+
+    bash scripts/painel_servicos.sh instalar
+
+Cria duas unidades `systemd --user`: `viking-painel` (a 8770, o log em `~/viking-painel/painel.log`) e
+`viking-ha-tunel` (o encaminhamento SSH abaixo, o mesmo que a ponte da W2 usa). Com o "linger" ligado, as duas
+sobem quando o WSL liga, sem precisar de um terminal aberto. `estado` diz se estão de pé; `tirar` desfaz.
+
 ## Preparar (uma vez)
 
 O HA mora no laptop de casa. O caminho recomendado é um encaminhamento SSH, para o token não viajar
-aberto pela Wi-Fi. Num terminal, fica rodando:
+aberto pela Wi-Fi. Com o `painel_servicos.sh` instalado, ele já roda sozinho; sem ele, num terminal:
 
     ssh -N -L 127.0.0.1:8124:127.0.0.1:8123 home-server
 
@@ -60,4 +84,11 @@ O endereço do HA, o da ponte e o token são dados do dono: nunca entram no repo
 - `python scripts/mutacoes.py painel`: 36 mutações, todas mortas pelo teste esperado (2026-12-03).
 - `scripts/painel_larguras.py URL PASTA --fora`: a página com as 4 seções fora do ar em 390, 560, 960, 1100
   e 1920 px, sem texto vazando e com o menor contraste em 5,22:1 (2026-12-03).
-- **Ainda não medido:** os dados de verdade ao vivo (o C5 da P2, que espera os segredos no PC).
+- **Ao vivo, com o dono (2026-12-04, o C5 da P2):** a agenda, os lembretes e a casa com dado real ("os dados
+  parecem certos"); o Aparelho declarado "falta o endereço da ponte" até a W2 pôr a ponte no PC; a 1ª carga
+  entre 2,1 e 3,0 s depois de reiniciar (6,7 s na vez em que a limpeza concluiu 3 lembretes); a `/faixa` e a
+  `/agora` abaixo de 5 ms.
+- **As ações (2026-12-04):** `python scripts/mutacoes.py painel` com 49 de 49 mortas; `scripts/painel_agir.py`
+  (os cliques no navegador contra o demo, em 390 e 1920 px) com 0 problemas; ao vivo, o dono ligou e desligou
+  a tomada pelo painel, e a limpeza concluiu os 3 lembretes de teste. Os cliques de teste rodam **só contra o
+  demo** (a 8771); os scripts da P1 (`painel_conferir.py`, `painel_cliques.py`) apontam para ela.

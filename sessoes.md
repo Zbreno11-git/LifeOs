@@ -42,8 +42,11 @@ com o freio de clique destrutivo — ver Sessão 4b).
   antes de cada fala, com 9 mutações mortas). Faltam o C2 (o dono ouve), o C3 (o certificado), o C4 (o
   firewall), o C5 (gravar a placa) e o C6 (desligar a ponte do laptop), todos com o dono.
 - **Em paralelo, no PC: o painel do Viking** (D77, as "Sessões P0–P6"). A P0 (a marca, a paleta Líquen,
-  os docs) fechou em 2026-12-03; a **P1** fechou no mesmo dia; a **P2** tem pronto tudo o que não depende de
-  segredo, e a medida com os dados do dono espera a W1b. A P3 depende da W2 (a ponte passa ao PC). Os dois agentes do PC se
+  os docs) fechou em 2026-12-03; a **P1** fechou no mesmo dia; a **P2** (os dados de verdade) **fechou em
+  2026-12-04**, com o Aparelho declarado "falta o endereço da ponte" até a W2. A **1ª parte da P4** (o painel
+  age: os interruptores da Casa, concluir um lembrete e a limpeza dos atrasados, D81) está feita e foi usada
+  pelo dono; falta a 2ª (aprovar pela tela, D52). A P3 depende da W2 (a ponte passa ao PC). O painel e o túnel
+  do HA voltam sozinhos quando o WSL liga (`scripts/painel_servicos.sh`). Os dois agentes do PC se
   coordenam pelo `handoff.md`, na raiz.
 - **Fora do repo, no estúdio:** a Scarlett 2i2 está no PC, ligada aos monitores (2026-12-03). **Sem ela, o
   laptop toca numa saída vazia e diz "ok"** (medido; a W2 conserta). A luz NEEWER RGB62 precisa de uma ESP32 com o
@@ -1998,7 +2001,7 @@ conferências com 0 problemas. O Playwright roda pelo Chrome do Windows (CDP), n
 | C3 | `estatico/`: o HTML, o `tokens.css` copiado de `docs/painel/` (um teste confere que são iguais), o JS puro, a esfera em canvas (os 6 estados, `prefers-reduced-motion`), as fontes Saira e Atkinson Hyperlegible servidas daqui (a licença de cada uma conferida e o arquivo dela junto) | a página abre no Chrome do Windows em `http://127.0.0.1:PORTA`; pelo IP da rede de casa, **recusada** (medido, como a 4000 da placa) | o Chrome do Windows não alcança o WSL → conferir o modo espelhado (W1 C0) |
 | C4 | a conferência renderizada (skills `frontend-e-ux`, `webapp-testing`): capturas em 1920×1080 e em largura de celular, os 6 estados, o foco por teclado, o contraste medido sobre a cor composta; mutações curadas das réguas do servidor (bind, Host, escape, escrita) | as capturas olhadas uma a uma; as mutações mortas; os portões de "Comandos" verdes; push e CI do SHA; o dono usa e diz se ajuda | o Playwright não roda: falta a `libatomic1` no WSL (medido 2026-12-03; `sudo apt install libatomic1` é do dono); sem ela, só captura estática pelo Chrome do Windows em headless |
 
-### P2 — os dados de verdade, só leitura (aberta em 2026-12-03; a medida ao vivo espera a **W1b**)
+### P2 — os dados de verdade, só leitura (aberta em 2026-12-03; ✅ fechada em 2026-12-04, no PC, com o dono)
 
 **Entrega (verificável):** `viking painel` (sem `--demo`) mostra a agenda de hoje, os lembretes e tarefas, as
 luzes e tomadas que o dono marcou no HA e o aparelho (a ponte e o interruptor da voz), **só lendo**; uma
@@ -2027,9 +2030,11 @@ falha é um texto fixo (o endereço, o token e o erro cru nunca vão à tela nem
 | C2 | `painel/real.py` (a fonte de verdade), `painel/cache.py`, `calendar/service.por_data(sem_login=…)`, `requests` no extra `painel` | `tests/test_painel_real.py` e `test_painel_cache.py`; o `uv.lock` muda só nos marcadores | ✅ |
 | C3 | `viking painel` sem `--demo`, `--preparar` e `--conferir` (`painel/terminal.py`); a régua que lê o código (nada em `painel/` escreve) | `tests/test_painel_terminal.py`; os portões verdes | ✅ o código e os testes · ✅ 22 mutações novas, 36 de 36 do grupo "painel" mortas pelo teste esperado · ✅ a página com as 4 seções fora do ar em 390, 560, 960, 1100 e 1920 px (`scripts/painel_larguras.py`: 0 problemas; as capturas olhadas) |
 | C4 | `AGENTS.md` (as linhas do `painel/` e do `viking painel`), `docs/painel/dados.md`, o diário | CI `success` do SHA | ✅ 2026-12-03 (o CI está no `handoff.md`) |
-| C5 | **depois da W1b, com o dono:** o encaminhamento SSH, `viking painel --preparar`, `--conferir`, e o painel de verdade na 8770 | as 4 seções com dado real, lidas pelo dono; a 1ª carga ≤ 3 s; da rede de casa, a 8770 recusada | ⬜ espera a W1b |
+| C5 | **depois da W1b, com o dono:** o encaminhamento SSH, `viking painel --preparar`, `--conferir`, e o painel de verdade na 8770 | as 4 seções com dado real, lidas pelo dono; a 1ª carga ≤ 3 s; da rede de casa, a 8770 recusada | ✅ 2026-12-04: a agenda, os lembretes e a casa com dado real ("os dados parecem certos", o dono); o **Aparelho declarado** "falta o endereço da ponte" (a ponte ainda está no laptop; volta a ser medido quando a W2 a puser no PC, decisão do dono); a 1ª carga 2,1 s, 2,5 s e 3,0 s (sempre depois de reiniciar, com o cache frio), e 6,7 s na vez em que a limpeza concluiu 3 lembretes na mesma leitura; a `/faixa` e a `/agora` abaixo de 5 ms; 5 larguras com 0 problemas |
 
-A P2 só **fecha** no C5.
+**Fechada em 2026-12-04** (`2398251`, `8c46961`). Achados ao vivo e consertados no C5: o endereço do HA posto
+no campo da ponte não se apagava (`f8d22a5`: um `-` apaga); o interruptor da voz aparecia também na Casa
+(`b7be0fc`). O painel não lê mais "só": a 1ª parte da P4 (abaixo) entrou no mesmo dia, a pedido do dono.
 
 ### P3 — a esfera ligada à voz (depois do **C5 da W1**; mexe em `casa/` e no firmware)
 - A ponte ganha um canal de estado só de leitura para o painel (SSE, token próprio, só a rede de casa):
@@ -2038,8 +2043,16 @@ A P2 só **fecha** no C5.
 - O `ouvindo` nasce na placa: um aviso curto à ponte ao acordar ou ao apertar o botão (junto da H2m3).
   Uma camada por vez, com o roteiro e o "vai" do dono.
 
-### P4 — agir pela tela
-- Concluir lembrete; os switches ON/OFF da casa (o clique é do dono, nunca do modelo; uma lista fechada).
+### P4 — agir pela tela (a 1ª parte ✅ feita em 2026-12-04, a pedido do dono, D81; a 2ª na fila)
+- ✅ **Concluir lembrete; os switches ON/OFF da casa** (o clique é do dono, nunca do modelo; uma lista
+  fechada). Feito em `painel/acoes.py`, o único módulo de `painel/` que escreve: o interruptor liga direto
+  (sem confirmar), só para os aparelhos da lista menos o da voz; cada lembrete tem um botão de concluir com
+  "Desfazer" por 5 s; um lembrete atrasado há mais de 7 dias é concluído sozinho (tarefas nunca; até 20 por
+  leitura). As duas rotas `POST` passam por uma guarda (a `Origin` do próprio painel, JSON, e a ficha do
+  processo). Medido: 3338 testes, 49 de 49 mutações do grupo "painel", os cliques no navegador contra o demo
+  (`scripts/painel_agir.py`) e ao vivo (o dono ligou e desligou a tomada; a limpeza concluiu os 3 lembretes de
+  teste). Achado do dono: o app ficou com o JS velho depois de recarregar, e o clique não fazia nada
+  (`8c46961`: o JS e o CSS com a impressão no endereço).
 - **Aprovar pela tela (D52):** o código e os dados da ação aparecem só no painel e se aprovam lá; o
   painel vira um canal do `ao_dono`, que o modelo nunca lê. Com a skill `seguranca` e as réguas de
   `tests/test_gmail_aprovacao.py`.

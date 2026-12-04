@@ -7,17 +7,34 @@
 > **Como contar:** uma sessão só está "fechada" quando funcionou na máquina do dono (o Mac até
 > 2026-12-03, o PC desde então), não quando o código foi enviado. Se parte dela ainda não foi testada lá, ela conta como parcial.
 
-**Última atualização: 2026-12-04 (a palavra de ativação passou no dia de uso: H2v1).**
+**Última atualização: 2026-12-04 (o painel do PC com os seus dados de verdade, e ele já liga as coisas: P2).**
 
-`████████████░░░░░░░░ 36 de 58 sessões fechadas`
+`█████████████░░░░░░░ 37 de 58 sessões fechadas`
 
 Contagem (em `sessoes.md`): fechadas 1, 2, 3, 3b, 4, 4b, Gmail, Gmail 2, Pluggy, 5, 6, 7, 8, 8b, 9,
-10, 10b, 10c, 11, 11c, 11d, 12, 13, 13b, 14, 14b, H1, H2c1, H2c2, H2m1, H2m2, P0 (a marca do painel), P1 (o painel de exemplo no Chrome), W1 (o PC como a máquina do aparelho), W1b (os segredos e o navegador no PC) e H2v1 (a palavra de ativação de verdade no aparelho, com o dia de uso); parciais: a W2 (a voz pelo PC: o código do som feito, falta tudo o que é com o aparelho e com você), a H2 (a palavra de ativação:
+10, 10b, 10c, 11, 11c, 11d, 12, 13, 13b, 14, 14b, H1, H2c1, H2c2, H2m1, H2m2, P0 (a marca do painel), P1 (o painel de exemplo no Chrome), W1 (o PC como a máquina do aparelho), W1b (os segredos e o navegador no PC), H2v1 (a palavra de ativação de verdade no aparelho, com o dia de uso) e P2 (o painel com os seus dados de verdade); parciais: a P4 (o painel age: liga e desliga a casa e conclui lembretes; falta aprovar pela tela), a W2 (a voz pelo PC: o código do som feito, falta tudo o que é com o aparelho e com você), a H2 (a palavra de ativação:
 as coletas 1 e 2, o modelo no aparelho e a escuta feitos); na fila: H2c3, H2m3 e H2r (a palavra), H1b (o som no aparelho),
-H1h (o reforço da voz), H3 (o Viking mandando no Home Assistant), P2 a P6 (o painel do PC), 15 a 21, 11b (formulários) e a sessão
+H1h (o reforço da voz), H3 (o Viking mandando no Home Assistant), P3, P5 e P6 (o painel do PC), 15 a 21, 11b (formulários) e a sessão
 final (o repo privado de novo). O total passou de 36 para 40 em 2026-11-22 (a H1b, a H2 e a H3 já estavam
 no roteiro desde 21/11 e não tinham entrado na conta, e a H1h nasceu no dia); de 40 para 44 no mesmo dia
 (as 4 coletas); e de 44 para 48 em 2026-11-23: a coleta 4 saiu, e entraram H2m1, H2m2, H2m3, H2v1 e H2r. De 48 para 55 em 2026-12-03: as 7 do painel do PC (P0 a P6). De 55 para 58 no mesmo dia, contado na hora: a W1 (criada em 2026-11-30, listada como parcial, mas fora do total), a W1b (os segredos no PC) e a W2 (a voz pelo PC).
+
+## 2026-12-04 — o painel mostra o seu dia de verdade, e já liga e desliga a casa (P2)
+
+**O que aconteceu:**
+- O painel do PC agora mostra os seus dados de verdade: a agenda de hoje, os lembretes e as luzes e tomadas
+  que você escolheu. Você conferiu e disse que os dados parecem certos.
+- Ele também age, só pelo seu clique: um clique no interruptor liga ou desliga o aparelho, e cada lembrete
+  tem um botão de concluir, com "Desfazer" por 5 segundos. Um lembrete atrasado há mais de 7 dias se conclui
+  sozinho, e os 3 lembretes de teste antigos saíram assim. Tarefas sem prazo nunca saem sozinhas.
+- Você ligou e desligou a tomada pelo painel, e o Viking anotou cada clique no registro de ações.
+- No primeiro clique não aconteceu nada: o app tinha guardado uma versão antiga do código da página.
+  Consertado no mesmo dia: agora a página sempre busca a versão nova.
+- O painel e a ligação com o Home Assistant voltam sozinhos quando o PC liga, sem precisar de um terminal
+  aberto.
+
+**O que falta:** o "Aparelho" do painel diz "falta o endereço da ponte" até a voz passar para o PC (a W2).
+A esfera acompanhando a voz é a P3, e aprovar pela tela o que o Viking pede é a 2ª parte da P4.
 
 ## 2026-12-04 — o "Hey Viking" passou no dia de uso (H2v1)
 

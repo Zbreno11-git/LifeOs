@@ -19,7 +19,7 @@
 | 1 | Comando para o Mac que não roda como escrito | 12 | cada linha só roda se a anterior deu certo (`&&`, ou `cd … || return`); caminho real `~/Desktop/LifeOs` (medido em 2026-11-21; antes estava anotado `~/LifeOs`), `git pull && git log --oneline -1` antes de tudo, URL com `?` entre aspas, `which python` depois do `source`, sem `#` na linha, `python -m`, nunca imprimir segredo |
 | 2 | Afirmei sem abrir o lugar onde estaria | 33 | *quem mediu isto, quando, com qual comando?* — e `grep`/`git log` antes de afirmar |
 | 3 | Estimei em vez de medir | 15 | medir no mesmo processo; nunca régua de caractere por token; medir a linha antes de quebrar; limite do terceiro lido antes de desenhar; medir o que um campo quer dizer, não só a forma |
-| 4 | Teste que não separava o certo do errado | 34 | desfazer o conserto e ver **o** teste cair; dimensionar a entrada pela diferença, não pelo caso; `or` numa asserção = separar em dois testes; asserção de ausência só nos campos que poderiam carregar o dado |
+| 4 | Teste que não separava o certo do errado | 35 | desfazer o conserto e ver **o** teste cair; dimensionar a entrada pela diferença, não pelo caso; `or` numa asserção = separar em dois testes; asserção de ausência só nos campos que poderiam carregar o dado |
 | 5 | A ferramenta fez outra coisa do que eu li | 22 | escapes gerados por script; varredura de caracteres de controle antes do commit; conferir a mudança no disco antes de ler um verde |
 | 6 | Conserto que cobriu um ponto e não o vizinho | 21 | *onde mais esta falha pode nascer?* antes de dar por pronto |
 | 7 | Regra de reconhecimento desenhada pelo caso típico | 15 | antes da regra, listar por escrito os vizinhos legítimos e os disfarces, e testar os dois |
@@ -680,6 +680,14 @@ o dono a usa, não só nos extremos.
 duas atualizações da faixa e exigia que a 2ª não trocasse nada. A demonstração diz "daqui a 1 h 50", então
 passou numa rodada e falhou na seguinte, quando o minuto virou entre as duas. A 2ª resposta passou a
 repetir a 1ª pelo `route`: a asserção de "igual" precisa de uma entrada igual de verdade.
+
+**2026-12-04 — o interruptor do painel passou em todos os testes e não funcionou no app do dono.** A D81 pôs
+o clique no `painel.js`. Os testes provavam o HTML e as rotas, e os cliques no navegador abriam sempre um
+perfil limpo. O dono recarregou o app e clicou, e nada aconteceu: o HTML saía com `no-store`, mas o JS
+saía sem cabeçalho de cache, e o Chrome reusou o JS de antes da D81. O registro de ações separou as
+hipóteses: nenhum pedido dele chegou ao servidor. Agora o JS e o CSS levam a impressão do conteúdo no
+endereço, e um teste e duas mutações prendem isso. Uma mudança de front se prova também no navegador que
+**já tinha** a versão anterior, não só num perfil novo.
 
 ### 5. A ferramenta fez outra coisa do que eu li
 

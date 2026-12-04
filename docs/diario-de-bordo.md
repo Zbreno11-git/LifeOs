@@ -1046,6 +1046,34 @@ calendário passaram a fixar Brasília no dublê. 5 mutações novas, 5 mortas; 
 **Erro meu:** a rodada de mutações do conserto foi com o `timeout` da ferramenta (classe 6,
 segunda vez; terminou sem estrago).
 
+### 2026-12-04 — Painel P2 fechada (os dados de verdade, ao vivo) e a 1ª parte da P4 (o painel age, D81)
+
+- **O C5 da P2, com o dono (13:20Z–13:45Z):** o túnel SSH do HA, o `--preparar` e o `--conferir`; a agenda,
+  os lembretes e a casa com dado real ("os dados parecem certos"). O Aparelho fica declarado "falta o endereço
+  da ponte" até a W2 pôr a ponte no PC (decisão do dono, 14:19Z). Achados ao vivo: o endereço do HA posto no
+  campo da ponte não se apagava (`f8d22a5`: um `-` apaga) e o interruptor da voz aparecia também na Casa
+  (`b7be0fc`).
+- **A 1ª parte da P4, a pedido do dono ao ler o painel** ("os botões de interruptores não funcionaram",
+  "os lembretes … tem que excluir sozinhos, ou me dá um botão"): `painel/acoes.py` (D81, `2398251`). O
+  interruptor liga direto, só os da lista e nunca o da voz; concluir com "Desfazer" por 5 s; atrasado há mais
+  de 7 dias, concluído sozinho (nunca tarefa, até 20 por leitura). As rotas `POST` passam por uma guarda
+  (`Origin`, JSON, a ficha do processo).
+- **Medido:** 3338 passed e 466 skipped; 49 de 49 mutações do grupo "painel"; os cliques no navegador contra o
+  demo (`painel_agir.py`, `painel_conferir.py`, `painel_cliques.py`) com 0 problemas; ao vivo, a tomada ligou
+  e desligou pelo painel (o meu teste às 13:58Z e o do dono às 14:17Z, no registro de ações com origem
+  `painel`), e a limpeza concluiu os 3 lembretes de teste. A 1ª carga do painel de verdade: 2,1, 2,5 e 3,0 s
+  depois de reiniciar; 6,7 s na vez da limpeza.
+- **O achado do dono:** recarregado, o app seguiu com o JS de antes da D81, e o clique não fazia nada. O HTML
+  saía com `no-store`, mas o JS sem cabeçalho de cache, e o Chrome o reusou. Agora o JS e o CSS levam a
+  impressão do conteúdo no endereço, e os estáticos saem com `no-cache` (`8c46961`).
+- **Voltar sozinho:** `scripts/painel_servicos.sh` instala `viking-painel` e `viking-ha-tunel` no
+  `systemd --user`, com o linger ligado. O túnel é um só para o painel e para a ponte da W2 (combinado no
+  `handoff.md`).
+- **Erros meus:** os testes do servidor provavam o HTML e as rotas, nunca um navegador **com cache** diante
+  de uma versão nova; o teste de cliques sempre abria um perfil limpo (`docs/erros.md`, classe 4). E dois
+  horários do `handoff.md` escritos de cabeça, adiantados, corrigidos pelo `date -u`.
+- **Não medido:** um reinício de verdade do WSL com as unidades (só o `instalar` e o `estado`).
+
 ### 2026-12-04 — H2v1 fechada: o dia de uso aceito pelo dono
 
 - **O número:** 7,8 h ouvindo no estúdio (468 linhas de status, das 14:42 às 22:29 de São Paulo de
