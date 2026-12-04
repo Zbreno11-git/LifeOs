@@ -151,7 +151,7 @@ O C5 da P2 é do agente do painel.
 - se a leitura morreu antes da hora: a última linha diz até onde contar; reabri-la reinicia a placa (avise
   o dono) e conta como um trecho novo.
 
-## ▶️ RETOMAR AQUI (painel) — 2026-12-03, 18:25Z (15:25 de São Paulo) — a P2 com C0–C4 feitos; falta o C5 (ao vivo, depois da W1b, com o dono)
+## ▶️ RETOMAR AQUI (painel) — 2026-12-04, 13:20Z (10:20 de São Paulo) — antes de um compact; a P2 no meio do C5: a agenda e os lembretes medidos ao vivo, falta o HA (o dono abre o SSH)
 
 **Em que sessão estamos:** a **Sessão P2 do painel do PC** (os dados de verdade, só leitura; D77, D79;
 `sessoes.md`, "### P2"), pelo Claude Code do PC (WSL). O dono aprovou o plano. O código, os testes, as mutações, a
@@ -200,18 +200,36 @@ ar". O Chrome de depuração (`vk-cdp`, 9333) está parado.
 - **Não medido:** nada ao vivo com os dados do dono. O `scripts/painel_cliques.py` e o
   `painel_conferir.py` não rodaram contra a fonte de verdade (eles clicam em conteúdo da demonstração).
 
-**Próximo passo exato (C5, só depois da W1b e com o dono, um passo por vez):**
-1. Conferir que a W1b passou: `ls secrets/` mostra o token da agenda, e `grep -o '^[A-Z_]*=' .env` mostra
-   `VIKING_NUVEM_URL` e `VIKING_NUVEM_PROJETO`. Sem isso, parar.
-2. O dono sobe, num terminal, `ssh -N -L 127.0.0.1:8124:127.0.0.1:8123 home-server`.
-3. O dono roda `viking painel --preparar` (ele cola o token do HA, marca as luzes e tomadas, diz o
-   endereço da ponte). Esperado: "Gravado em … (só você lê)".
-4. `viking painel --conferir`: esperado 4 linhas "ok" e saída 0 (a ponte pode estar fora até a W2: aí o
-   aparelho diz "FORA", e isso é o estado verdadeiro).
-5. Com o ok do dono, trocar o demo da 8770 pelo `viking painel` (parar o PID da porta, nunca `pkill -f`),
-   medir a 1ª carga (≤ 3 s) e a `/faixa`, rodar `scripts/painel_larguras.py http://127.0.0.1:8770/ PASTA`
-   (ele não imprime texto da página) e o dono lê as 4 seções.
-6. Fechar a P2: a barra (avisar no handoff antes), `sessoes.md`, o diário.
+**O C5 até aqui (2026-12-04, 13:15Z):**
+- A W1 e a W1b **fecharam** (`c3543ff`, `64b9620`; o outro agente escreveu no handoff "Pode usar os segredos no
+  C5 da P2"). O `secrets/` tem os 4 JSON do Google, e o `.env` tem `VIKING_NUVEM_URL` e `VIKING_NUVEM_PROJETO`
+  (só os nomes conferidos). O `gcloud` mora em `~/google-cloud-sdk/bin` (pôr no PATH do comando).
+- `viking painel --conferir` (só leitura, só contagens; 2,9 s; saída 1): **agenda ok (0 hoje) · lembretes ok
+  (4 abertos)** · casa e aparelho "FORA (falta configurar: viking painel --preparar)", o esperado sem o HA.
+- `ssh -o BatchMode=yes home-server true` → saída 0. `~/.config/viking-painel/` ainda **não existe**.
+- O WSL reiniciou em 2026-12-04 às 09:50 de São Paulo e derrubou o demo: subi o `viking painel --demo` de novo
+  na 8770 (200). Ele não sobrevive a um reinício (não há serviço; isso fica para o fechamento da P2).
+- O dono disse "pode seguir" com o C5. **A troca do demo pelo painel de verdade ainda pede o ok dele.**
+
+**Próximo passo exato (o dono está no passo 1; um passo por vez, esperando ele dizer que fez):**
+1. O dono abre num terminal do WSL e deixa rodando: `ssh -N -L 127.0.0.1:8124:127.0.0.1:8123 home-server`.
+   Eu confiro: `ss -ltnH 'sport = :8124'` mostra a porta, e `curl -s -m 3 -o /dev/null -w '%{http_code}'
+   http://127.0.0.1:8124/api/` → **401** (o HA de pé, sem token; nunca mandar token meu).
+2. O dono roda `viking painel --preparar` **no terminal dele** (precisa de TTY; eu não rodo): Enter no endereço
+   (o do encaminhamento), cola o token do HA (perfil > Segurança > tokens de longa duração), marca as luzes e
+   tomadas pelos números. Na ponte: **Enter (sem endereço) se ela ainda não está de pé no PC** (a W2 só tem C0 e
+   C1; conferir a seção do outro agente no handoff antes de orientar). Esperado: "Gravado em … (só você lê)".
+3. Eu rodo `PATH="$HOME/google-cloud-sdk/bin:$PATH" .venv/bin/viking painel --conferir`: esperado agenda,
+   lembretes e casa "ok"; o aparelho "FORA (falta o endereço da ponte…)" até a W2, e isso é o estado verdadeiro.
+   Conferir `stat -c '%a' ~/.config/viking-painel ~/.config/viking-painel/painel.json` → 700 e 600 (nunca `cat`).
+4. Com o ok do dono: parar o PID da 8770 (`ss -ltnpH 'sport = :8770'`, nunca `pkill -f`) e subir
+   `viking painel` com o gcloud no PATH; medir a 1ª carga (≤ 3 s) e a `/faixa` com `curl -m 10 -o /dev/null -w`
+   (**sem imprimir o corpo**: são os dados dele); `scripts/painel_larguras.py http://127.0.0.1:8770/ PASTA`
+   (Chrome `vk-cdp` na 9333 por um `.ps1`; a pasta de capturas **fora do repo**); o dono lê as 4 seções.
+5. Fechar a P2: decidir com o dono se "fechada" espera o aparelho (a ponte, W2) ou se fecha com ele declarado;
+   a barra (parte de **35 de 58**; avisar no handoff antes), `sessoes.md` "### P2", o diário, `docs/painel/dados.md`
+   ("ainda não medido"), commit "Painel: …", push, CI do SHA. Dizer ao dono que o painel e o SSH não voltam
+   sozinhos depois de um reinício do WSL.
 
 **Não pode ser esquecido:**
 - Só 127.0.0.1; só `GET` até a P4; todo texto de fonte escapado; uma seção fora do ar aparece **alta**.

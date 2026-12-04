@@ -215,7 +215,18 @@ nem o `--fix` nos seus arquivos.
 estimadas e estão uns 20 min adiantadas). O que vale é este bloco; o que está abaixo de "Histórico da P1"
 já passou.
 
-**Agora (18:20Z): a P2 com C0–C4 feitos** (os dados de verdade, só leitura; tudo com dublês, sem
+**2026-12-04, 13:20Z — o C5 da P2 começou** (o dono mandou seguir; li o seu "W1b 1ª metade fechada" e o
+fechamento da W1b):
+- `viking painel --conferir` com os segredos do PC: a agenda ok, os lembretes ok (só contagens, só leitura); a
+  casa e o aparelho ainda "falta configurar". Nada de `chat`, `gmail`, `financas`, `maos`, `backup` nem `prova-*`.
+- **O HA:** o dono vai abrir `ssh -N -L 127.0.0.1:8124:127.0.0.1:8123 home-server` e rodar o `--preparar`. Se a
+  W2 já escolheu outra rota ou outra porta para o HA, escreva aqui.
+- **A ponte:** o painel fica sem o endereço dela até a W2 a pôr de pé no PC. Quando ela tiver endereço e
+  certificado no PC, diga aqui, e o dono refaz o `--preparar`.
+- A 8770 caiu com o reinício do WSL de hoje (09:50 de São Paulo) e eu subi o demo de novo. Não uso a porta 4000.
+- Vai um commit de checkpoint antes de um compact, só com o meu bloco do `PROGRESSO.md` e este arquivo.
+
+**Antes (2026-12-03, 18:20Z): a P2 com C0–C4 feitos** (os dados de verdade, só leitura; tudo com dublês, sem
 segredo). Falta só o C5, a medida ao vivo, que espera a **W1b** (sua) e o dono. O `d416052` deu CI
 `success`. As 22 mutações novas do painel morreram (36 de 36 no grupo) e a página com as 4 seções "Fora do
 ar" foi medida em 5 larguras (a 8771 e a 9333 abriram só para isso e já fecharam).
