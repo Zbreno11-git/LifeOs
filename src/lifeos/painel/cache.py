@@ -19,9 +19,11 @@ from collections.abc import Callable
 from datetime import date
 from typing import Any
 
-from lifeos.painel.fonte import Aparelho, Compromisso, Dispositivo, Fonte, Lembrete
+from lifeos.painel.fonte import Aparelho, Compromisso, Dispositivo, Fonte, Lembrete, Pedido
 
-PRAZOS_S = {"agenda": 300.0, "lembretes": 120.0, "casa": 30.0, "aparelho": 30.0}
+# Os pedidos (D83): leitura do `viking.db` local; a página relê a faixa a cada 30 s, e um pedido
+# vale 1 h. Acima da falha (15 s), como todos: uma falha nunca fica mais que um sucesso.
+PRAZOS_S = {"agenda": 300.0, "lembretes": 120.0, "casa": 30.0, "aparelho": 30.0, "pedidos": 20.0}
 PRAZO_DA_FALHA_S = 15.0
 
 
@@ -85,3 +87,6 @@ class ComCache:
 
     def voz(self) -> str:
         return self._voz_de(self.aparelho())
+
+    def pedidos(self) -> list[Pedido]:
+        return list(self._ler("pedidos", None, self._fonte.pedidos))

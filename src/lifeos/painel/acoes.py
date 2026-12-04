@@ -32,7 +32,7 @@ from typing import Any, Protocol
 
 from lifeos.painel import config as pasta_do_painel
 from lifeos.painel.config import Config, id_valido
-from lifeos.painel.fonte import Aparelho, Compromisso, Dispositivo, Fonte, Lembrete
+from lifeos.painel.fonte import Aparelho, Compromisso, Dispositivo, Fonte, Lembrete, Pedido
 
 log = logging.getLogger("viking.painel")
 
@@ -138,6 +138,9 @@ class ComLimpeza:
 
     def voz(self) -> str:
         return self._fonte.voz()
+
+    def pedidos(self) -> list[Pedido]:
+        return self._fonte.pedidos()
 
     def lembretes(self) -> list[Lembrete]:
         abertos = self._fonte.lembretes()

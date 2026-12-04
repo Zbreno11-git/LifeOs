@@ -7,6 +7,9 @@ página só troca a faixa inteira pelo que `/faixa` devolve (já escapado aqui) 
 Desde a D81 um item com `id` age: o interruptor da casa é um `<button role="switch">` e o lembrete
 ganha o botão de concluir. O id vai num `data-id` escapado, e o servidor o confere de novo.
 
+Desde a D83 a faixa começa pelos pedidos de aprovação, quando há algum: cada um com "Aprovar" e
+"Recusar". O botão leva só o id da proposta; **o código de aprovação nunca chega aqui**.
+
 Pode ter `from __future__ import annotations`: nada daqui é tool do Gemini.
 """
 
@@ -14,7 +17,7 @@ from __future__ import annotations
 
 from html import escape
 
-from lifeos.painel.estado import Item, Painel, Resumo
+from lifeos.painel.estado import Item, Painel, Pedidos, Resumo
 
 
 def _e(texto: str) -> str:
@@ -71,9 +74,41 @@ def _resumo(resumo: Resumo) -> str:
     )
 
 
+def _pedido(item: Item) -> str:
+    ident = _e(item.id)
+    return (
+        f"<li><span>{_e(item.texto)}</span>"
+        f'<span class="apoio">{_e(item.apoio)}</span>'
+        f'<span class="decidir">'
+        f'<button type="button" class="aprovar" data-acao="aprovar" data-id="{ident}" '
+        f'aria-label="Aprovar: {_e(item.texto)}">Aprovar</button>'
+        f'<button type="button" class="recusar" data-acao="recusar" data-id="{ident}" '
+        f'aria-label="Recusar: {_e(item.texto)}">Recusar</button>'
+        "</span></li>"
+    )
+
+
+def _pedidos(pedidos: Pedidos) -> str:
+    """A faixa dos pedidos (D83), em cima dos resumos. Sem pedido e sem falha, nada."""
+    titulo = '<p class="rotulo">Pedidos esperando você</p>'
+    if pedidos.fora:
+        return (
+            '<div class="pedidos" role="region" aria-label="Pedidos de aprovação" data-alerta>'
+            f'{titulo}<p class="apoio"><span class="so-leitor">Atenção: </span>Fora do ar: '
+            f"{_e(pedidos.fora)}</p></div>"
+        )
+    if not pedidos.itens:
+        return ""
+    return (
+        '<div class="pedidos" role="region" aria-label="Pedidos de aprovação">'
+        f'{titulo}<ul class="itens">{"".join(_pedido(i) for i in pedidos.itens)}</ul></div>'
+    )
+
+
 def faixa(painel: Painel) -> str:
-    """Os 4 resumos: o miolo da `<section id="faixa">`, que o JS troca a cada meio minuto."""
-    return "".join(_resumo(r) for r in painel.resumos)
+    """Os pedidos (se houver) e os 4 resumos: o miolo da `<section id="faixa">`, que o JS troca a
+    cada meio minuto."""
+    return _pedidos(painel.pedidos) + "".join(_resumo(r) for r in painel.resumos)
 
 
 def pagina(painel: Painel, *, demo: bool, ficha: str = "", versao: str = "") -> str:

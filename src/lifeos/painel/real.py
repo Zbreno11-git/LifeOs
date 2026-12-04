@@ -8,6 +8,9 @@
 - **O aparelho:** a ponte de casa responde (`GET /saude` **sem token**: qualquer resposta HTTP, o 401
   inclusive, prova que ela está de pé; o painel não guarda o token do aparelho) e o interruptor da
   voz no HA.
+- **Os pedidos (D83):** as propostas abertas do MCP (`confirmacao.abertas` de cada tipo que só se
+  aprova fora do chat), no `viking.db` deste PC. O código da proposta **não sai daqui**: o `Pedido`
+  leva o id, o título e os horários, e `acoes.py` relê o código na hora de executar.
 - **A voz:** até a P3 não há estado de verdade. "pronto" com a ponte de pé e o interruptor ligado,
   "desligado" quando não, e nunca "ouvindo", "pensando" ou "falando" (`voz_de`).
 
@@ -35,6 +38,7 @@ from lifeos.painel.fonte import (
     Dispositivo,
     FonteFora,
     Lembrete,
+    Pedido,
 )
 from lifeos.painel.ha import HA, HAFora
 
@@ -52,6 +56,8 @@ FALTA_PREPARAR = "falta configurar: viking painel --preparar"
 PASTA_RECUSADA = "a pasta do painel foi recusada: viking painel --conferir"
 FALTA_A_PONTE = "falta o endereço da ponte: viking painel --preparar"
 VOZ_SEM_SINAL = "sem resposta do interruptor da voz"
+PEDIDOS_FORA = "os pedidos de aprovação não abriram"
+PEDIDO_ESTRANHO = "um pedido de aprovação veio num formato inesperado"
 
 
 def voz_de(aparelho: Aparelho) -> str:
@@ -88,6 +94,38 @@ def compromisso(evento: Any, fuso: tzinfo) -> Compromisso:
         raise FonteFora(AGENDA_ESTRANHA) from None
 
 
+def _escrito(texto: Any, fuso: tzinfo) -> str:
+    """Um horário de um pedido como a tela o escreve: "5/12 às 10:00", ou "5/12 (dia todo)" para um
+    evento de dia inteiro (a agenda o guarda como `AAAA-MM-DD`)."""
+    if isinstance(texto, str) and len(texto) == 10:
+        dia = date.fromisoformat(texto)
+        return f"{dia.day}/{dia.month} (dia todo)"
+    momento = _instante(texto, fuso).astimezone(fuso)
+    return f"{momento.day}/{momento.month} às {momento:%H:%M}"
+
+
+def pedido(proposta: Any, fuso: tzinfo) -> Pedido:
+    """Uma proposta aberta do MCP no formato do painel, **sem o código**. Uma que não dá para ler
+    derruba a seção (alto), em vez de sumir: um pedido escondido não se aprova nem se recusa."""
+    from lifeos.browser._redacao import limpar_controles
+    from lifeos.painel.fonte import PEDIDO_APAGAR, PEDIDO_REAGENDAR
+
+    try:
+        dados = proposta.dados
+        acao = proposta.acao
+        if acao not in (PEDIDO_APAGAR, PEDIDO_REAGENDAR):
+            raise ValueError(acao)
+        titulo = limpar_controles(str(dados["titulo"]))
+        quando = _escrito(dados["inicio"], fuso)
+        para = _escrito(dados["novo_inicio"], fuso) if acao == PEDIDO_REAGENDAR else ""
+        expira = proposta.expira
+        if not isinstance(expira, datetime) or expira.tzinfo is None:
+            raise ValueError("expira")
+        return Pedido(str(proposta.id), acao, titulo, quando, para, expira)
+    except (TypeError, ValueError, KeyError, AttributeError):
+        raise FonteFora(PEDIDO_ESTRANHO) from None
+
+
 class Real:
     def __init__(
         self,
@@ -98,6 +136,7 @@ class Real:
         carregar: Callable[[], Config],
         http: Any,
         nuvem_configurada: Callable[[], bool] = lambda: True,
+        pedidos_abertos: Callable[[], list[Any]] = list,
     ):
         self._fuso = fuso
         self._eventos_do_dia = eventos_do_dia
@@ -105,6 +144,7 @@ class Real:
         self._carregar = carregar
         self._http = http
         self._nuvem_configurada = nuvem_configurada
+        self._pedidos_abertos = pedidos_abertos
 
     # --- a agenda --------------------------------------------------------------------------------
 
@@ -187,6 +227,29 @@ class Real:
     def voz(self) -> str:
         return voz_de(self.aparelho())
 
+    # --- os pedidos de aprovação (D83) -----------------------------------------------------------
+
+    def pedidos(self) -> list[Pedido]:
+        try:
+            abertas = self._pedidos_abertos()
+        except Exception as exc:  # noqa: BLE001 - só a classe vai ao log, nunca a proposta
+            log.error("painel: os pedidos falharam: %s", type(exc).__name__)
+            raise FonteFora(PEDIDOS_FORA) from None
+        return [pedido(proposta, self._fuso) for proposta in abertas]
+
+
+def pedidos_do_mcp() -> list[Any]:
+    """As propostas abertas que só se aprovam fora do chat (os pedidos do MCP, D36), da mais antiga
+    à mais nova. As mesmas que o `viking aprovar` mostra."""
+    from lifeos import aprovacoes, confirmacao
+
+    return [
+        proposta
+        for tipo in aprovacoes.TIPOS
+        if not tipo.no_chat
+        for proposta in confirmacao.abertas(tipo.acao)
+    ]
+
 
 def de_verdade(fuso: tzinfo) -> Real:
     """A fonte ligada às coisas de verdade deste PC. Importa aqui o que o `--demo` não precisa."""
@@ -203,4 +266,5 @@ def de_verdade(fuso: tzinfo) -> Real:
         carregar=pasta_do_painel.carregar,
         http=requests,
         nuvem_configurada=lambda: bool(config.NUVEM_URL and config.NUVEM_PROJETO),
+        pedidos_abertos=pedidos_do_mcp,
     )

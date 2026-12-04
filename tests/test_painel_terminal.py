@@ -233,6 +233,9 @@ class Fonte:
     def voz(self):
         return "pronto"
 
+    def pedidos(self):
+        return self._ou("pedidos", [])
+
 
 def test_conferir_tudo_ok_so_com_contagens():
     dito: list[str] = []
@@ -242,6 +245,7 @@ def test_conferir_tudo_ok_so_com_contagens():
         "lembretes: ok (2 abertos)",
         "casa: ok (1 na lista)",
         "aparelho: ok (a ponte respondeu; o interruptor da voz: ligada)",
+        "pedidos: ok (0 esperando aprovação)",
     ]
     assert "SECRETA" not in "\n".join(dito)
 
@@ -260,6 +264,7 @@ def test_conferir_diz_o_motivo_de_cada_fonte_fora_e_sai_com_1():
         "lembretes: ok (2 abertos)",
         "casa: FORA (erro inesperado: RuntimeError)",
         "aparelho: FORA (a ponte de casa não respondeu)",
+        "pedidos: ok (0 esperando aprovação)",
     ]
 
 
@@ -330,4 +335,5 @@ def test_conferir_num_pc_sem_segredo_diz_as_quatro_fora_e_sai_com_1(monkeypatch,
         "lembretes: FORA (falta configurar a nuvem neste PC)",
         "casa: FORA (falta configurar: viking painel --preparar)",
         "aparelho: FORA (falta configurar: viking painel --preparar)",
+        "pedidos: ok (0 esperando aprovação)",  # o viking.db do teste, sem pedido
     ]

@@ -1,7 +1,7 @@
 """O que o painel lê, sem saber de onde vem (D77).
 
-Uma `Fonte` responde cinco perguntas: a agenda do dia, os lembretes abertos, os aparelhos da casa, o
-aparelho do estúdio e o estado da voz. Há duas: a de demonstração (`demo.py`, a P1) e a de verdade
+Uma `Fonte` responde seis perguntas: a agenda do dia, os lembretes abertos, os aparelhos da casa, o
+aparelho do estúdio, o estado da voz e, desde a D83, os pedidos de aprovação que esperam o dono. Há duas: a de demonstração (`demo.py`, a P1) e a de verdade
 (`real.py`, a P2: a nuvem, a agenda, o HA e a ponte), atrás deste mesmo `Protocol`.
 
 Uma fonte que não consegue responder levanta `FonteFora` com um motivo curto para o dono; o painel
@@ -60,6 +60,23 @@ class Aparelho:
     interruptor: str = ""
 
 
+# As duas ações que um pedido do MCP pode pedir (`aprovacoes.CALENDARIO_*`, D36).
+PEDIDO_APAGAR, PEDIDO_REAGENDAR = "calendario.apagar", "calendario.reagendar"
+
+
+@dataclass(frozen=True)
+class Pedido:
+    """Um pedido de outra app esperando o dono aprovar ou recusar (D83). **Sem o código de
+    aprovação:** ele nunca sai do processo do painel (`acoes.py` o lê na hora de executar)."""
+
+    id: str  # o id da proposta (`confirmacao`), o que a página devolve no clique
+    acao: str  # PEDIDO_APAGAR ou PEDIDO_REAGENDAR
+    titulo: str  # o título do evento, como estava no pedido
+    quando: str  # o horário de agora do evento, já escrito para a tela ("5/12 às 10:00")
+    para: str  # só no reagendar: o horário novo, escrito igual; "" no apagar
+    expira: datetime  # com fuso
+
+
 class Fonte(Protocol):
     def agenda(self, dia: date) -> list[Compromisso]: ...
 
@@ -70,3 +87,5 @@ class Fonte(Protocol):
     def aparelho(self) -> Aparelho: ...
 
     def voz(self) -> str: ...
+
+    def pedidos(self) -> list[Pedido]: ...

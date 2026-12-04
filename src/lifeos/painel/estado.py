@@ -1,7 +1,8 @@
 """O que a tela mostra, a partir do que as fontes responderam (D77). Puro, menos o `ler`.
 
 `ler` pergunta à fonte, uma seção por vez: uma seção que falha vira `Fora` com o motivo, e as outras
-seguem. `resumir` monta o `Painel` (a hora, a esfera e os 4 resumos) para um instante; não lê relógio,
+seguem. `resumir` monta o `Painel` (a hora, a esfera, os 4 resumos e, desde a D83, a faixa dos pedidos de
+aprovação) para um instante; não lê relógio,
 rede nem disco, e é o que os testes cobrem por tabela.
 
 As regras de texto seguem `docs/painel/marca.md`: português curto; uma seção sem dado ou fora do ar
@@ -14,7 +15,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime
 
 from lifeos.painel.fonte import (
@@ -27,6 +28,7 @@ from lifeos.painel.fonte import (
     Fonte,
     FonteFora,
     Lembrete,
+    Pedido,
 )
 
 log = logging.getLogger("viking.painel")
@@ -69,6 +71,7 @@ class Leitura:
     casa: list[Dispositivo] | Fora
     aparelho: Aparelho | Fora
     voz: str | Fora
+    pedidos: list[Pedido] | Fora = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -92,12 +95,22 @@ class Resumo:
 
 
 @dataclass(frozen=True)
+class Pedidos:
+    """A faixa dos pedidos de aprovação (D83). Sem itens e sem `fora`, a tela não a mostra: nada a
+    aprovar não ocupa lugar. A leitura que falhou aparece alta (`fora`), nunca como "nada"."""
+
+    itens: tuple[Item, ...] = ()
+    fora: str = ""
+
+
+@dataclass(frozen=True)
 class Painel:
     hora: str
     data: str
     voz: str  # um de ESTADOS_DA_VOZ
     palavra: str
     resumos: tuple[Resumo, ...]
+    pedidos: Pedidos = Pedidos()
 
 
 def _secao[T](nome: str, pergunta: Callable[[], T]) -> T | Fora:
@@ -117,6 +130,7 @@ def ler(fonte: Fonte, hoje: date) -> Leitura:
         casa=_secao("casa", fonte.casa),
         aparelho=_secao("aparelho", fonte.aparelho),
         voz=_secao("voz", fonte.voz),
+        pedidos=_secao("pedidos", fonte.pedidos),
     )
 
 
@@ -336,6 +350,24 @@ def _aparelho(aparelho: Aparelho | Fora) -> Resumo:
     )
 
 
+def _pedidos(pedidos: list[Pedido] | Fora, agora: datetime) -> Pedidos:
+    """Cada pedido vira uma linha: o que muda e até quando vale. O id vai no `Item` para os botões;
+    o código de aprovação nunca esteve no `Pedido`."""
+    from lifeos.painel.fonte import PEDIDO_APAGAR
+
+    if isinstance(pedidos, Fora):
+        return Pedidos(fora=pedidos.motivo)
+    itens = []
+    for p in sorted(pedidos, key=lambda p: p.expira):
+        if p.acao == PEDIDO_APAGAR:
+            texto = f"Apagar o evento “{p.titulo}” ({p.quando})"
+        else:
+            texto = f"Mudar o evento “{p.titulo}” de {p.quando} para {p.para}"
+        vale = _hhmm(p.expira.astimezone(agora.tzinfo))
+        itens.append(Item(texto, f"pedido de outra app · vale até {vale}", id=p.id))
+    return Pedidos(itens=tuple(itens))
+
+
 def resumir(leitura: Leitura, agora: datetime) -> Painel:
     if agora.tzinfo is None:
         raise ValueError("o instante do painel precisa de fuso")
@@ -351,4 +383,5 @@ def resumir(leitura: Leitura, agora: datetime) -> Painel:
             _casa(leitura.casa),
             _aparelho(leitura.aparelho),
         ),
+        pedidos=_pedidos(leitura.pedidos, agora),
     )

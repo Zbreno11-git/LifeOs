@@ -4646,6 +4646,49 @@ MUTACOES = [
         "        pass",
         "tests/test_painel_servidor.py::test_o_estatico_e_conferido_antes_de_reusar",
     ),
+    # D83 (2026-12-04): os pedidos do MCP na tela, sem o código de aprovação.
+    Mutacao(
+        "painel: o pedido leva o código de aprovação à página",
+        "src/lifeos/painel/real.py",
+        '        titulo = limpar_controles(str(dados["titulo"]))',
+        '        titulo = limpar_controles(str(dados["titulo"])) + " " + proposta.codigo',
+        "tests/test_painel_pedidos.py::test_o_codigo_nao_aparece_na_pagina_na_faixa_no_agora_nem_no_log",
+    ),
+    Mutacao(
+        "painel: a falha dos pedidos some como se não houvesse nenhum",
+        "src/lifeos/painel/estado.py",
+        "        return Pedidos(fora=pedidos.motivo)",
+        "        return Pedidos()",
+        "tests/test_painel_pedidos.py::test_a_falha_aparece_alta_nunca_como_nada",
+    ),
+    Mutacao(
+        "painel: o pedido de reagendar perde o horário novo",
+        "src/lifeos/painel/real.py",
+        '        para = _escrito(dados["novo_inicio"], fuso) if acao == PEDIDO_REAGENDAR else ""',
+        '        para = ""',
+        "tests/test_painel_pedidos.py::test_le_os_pedidos_do_mcp_sem_o_codigo",
+    ),
+    Mutacao(
+        "painel: uma proposta do chat vira pedido do painel",
+        "src/lifeos/painel/real.py",
+        "        if not tipo.no_chat\n",
+        "",
+        "tests/test_painel_pedidos.py::test_uma_proposta_do_chat_nao_e_pedido_do_painel",
+    ),
+    Mutacao(
+        "painel: o título do pedido entra cru no HTML",
+        "src/lifeos/painel/tela.py",
+        '        f"<li><span>{_e(item.texto)}</span>"',
+        '        f"<li><span>{item.texto}</span>"',
+        "tests/test_painel_pedidos.py::test_o_titulo_do_evento_e_o_id_saem_escapados",
+    ),
+    Mutacao(
+        "painel: o log da falha dos pedidos leva a mensagem",
+        "src/lifeos/painel/real.py",
+        '            log.error("painel: os pedidos falharam: %s", type(exc).__name__)',
+        '            log.error("painel: os pedidos falharam: %s", exc)',
+        "tests/test_painel_pedidos.py::test_o_banco_que_falha_aparece_alto_e_o_log_so_leva_a_classe",
+    ),
 ]
 
 

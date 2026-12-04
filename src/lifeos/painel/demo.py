@@ -2,7 +2,8 @@
 sempre parecer um dia de verdade. A página diz "demonstração" enquanto é esta a fonte.
 
 Desde a D81 a demonstração também **age**, só na memória dela: um interruptor clicado troca, e um
-lembrete concluído some até o painel reiniciar. Nada sai deste processo.
+lembrete concluído some até o painel reiniciar. Desde a D83 ela tem dois pedidos de aprovação
+inventados, que se aprovam ou recusam do mesmo jeito. Nada sai deste processo.
 
 A voz passa pelos 6 estados, um a cada `PASSO_DA_VOZ_S`, para o dono ver a esfera inteira.
 
@@ -21,6 +22,7 @@ from lifeos.painel.fonte import (
     Compromisso,
     Dispositivo,
     Lembrete,
+    Pedido,
 )
 
 PASSO_DA_VOZ_S = 8.0
@@ -54,6 +56,7 @@ class Demo:
             "switch.aquecedor": None,
         }
         self._concluidos: set[str] = set()
+        self._decididos: set[str] = set()
 
     # --- as ações (o protocolo `acoes.Acoes`), só na memória -------------------------------------
 
@@ -108,6 +111,32 @@ class Demo:
 
     def aparelho(self) -> Aparelho:
         return Aparelho("Estúdio", ponte=True, detalhe="Wi-Fi ok")
+
+    def pedidos(self) -> list[Pedido]:
+        from lifeos.painel.fonte import PEDIDO_APAGAR, PEDIDO_REAGENDAR
+
+        agora = self._relogio()
+        amanha = agora + timedelta(days=1)
+        dia = f"{amanha.day}/{amanha.month}"
+        todos = [
+            Pedido(
+                "901",
+                PEDIDO_REAGENDAR,
+                "Dentista",
+                f"{dia} às 10:00",
+                f"{dia} às 15:00",
+                agora + timedelta(minutes=42),
+            ),
+            Pedido(
+                "902",
+                PEDIDO_APAGAR,
+                "Reunião do condomínio",
+                f"{dia} às 19:30",
+                "",
+                agora + timedelta(minutes=55),
+            ),
+        ]
+        return [p for p in todos if p.id not in self._decididos]
 
     def voz(self) -> str:
         passo = int(self._segundos() // PASSO_DA_VOZ_S)

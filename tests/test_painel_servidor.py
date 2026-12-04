@@ -22,7 +22,15 @@ from starlette.testclient import TestClient
 
 from lifeos.painel import servidor
 from lifeos.painel.demo import Demo
-from lifeos.painel.fonte import Aparelho, Compromisso, Dispositivo, FonteFora, Lembrete
+from lifeos.painel.fonte import (
+    PEDIDO_APAGAR,
+    Aparelho,
+    Compromisso,
+    Dispositivo,
+    FonteFora,
+    Lembrete,
+    Pedido,
+)
 
 RAIZ = Path(__file__).resolve().parents[1]
 PACOTE = RAIZ / "src" / "lifeos" / "painel"
@@ -53,6 +61,10 @@ class Maliciosa(Demo):
 
     def voz(self):
         return INJECAO
+
+    def pedidos(self):
+        expira = AGORA.replace(hour=17)
+        return [Pedido("7", PEDIDO_APAGAR, INJECAO, INJECAO, "", expira)]
 
 
 # --- o bind e o Host -----------------------------------------------------------------------------

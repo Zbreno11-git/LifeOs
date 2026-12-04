@@ -46,6 +46,10 @@ class Contada:
     def voz(self):  # o cache nunca pergunta a voz à fonte: ela sai do aparelho
         raise AssertionError("a voz não tem leitura própria")
 
+    def pedidos(self):
+        self._passo("pedidos")
+        return []
+
 
 class Relogio:
     def __init__(self):
@@ -68,6 +72,7 @@ def montado():
         ("lembretes", lambda c: c.lembretes()),
         ("casa", lambda c: c.casa()),
         ("aparelho", lambda c: c.aparelho()),
+        ("pedidos", lambda c: c.pedidos()),
     ],
 )
 def test_dentro_do_prazo_serve_o_guardado_e_no_prazo_pergunta_de_novo(montado, secao, pergunta):

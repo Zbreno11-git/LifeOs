@@ -169,6 +169,7 @@ def conferir(fonte: Fonte, hoje: date, dizer: Callable[[str], None]) -> int:
         ("lembretes", lambda: f"{len(fonte.lembretes())} abertos"),
         ("casa", lambda: f"{len(fonte.casa())} na lista"),
         ("aparelho", lambda: _aparelho(fonte)),
+        ("pedidos", lambda: f"{len(fonte.pedidos())} esperando aprovação"),
     ]
     falhas = 0
     for nome, pergunta in perguntas:
