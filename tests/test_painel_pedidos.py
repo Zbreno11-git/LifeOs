@@ -11,6 +11,7 @@ teste (o `conftest` troca o `banco.CAMINHO`), com o Google de dublê. O código 
 from __future__ import annotations
 
 import logging
+import re
 from datetime import UTC, date, datetime, timedelta
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
@@ -231,3 +232,182 @@ def test_conferir_conta_os_pedidos_sem_mostrar_nada(pedidos):
     terminal.conferir(_fonte(), date(2026, 12, 4), dito.append)
     assert "pedidos: ok (1 esperando aprovação)" in dito
     assert "Dentista" not in "\n".join(dito) and not aparece(SENTINELA, dito)
+
+
+# --- aprovar e recusar (o executor de verdade, o Google de dublê) ---------------------------------
+
+
+@pytest.fixture()
+def reais(pedidos, monkeypatch):
+    """As ações de verdade do painel, com a agenda pronta sem login (o dublê) e o `viking.db` do
+    teste. `pedidos` é o estado do Google de dublê."""
+    from lifeos.painel import acoes
+
+    monkeypatch.setattr(calendario_service, "get_calendar_service_sem_login", lambda: object())
+    return acoes.de_verdade()
+
+
+def _abertos_agora():
+    return real.pedidos_do_mcp()
+
+
+def test_aprovar_executa_o_pedido_uma_vez_so(reais, pedidos):
+    from lifeos.painel.acoes import PEDIDO_FECHADO, AcaoRecusada
+
+    _pedir_reagendar()
+    (aberto,) = _abertos_agora()
+    reais.aprovar(str(aberto.id))
+    assert len(pedidos["patches"]) == 1
+    assert pedidos["patches"][0][1]["start"]["dateTime"].startswith("2026-10-02T10:00")
+    assert _abertos_agora() == []
+    with pytest.raises(AcaoRecusada, match=re.escape(PEDIDO_FECHADO)):
+        reais.aprovar(str(aberto.id))  # o segundo clique (outra aba, um repetido) não age
+    assert len(pedidos["patches"]) == 1
+
+
+def test_aprovar_um_apagar_apaga_e_o_registro_diz_que_veio_do_mcp(reais, pedidos):
+    from lifeos import registro
+
+    _pedir_apagar()
+    (aberto,) = _abertos_agora()
+    reais.aprovar(str(aberto.id))
+    assert pedidos["apagados"] == ["abc"]
+    (feita,) = registro.recentes(dias=1)
+    assert (feita.operacao, feita.origem, feita.estado) == ("calendario.apagar", "mcp", "feita")
+
+
+def test_recusar_fecha_so_aquele_pedido_e_nada_muda_na_agenda(reais, pedidos):
+    _pedir_apagar()
+    _pedir_reagendar()
+    primeiro, segundo = _abertos_agora()
+    reais.recusar(str(primeiro.id))
+    assert [p.id for p in _abertos_agora()] == [segundo.id]
+    assert pedidos["apagados"] == [] and pedidos["patches"] == []
+    linha = confirmacao._STORE.mais_recente(PEDIDO_APAGAR, primeiro.codigo)
+    assert linha.estado == "consumida"
+    assert linha.resultado == {"feito": False, "motivo": "recusado no painel"}
+
+
+@pytest.mark.parametrize("acao", ["aprovar", "recusar"])
+def test_um_id_que_nao_esta_aberto_nao_chega_a_gastar_codigo(reais, pedidos, monkeypatch, acao):
+    from lifeos.painel.acoes import PEDIDO_FECHADO, AcaoRecusada
+
+    _pedir_apagar()
+    (aberto,) = _abertos_agora()
+    monkeypatch.setattr(
+        confirmacao, "consumir", lambda *a, **k: pytest.fail("gastou um código sem pedido aberto")
+    )
+    with pytest.raises(AcaoRecusada, match=re.escape(PEDIDO_FECHADO)):
+        getattr(reais, acao)(str(aberto.id + 1))
+    assert len(_abertos_agora()) == 1
+
+
+@pytest.mark.parametrize("ident", ["", "1; drop", "-1", "1.0", " 1", "１", "1" * 25, 1, None])
+@pytest.mark.parametrize("acao", ["aprovar", "recusar"])
+def test_um_id_fora_do_formato_e_recusado_antes_de_ler_os_pedidos(acao, ident):
+    from lifeos.painel import acoes
+
+    feitas = acoes.Reais(
+        carregar=_sem_config,
+        http=None,
+        concluir_na_nuvem=lambda i: pytest.fail("concluiu"),
+        registrar=lambda *a: pytest.fail("registrou"),
+        pedidos_abertos=lambda: pytest.fail("leu os pedidos com um id estranho"),
+    )
+    with pytest.raises(acoes.AcaoRecusada, match=acoes.PEDIDO_ESTRANHO):
+        getattr(feitas, acao)(ident)
+
+
+def test_sem_o_login_da_agenda_nada_e_feito_e_o_pedido_continua_aberto(reais, pedidos, monkeypatch):
+    from lifeos.painel.acoes import AGENDA_SEM_LOGIN, AcaoRecusada
+
+    monkeypatch.setattr(calendario_service, "get_calendar_service_sem_login", lambda: None)
+    _pedir_apagar()
+    (aberto,) = _abertos_agora()
+    with pytest.raises(AcaoRecusada, match=AGENDA_SEM_LOGIN):
+        reais.aprovar(str(aberto.id))
+    assert pedidos["apagados"] == [] and len(_abertos_agora()) == 1  # o código não foi gasto
+
+
+def test_o_evento_que_mudou_desde_o_pedido_nao_e_tocado(reais, pedidos):
+    from lifeos.painel.acoes import EVENTO_MUDOU, AcaoRecusada
+
+    _pedir_apagar()
+    (aberto,) = _abertos_agora()
+    pedidos["evento"]["summary"] = "Dentista (remarcado)"
+    with pytest.raises(AcaoRecusada, match="mudou desde o pedido"):
+        reais.aprovar(str(aberto.id))
+    assert pedidos["apagados"] == [] and EVENTO_MUDOU
+
+
+def test_o_google_que_some_no_meio_diz_nao_sei_se(reais, pedidos, caplog):
+    from lifeos.painel.acoes import AGENDA_INCERTA, AcaoRecusada
+
+    _pedir_apagar()
+    (aberto,) = _abertos_agora()
+    pedidos["erro_no_execute"] = TimeoutError(f"timed out {SENTINELA}")
+    pedidos["aplicar_antes"] = True
+    with caplog.at_level(logging.ERROR), pytest.raises(AcaoRecusada) as recusa:
+        reais.aprovar(str(aberto.id))
+    assert str(recusa.value) == AGENDA_INCERTA and recusa.value.incerta is True
+    assert not aparece(SENTINELA, caplog.text) and "timed out" not in caplog.text
+
+
+# --- a rota ---------------------------------------------------------------------------------------
+
+HOST = "127.0.0.1:8770"
+
+
+def _painel_com(fonte, feitas):
+    aplicacao = servidor.app(fonte, lambda: AGORA, demo=False, acoes=feitas)
+    return TestClient(aplicacao, base_url=f"http://{HOST}"), aplicacao.state.ficha
+
+
+def _h(ficha):
+    return {"origin": f"http://{HOST}", "content-type": "application/json", "x-viking-ficha": ficha}
+
+
+def test_o_clique_aprova_pela_rota_e_a_faixa_seguinte_ja_nao_mostra(reais, pedidos):
+    from lifeos.painel.cache import ComCache
+
+    _pedir_reagendar()
+    (aberto,) = _abertos_agora()
+    fonte = ComCache(_fonte(), lambda a: "pronto")
+    c, ficha = _painel_com(fonte, reais)
+    assert 'data-acao="aprovar"' in c.get("/faixa").text
+    r = c.post("/acao/pedido", json={"id": str(aberto.id), "aprovar": True}, headers=_h(ficha))
+    assert (r.status_code, r.json()) == (200, {"ok": True})
+    assert len(pedidos["patches"]) == 1
+    assert 'data-acao="aprovar"' not in c.get("/faixa").text  # o cache dos pedidos foi esquecido
+    assert not aparece(SENTINELA, r.text)
+
+
+def test_o_clique_recusa_pela_rota(reais, pedidos):
+    _pedir_apagar()
+    (aberto,) = _abertos_agora()
+    c, ficha = _painel_com(_fonte(), reais)
+    r = c.post("/acao/pedido", json={"id": str(aberto.id), "aprovar": False}, headers=_h(ficha))
+    assert (r.status_code, r.json()) == (200, {"ok": True})
+    assert _abertos_agora() == [] and pedidos["apagados"] == []
+
+
+@pytest.mark.parametrize(
+    "corpo",
+    [{"id": "1"}, {"id": "1", "aprovar": "true"}, {"id": "1", "aprovar": 1}, {"aprovar": True}],
+)
+def test_sem_o_sim_ou_nao_explicito_nada_e_decidido(reais, pedidos, corpo):
+    _pedir_apagar()
+    c, ficha = _painel_com(_fonte(), reais)
+    r = c.post("/acao/pedido", json=corpo, headers=_h(ficha))
+    assert r.status_code in (400, 409) and r.json()["ok"] is False
+    assert len(_abertos_agora()) == 1
+
+
+def test_a_recusa_volta_com_o_texto_fixo_e_sem_o_codigo(reais, pedidos):
+    _pedir_apagar()
+    (aberto,) = _abertos_agora()
+    pedidos["evento"]["summary"] = "Outro"
+    c, ficha = _painel_com(_fonte(), reais)
+    r = c.post("/acao/pedido", json={"id": str(aberto.id), "aprovar": True}, headers=_h(ficha))
+    assert r.status_code == 409
+    assert r.json() == {"ok": False, "motivo": "o evento mudou desde o pedido; nada foi feito"}

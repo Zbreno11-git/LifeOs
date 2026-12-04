@@ -485,6 +485,7 @@ PROIBIDOS = {
     "arquivar",
     "pedir_mudanca",
     "executar_aprovado",
+    "consumir",  # gastar um código de aprovação (D83: só o recusar do `acoes.py`)
     "turno_de_chat",
     "disponiveis",  # a lista inteira do HA: só o `terminal.py` (o `--preparar`)
 }
@@ -504,8 +505,9 @@ def _usos(arquivo: Path) -> set[str]:
     return usos
 
 
-# O que o `acoes.py` pode usar (D81): o `post` do HA e concluir um lembrete. Nada mais.
-DO_ACOES = {"post", "concluir", "concluir_lembrete"}
+# O que o `acoes.py` pode usar: o `post` do HA e concluir um lembrete (D81); executar um pedido do
+# MCP aprovado e gastar o código de um recusado (D83). Nada mais.
+DO_ACOES = {"post", "concluir", "concluir_lembrete", "executar_aprovado", "consumir"}
 
 
 def test_no_pacote_do_painel_so_o_acoes_escreve_e_so_as_duas_coisas():

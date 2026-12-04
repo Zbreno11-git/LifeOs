@@ -218,6 +218,12 @@ class Anota:
         if ident in self.falha:
             raise AcaoRecusada(self.falha[ident])
 
+    def aprovar(self, ident):
+        raise AssertionError("aprovou um pedido que a guarda devia ter barrado")
+
+    def recusar(self, ident):
+        raise AssertionError("recusou um pedido que a guarda devia ter barrado")
+
 
 def test_a_limpeza_conclui_so_o_atrasado_ha_mais_de_7_dias_e_nunca_uma_tarefa():
     sete = timedelta(days=acoes.DIAS_DA_LIMPEZA)
@@ -325,7 +331,7 @@ def test_a_ficha_esta_na_pagina_e_muda_a_cada_partida():
         {"x-viking-ficha": ""},
     ],
 )
-@pytest.mark.parametrize("rota", ["/acao/casa", "/acao/lembrete"])
+@pytest.mark.parametrize("rota", ["/acao/casa", "/acao/lembrete", "/acao/pedido"])
 def test_um_pedido_que_nao_veio_da_pagina_do_painel_e_recusado_e_nada_acontece(rota, mudar):
     feitas = Anota()
     c, ficha = painel(feitas=feitas)
@@ -335,7 +341,7 @@ def test_um_pedido_que_nao_veio_da_pagina_do_painel_e_recusado_e_nada_acontece(r
     assert feitas.concluidos == []  # e o `acionar` do Anota levantaria
 
 
-@pytest.mark.parametrize("rota", ["/acao/casa", "/acao/lembrete"])
+@pytest.mark.parametrize("rota", ["/acao/casa", "/acao/lembrete", "/acao/pedido"])
 def test_um_host_de_fora_nao_chega_as_acoes(rota):
     feitas = Anota()
     fonte = Demo(lambda: AGORA)
@@ -373,7 +379,7 @@ def test_corpo_torto_e_recusado_sem_agir(corpo):
 
 
 @pytest.mark.parametrize("metodo", ["get", "put", "patch", "delete"])
-@pytest.mark.parametrize("rota", ["/acao/casa", "/acao/lembrete"])
+@pytest.mark.parametrize("rota", ["/acao/casa", "/acao/lembrete", "/acao/pedido"])
 def test_as_rotas_de_acao_so_aceitam_post(metodo, rota):
     c, ficha = painel()
     assert getattr(c, metodo)(rota, headers=cabecalhos(ficha)).status_code == 405

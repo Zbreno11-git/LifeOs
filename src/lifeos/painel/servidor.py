@@ -1,6 +1,9 @@
 """O servidor do painel (D77): uma página local, **só em 127.0.0.1**. Lê, e desde a D81 age em
 duas coisas (um interruptor da Casa, concluir um lembrete), só pelo clique do dono na página.
 
+Desde a D83, uma terceira rota de ação, `POST /acao/pedido`: aprovar ou recusar um pedido do MCP,
+pela mesma guarda; a página manda só o id da proposta, nunca o código.
+
 As réguas, testadas em `tests/test_painel_servidor.py`:
 - **escuta só em `HOST`** (127.0.0.1). Escutando em todas as interfaces, a rede de casa alcançaria a agenda e, na P4, as
   ações; o mesmo vale para a porta 4000 da placa;
@@ -182,7 +185,9 @@ def _recusa(codigo: int, motivo: str) -> Response:
     return _sem_cache(JSONResponse({"ok": False, "motivo": motivo}, codigo))
 
 
-async def _agir(request: Request, secao: str, fazer: Callable[[Acoes, dict[str, Any]], None]):
+async def _agir(
+    request: Request, secoes: tuple[str, ...], fazer: Callable[[Acoes, dict[str, Any]], None]
+):
     if not _guarda(request):
         return _recusa(403, "pedido recusado: recarregue o painel")
     acoes: Acoes | None = request.app.state.acoes
@@ -198,7 +203,8 @@ async def _agir(request: Request, secao: str, fazer: Callable[[Acoes, dict[str, 
     finally:
         esquecer = getattr(request.app.state.fonte, "esquecer", None)
         if esquecer is not None:
-            esquecer(secao)  # feita ou não, a próxima leitura dessa seção é de verdade
+            for secao in secoes:
+                esquecer(secao)  # feita ou não, a próxima leitura dessa seção é de verdade
     return _sem_cache(JSONResponse({"ok": True}))
 
 
@@ -208,11 +214,26 @@ async def acao_casa(request: Request) -> Response:
             raise AcaoRecusada("pedido inválido")
         acoes.acionar(dados["id"], dados["ligar"])
 
-    return await _agir(request, "casa", fazer)
+    return await _agir(request, ("casa",), fazer)
 
 
 async def acao_lembrete(request: Request) -> Response:
-    return await _agir(request, "lembretes", lambda acoes, dados: acoes.concluir(dados["id"]))
+    return await _agir(request, ("lembretes",), lambda acoes, dados: acoes.concluir(dados["id"]))
+
+
+async def acao_pedido(request: Request) -> Response:
+    """Aprovar ou recusar um pedido do MCP (D83). A página manda só o id da proposta; o código é
+    relido no `acoes.py`, e nunca passa por aqui."""
+
+    def fazer(acoes: Acoes, dados: dict[str, Any]) -> None:
+        if not isinstance(dados.get("aprovar"), bool):
+            raise AcaoRecusada("pedido inválido")
+        if dados["aprovar"] is True:
+            acoes.aprovar(dados["id"])
+        else:
+            acoes.recusar(dados["id"])
+
+    return await _agir(request, ("pedidos", "agenda"), fazer)
 
 
 ROTAS = [
@@ -221,6 +242,7 @@ ROTAS = [
     Route("/agora", agora, methods=["GET"]),
     Route("/acao/casa", acao_casa, methods=["POST"]),
     Route("/acao/lembrete", acao_lembrete, methods=["POST"]),
+    Route("/acao/pedido", acao_pedido, methods=["POST"]),
     Mount("/estatico", app=Estaticos(directory=ESTATICO), name="estatico"),
 ]
 

@@ -74,6 +74,19 @@ class Demo:
             raise AcaoRecusada(LEMBRETE_ESTRANHO)
         self._concluidos.add(ident)
 
+    def aprovar(self, ident: str) -> None:
+        self._decidir(ident)
+
+    def recusar(self, ident: str) -> None:
+        self._decidir(ident)
+
+    def _decidir(self, ident: str) -> None:
+        from lifeos.painel.acoes import PEDIDO_FECHADO, AcaoRecusada
+
+        if ident not in {p.id for p in self.pedidos()}:
+            raise AcaoRecusada(PEDIDO_FECHADO)
+        self._decididos.add(ident)
+
     def agenda(self, dia: date) -> list[Compromisso]:
         agora = self._relogio()
         fuso = agora.tzinfo

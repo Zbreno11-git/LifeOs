@@ -271,8 +271,10 @@ def _quem_chama(nome: str) -> set[str]:
     }
 
 
-def test_so_a_cli_executa_um_pedido_aprovado():
-    assert _quem_chama("executar_aprovado") == {"cli.py"}
+def test_so_a_cli_e_o_painel_executam_um_pedido_aprovado():
+    """D36: o `viking aprovar`, num terminal; D83: o clique do dono no painel (`painel/acoes.py`).
+    Um terceiro lugar derruba este teste."""
+    assert _quem_chama("executar_aprovado") == {"cli.py", "painel/acoes.py"}
 
 
 def test_o_mcp_nunca_consome_codigo():

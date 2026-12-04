@@ -4331,7 +4331,7 @@ MUTACOES = [
         "src/lifeos/painel/servidor.py",
         'Route("/agora", agora, methods=["GET"])',
         'Route("/agora", agora, methods=["GET", "POST"])',
-        "tests/test_painel_servidor.py::test_so_as_duas_rotas_de_acao_escrevem_e_elas_nao_leem",
+        "tests/test_painel_servidor.py::test_so_as_rotas_de_acao_escrevem_e_elas_nao_leem",
     ),
     Mutacao(
         "painel: a CSP aceita script inline",
@@ -4688,6 +4688,58 @@ MUTACOES = [
         '            log.error("painel: os pedidos falharam: %s", type(exc).__name__)',
         '            log.error("painel: os pedidos falharam: %s", exc)',
         "tests/test_painel_pedidos.py::test_o_banco_que_falha_aparece_alto_e_o_log_so_leva_a_classe",
+    ),
+    Mutacao(
+        "painel: aprovar ou recusar não confere se o id está entre os abertos",
+        "src/lifeos/painel/acoes.py",
+        "            if str(proposta.id) == ident:",
+        "            if True:",
+        "tests/test_painel_pedidos.py::test_um_id_que_nao_esta_aberto_nao_chega_a_gastar_codigo",
+    ),
+    Mutacao(
+        "painel: aprovar sem conferir o login da agenda (o login penduraria o pedido)",
+        "src/lifeos/painel/acoes.py",
+        "        if self._executar is None or not self._agenda_pronta():",
+        "        if self._executar is None:",
+        "tests/test_painel_pedidos.py::test_sem_o_login_da_agenda_nada_e_feito_e_o_pedido_continua_aberto",
+    ),
+    Mutacao(
+        "painel: recusar executa o pedido",
+        "src/lifeos/painel/acoes.py",
+        "        gasto = confirmacao.consumir(acao, codigo)\n"
+        '        confirmacao.registrar(gasto.id, {"feito": False, "motivo": "recusado no painel"})',
+        "        calendario_service.executar_aprovado(acao, codigo)",
+        "tests/test_painel_pedidos.py::test_recusar_fecha_so_aquele_pedido_e_nada_muda_na_agenda",
+    ),
+    Mutacao(
+        "painel: um id de pedido fora do formato chega à leitura",
+        "src/lifeos/painel/acoes.py",
+        "        if not isinstance(ident, str) or not _ID_PEDIDO.fullmatch(ident):",
+        "        if not isinstance(ident, str):",
+        "tests/test_painel_pedidos.py::test_um_id_fora_do_formato_e_recusado_antes_de_ler_os_pedidos",
+    ),
+    Mutacao(
+        "painel: a agenda que some no meio vira 'nada foi feito'",
+        "src/lifeos/painel/acoes.py",
+        "    return AcaoRecusada(AGENDA_INCERTA, incerta=True)",
+        "    return AcaoRecusada(AGENDA_NAO_FEZ)",
+        "tests/test_painel_pedidos.py::test_o_google_que_some_no_meio_diz_nao_sei_se",
+    ),
+    Mutacao(
+        "painel: a rota decide sem o sim ou não explícito",
+        "src/lifeos/painel/servidor.py",
+        '        if not isinstance(dados.get("aprovar"), bool):\n'
+        '            raise AcaoRecusada("pedido inválido")\n'
+        '        if dados["aprovar"] is True:',
+        '        if dados.get("aprovar"):',
+        "tests/test_painel_pedidos.py::test_sem_o_sim_ou_nao_explicito_nada_e_decidido",
+    ),
+    Mutacao(
+        "painel: depois de decidir, a faixa ainda mostra o pedido (o cache não é esquecido)",
+        "src/lifeos/painel/servidor.py",
+        '    return await _agir(request, ("pedidos", "agenda"), fazer)',
+        '    return await _agir(request, ("agenda",), fazer)',
+        "tests/test_painel_pedidos.py::test_o_clique_aprova_pela_rota_e_a_faixa_seguinte_ja_nao_mostra",
     ),
 ]
 

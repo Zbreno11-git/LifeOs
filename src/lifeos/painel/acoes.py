@@ -1,6 +1,6 @@
-"""O que o painel **faz** (D81, a 1ª parte da P4): o único módulo de `painel/` que escreve.
+"""O que o painel **faz** (D81 e D83, a P4): o único módulo de `painel/` que escreve.
 
-Três ações, todas do dono:
+Cinco ações, todas do dono:
 - **ligar ou desligar um aparelho da Casa:** `POST /api/services/homeassistant/turn_on|turn_off` no
   HA, **só** para um id da lista fechada do `painel.json` (nunca o interruptor da voz, que é do
   Aparelho), um por pedido, sem seguir redirecionamento. O token é o do dono (D79) e vale como
@@ -8,7 +8,13 @@ Três ações, todas do dono:
 - **concluir um lembrete:** o `POST /lembretes/concluir` do motor, o mesmo do `viking lembretes`;
 - **a limpeza:** um lembrete atrasado há mais de `DIAS_DA_LIMPEZA` dias é concluído sozinho
   (`ComLimpeza`, entre a fonte e o cache). Uma tarefa (sem prazo) nunca; no máximo
-  `MAX_POR_LIMPEZA` por leitura; o que falhar continua na lista.
+  `MAX_POR_LIMPEZA` por leitura; o que falhar continua na lista;
+- **aprovar um pedido do MCP (D83):** o mesmo `calendar.service.executar_aprovado` do `viking
+  aprovar` (gasta o código uma vez, relê o evento e recusa se ele mudou). O código é lido aqui, na
+  hora, entre as propostas abertas, pelo id que a página mandou: **nunca vai à página**. Antes, a
+  agenda é conferida **sem login** (o painel não tem terminal: o login penduraria o pedido);
+- **recusar um pedido:** gasta o código sem executar, com o motivo "recusado" na proposta. Só
+  aquele pedido: os outros continuam abertos.
 
 Quem chama é só o servidor do painel, num pedido que passou pela guarda dele (o clique do dono na
 página local), e a limpeza. **O modelo não alcança nada daqui:** não é tool, e nenhum texto de fonte
@@ -46,9 +52,19 @@ FALTA_PREPARAR = "falta configurar: viking painel --preparar"
 HA_NAO_RESPONDEU = "o Home Assistant não respondeu; não sei se o aparelho mudou"
 HA_RECUSOU = "o Home Assistant recusou o token do painel"
 HA_NAO_FEZ = "o Home Assistant não aceitou o comando"
-LEMBRETE_ESTRANHO = "não reconheci esse lembrete"
+_ID_PEDIDO = re.compile(r"[0-9]{1,24}")  # o id de uma proposta: SQLite (inteiro) ou `time_ns`
 LEMBRETE_JA_FECHADO = "esse lembrete já não estava aberto"
 NUVEM_FORA = "a nuvem não respondeu; o lembrete continua aberto"
+LEMBRETE_ESTRANHO = "não reconheci esse lembrete"
+PEDIDO_ESTRANHO = "não reconheci esse pedido"
+PEDIDO_FECHADO = "esse pedido já não está aberto (venceu, ou já foi decidido)"
+PEDIDOS_FORA = "os pedidos não abriram; nada foi feito"
+AGENDA_SEM_LOGIN = "falta o login da agenda neste PC; nada foi feito"
+EVENTO_MUDOU = "o evento mudou desde o pedido; nada foi feito"
+EVENTO_SUMIU = "não achei o evento (sumiu, ou a agenda não respondeu); nada foi feito"
+AGENDA_NAO_FEZ = "a agenda recusou; nada foi feito"
+AGENDA_INCERTA = "a agenda não respondeu; não sei se o evento mudou (veja: viking registro)"
+NAO_RECUSOU = "não consegui recusar; o pedido continua aberto"
 
 
 class AcaoRecusada(Exception):
@@ -65,6 +81,27 @@ class Acoes(Protocol):
 
     def concluir(self, ident: str) -> None: ...
 
+    def aprovar(self, ident: str) -> None: ...
+
+    def recusar(self, ident: str) -> None: ...
+
+
+def _traduzir(exc: Exception) -> AcaoRecusada:
+    """Uma falha ao executar um pedido aprovado vira um texto fixo. Depois de o código ser gasto, o
+    que não se sabe se aconteceu é "não sei se", nunca "nada foi feito"."""
+    from lifeos.calendar import service as agenda
+    from lifeos.confirmacao_interface import ErroConfirmacao
+
+    if isinstance(exc, ErroConfirmacao):
+        return AcaoRecusada(PEDIDO_FECHADO)
+    if isinstance(exc, agenda.MudouDesdeOPedido | agenda.TituloDivergente):
+        return AcaoRecusada(EVENTO_MUDOU)
+    if isinstance(exc, agenda.EventoNaoEncontrado):
+        return AcaoRecusada(EVENTO_SUMIU)
+    if isinstance(exc, agenda.FalhaDaApi) and not exc.incerta:
+        return AcaoRecusada(AGENDA_NAO_FEZ)
+    return AcaoRecusada(AGENDA_INCERTA, incerta=True)
+
 
 class Reais:
     def __init__(
@@ -74,11 +111,19 @@ class Reais:
         http: Any,
         concluir_na_nuvem: Callable[[str], Any],
         registrar: Callable[[str, dict[str, Any]], AbstractContextManager[Any]],
+        pedidos_abertos: Callable[[], list[Any]] = list,
+        agenda_pronta: Callable[[], bool] = lambda: False,
+        executar: Callable[[str, str], Any] | None = None,
+        recusar_proposta: Callable[[str, str], None] | None = None,
     ):
         self._carregar = carregar
         self._http = http
         self._concluir_na_nuvem = concluir_na_nuvem
         self._registrar = registrar
+        self._pedidos_abertos = pedidos_abertos
+        self._agenda_pronta = agenda_pronta
+        self._executar = executar
+        self._recusar_proposta = recusar_proposta
 
     def acionar(self, ident: str, ligar: bool) -> None:
         try:
@@ -116,6 +161,44 @@ class Reais:
             raise AcaoRecusada(NUVEM_FORA) from None
         if feito is None:
             raise AcaoRecusada(LEMBRETE_JA_FECHADO)
+
+    def _aberto(self, ident: str) -> Any:
+        """A proposta aberta com este id, relida agora (com o código, que fica só aqui)."""
+        if not isinstance(ident, str) or not _ID_PEDIDO.fullmatch(ident):
+            raise AcaoRecusada(PEDIDO_ESTRANHO)
+        try:
+            abertas = self._pedidos_abertos()
+        except Exception as exc:  # noqa: BLE001 - só a classe: a proposta tem o código
+            log.error("painel: ler os pedidos falhou: %s", type(exc).__name__)
+            raise AcaoRecusada(PEDIDOS_FORA) from None
+        for proposta in abertas:
+            if str(proposta.id) == ident:
+                return proposta
+        raise AcaoRecusada(PEDIDO_FECHADO)
+
+    def aprovar(self, ident: str) -> None:
+        proposta = self._aberto(ident)
+        if self._executar is None or not self._agenda_pronta():
+            raise AcaoRecusada(AGENDA_SEM_LOGIN)
+        try:
+            self._executar(proposta.acao, proposta.codigo)
+        except Exception as exc:  # noqa: BLE001 - cada falha vira um texto fixo; o log, a classe
+            log.error("painel: aprovar o pedido falhou: %s", type(exc).__name__)
+            raise _traduzir(exc) from None
+
+    def recusar(self, ident: str) -> None:
+        from lifeos.confirmacao_interface import ErroConfirmacao
+
+        proposta = self._aberto(ident)
+        if self._recusar_proposta is None:
+            raise AcaoRecusada(NAO_RECUSOU)
+        try:
+            self._recusar_proposta(proposta.acao, proposta.codigo)
+        except ErroConfirmacao:
+            raise AcaoRecusada(PEDIDO_FECHADO) from None
+        except Exception as exc:  # noqa: BLE001 - idem
+            log.error("painel: recusar o pedido falhou: %s", type(exc).__name__)
+            raise AcaoRecusada(NAO_RECUSOU) from None
 
 
 class ComLimpeza:
@@ -160,19 +243,33 @@ class ComLimpeza:
 
 
 def de_verdade() -> Reais:
-    """As ações ligadas às coisas de verdade deste PC."""
+    """As ações ligadas às coisas de verdade deste PC. Aprovar chama o executor do `viking aprovar`
+    **daqui** (a régua de `tests/test_mcp_aprovacao.py` lê quem o chama, D83)."""
     import requests
 
-    from lifeos import registro
+    from lifeos import confirmacao, registro
+    from lifeos.calendar import service as calendario_service
     from lifeos.nuvem import cliente
+    from lifeos.painel.real import pedidos_do_mcp
 
     def registrar(operacao: str, parametros: dict[str, Any]) -> AbstractContextManager[Any]:
         registro.ORIGEM.set("painel")
         return registro.acao(operacao, parametros)
+
+    def executar(acao: str, codigo: str) -> Any:
+        return calendario_service.executar_aprovado(acao, codigo)
+
+    def recusar_proposta(acao: str, codigo: str) -> None:
+        gasto = confirmacao.consumir(acao, codigo)
+        confirmacao.registrar(gasto.id, {"feito": False, "motivo": "recusado no painel"})
 
     return Reais(
         carregar=pasta_do_painel.carregar,
         http=requests,
         concluir_na_nuvem=cliente.concluir_lembrete,
         registrar=registrar,
+        pedidos_abertos=pedidos_do_mcp,
+        agenda_pronta=lambda: calendario_service.get_calendar_service_sem_login() is not None,
+        executar=executar,
+        recusar_proposta=recusar_proposta,
     )

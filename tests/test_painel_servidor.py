@@ -128,11 +128,11 @@ def test_rebinding_com_o_host_de_outro_nome_nao_le_nada():
 # --- só leitura ----------------------------------------------------------------------------------
 
 
-ACOES = {"/acao/casa", "/acao/lembrete"}
+ACOES = {"/acao/casa", "/acao/lembrete", "/acao/pedido"}  # D81, D83
 
 
-def test_so_as_duas_rotas_de_acao_escrevem_e_elas_nao_leem():
-    """D77 e D81: toda rota é só de leitura, menos as duas de ação, que são só `POST`."""
+def test_so_as_rotas_de_acao_escrevem_e_elas_nao_leem():
+    """D77, D81 e D83: toda rota é só de leitura, menos as três de ação, que são só `POST`."""
     vistas = set()
     for rota in servidor.ROTAS:
         if isinstance(rota, Mount):
