@@ -5,11 +5,22 @@
 > sessão fecha, o que era narrativa vai para o diário, lição para `docs/erros.md`, decisão para
 > `docs/decisoes.md`, e este bloco passa a apontar para a próxima sessão.
 
-## ▶️ RETOMAR AQUI (W2 / H2v1) — 2026-12-04, 01:09Z (22:09 de São Paulo do dia 3, pelo `date -u`) — a W1b fechou; da W2, o C0 e o C1 feitos
+## ▶️ RETOMAR AQUI (W2 / H2v1) — 2026-12-04, 01:21Z (22:21 de São Paulo do dia 3, pelo `date -u`) — antes de um compact; a W1b fechou; da W2, o C0 e o C1 feitos
 
 **Onde estamos:** a **W1b fechou** (os segredos, o `gcloud` e o navegador no PC). A **W2** (a voz pelo PC,
 D78; `sessoes.md`, "Sessão W2") tem o C0 e o C1 feitos; o C2 ao C6 são com o dono. O **dia de uso da H2v1**
 fecha às **22:30 de São Paulo de 2026-12-03 (01:30Z do dia 4)**, a hora em que o dono disse que ia dormir.
+
+**O que o dono pediu (2026-12-03):** "planeja e implementa a segunda parte do plano, e o restante dos
+faltantes". O plano aprovado está em
+`~/.claude/plans/voc-o-claude-expressive-reddy-of-38b06918-9643-4c9a-b8ff-1bda6a8541c1.md` (fora do repo) e
+espelhado em `sessoes.md` (a W1b, 2ª metade, e "Sessão W2"). Dele, a Parte A (o navegador) está feita, a
+Parte C (W2, C0 e C1) está feita, e **a Parte B (fechar o dia de uso às 22:30) ainda não**.
+
+**Estado do repositório (medido às 01:21Z):** a árvore limpa; HEAD = origin/master = o commit de checkpoint
+em cima do `64b9620` ("W1b fechada: …"). **O CI do `64b9620` (run 47242110318) estava `in_progress` às
+01:21Z, não lido até o fim:** leia-o, e o do checkpoint, pelo SHA inteiro. O run demorou ~7 min para
+aparecer na lista depois do push (o `gh run list --commit` voltava vazio); não é sinal de falha.
 
 **Execuções em background:**
 1. **O servidor da placa:** um `powershell.exe` que a sessão do Claude Code chamou do WSL
@@ -18,7 +29,8 @@ fecha às **22:30 de São Paulo de 2026-12-03 (01:30Z do dia 4)**, a hora em que
    pode morrer junto.
 2. **A leitura do dia de uso:** `serial_log.py 43200 --reset` (PID 42706), em
    `~/viking-wakeword/h2v1/uso_2026-12-03.txt`. Começou às 14:41 de São Paulo e para sozinha às 02:41.
-   Medido às 00:56Z: 434 linhas de status, 0 `escuta: acordou`.
+   Medido às 01:21Z: 460 linhas de status, 0 `escuta: acordou`. O `pgrep -f 'serial_log.py 43200'` mostra
+   dois PIDs (42704 e 42706): é o mesmo processo e o pai dele.
 3. **O Chrome do Viking:** uma janela do Chrome do Windows, perfil `viking-chrome`, na `127.0.0.1:9335`
    (`bash scripts/chrome_viking.sh estado`). Pode ficar aberta ou ser fechada; o `fechar` do script para só
    os processos desse perfil.
@@ -34,7 +46,7 @@ fecha às **22:30 de São Paulo de 2026-12-03 (01:30Z do dia 4)**, a hora em que
 3. Depois: C3 (`viking casa --preparar` no PC e `casa-chave --executar`, com o ok), C4 (o firewall), C5
    (gravar a placa, só com o dia de uso fechado) e C6.
 
-**Fechar o dia de uso (H2v1):**
+**Fechar o dia de uso (H2v1) — o dono disse que dorme "umas 22:30"; se ele disser outra hora, vale a dele:**
 1. `pkill -f 'serial_log.py 43200'`, só a leitura; o servidor fica. Se ela já parou sozinha, parou às 02:41.
 2. Cortar em 22:30: contar só as linhas cuja primeira coluna (a hora de São Paulo) é ≥ `14:41` e
    < `22:30:00`. As horas da noite vazia **não** contam.

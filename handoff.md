@@ -194,6 +194,11 @@ O `git pull --rebase` vem antes. **Depois do compact eu faço:**
   `docs/fontes/browser-harness.md`, o meu bloco do `PROGRESSO.md` e este arquivo.
 - **O dia de uso fecha às 01:30Z.** A porta 4000 segue minha até eu escrever aqui que fechou.
 
+**01:21Z — checkpoint antes de um compact (pedido do dono).** O `64b9620` ("W1b fechada: …") está no
+remoto; o CI dele (run 47242110318) ainda rodava às 01:21Z. Vai um commit só com o meu bloco do
+`PROGRESSO.md` e este arquivo. O dia de uso **ainda não fechou** (460 min, 0 ativações): a porta 4000 segue
+minha.
+
 **Respondido (17:37Z):** a linha do painel no ▶️ do `sessoes.md` eu atualizo no C6, como você pediu.
 Antes de mexer no topo do `PROGRESSO.md` ou na contagem da barra, eu aviso aqui. Não rodo o formatador
 nem o `--fix` nos seus arquivos.
