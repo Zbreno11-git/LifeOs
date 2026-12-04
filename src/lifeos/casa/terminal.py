@@ -25,6 +25,7 @@ import socket
 import sys
 from pathlib import Path
 
+from lifeos import config as vk_config
 from lifeos.casa import config, som
 
 VALIDADE_DA_CONTA_DIAS = 365  # a rotação da chave da conta (o Google aceita sem limite aqui)
@@ -118,9 +119,59 @@ def gerar(base: Path, *, nomes: list[str], conta: str, motor_url: str, ha_url: s
     return token
 
 
+def _limpo(texto: str) -> str:
+    """Sem espaço e sem as aspas que vêm de uma linha copiada do `.env`."""
+    return texto.strip().strip("\"'").strip()
+
+
 def _perguntar(texto: str, padrao: str = "") -> str:
-    resposta = input(f"{texto}{f' [{padrao}]' if padrao else ''}: ").strip()
+    resposta = _limpo(input(f"{texto}{f' [{padrao}]' if padrao else ''}: "))
     return resposta or padrao
+
+
+TENTATIVAS = 3
+
+
+def _perguntar_ate(texto: str, padrao: str, problema) -> str | None:
+    """Pergunta de novo até a resposta passar (`problema` devolve "" quando passa)."""
+    for _ in range(TENTATIVAS):
+        resposta = _perguntar(texto, padrao)
+        motivo = problema(resposta)
+        if not motivo:
+            return resposta
+        print(f"❌ {motivo}; de novo")
+    return None
+
+
+def _problema_da_conta(conta: str) -> str:
+    if not (conta.startswith("viking-casa@") and conta.endswith(".iam.gserviceaccount.com")):
+        return "a conta é viking-casa@<projeto>.iam.gserviceaccount.com"
+    return ""
+
+
+def _problema_da_url(url: str) -> str:
+    return "" if url.startswith("https://") else "a URL do motor começa com https://"
+
+
+def _problema_do_token(ha_url: str, token: str, interruptor: str, http=None) -> str:
+    """O token conferido no HA na hora: só o código da resposta, nunca o token."""
+    if not token:
+        return "o token chegou vazio (a colagem não entrou no campo sem eco?)"
+    from lifeos.casa.ha import HA
+
+    if http is None:
+        import requests
+
+        http = requests
+    estado = HA(ha_url, token, interruptor, http).ligado()
+    # Só passa o que prova que o HA leu o token: o estado lido (ligado ou desligado), ou o 404
+    # do interruptor (o HA só responde 404 a quem já entrou). O 401 e o resto, não.
+    if estado.ligado or "desligado" in estado.motivo or "não existe" in estado.motivo:
+        print(f"✅ o HA aceitou o token ({estado.motivo or 'o interruptor está ligado'})")
+        return ""
+    if "HTTP 401" in estado.motivo:
+        return "o HA recusou o token (HTTP 401)"
+    return f"{estado.motivo} em {ha_url}"
 
 
 def preparar(nomes_extra: list[str]) -> int:
@@ -128,11 +179,32 @@ def preparar(nomes_extra: list[str]) -> int:
     maquina = socket.gethostname()
     nomes = [f"{maquina}.local", maquina, *nomes_extra]
     print("Preparando a ponte de casa em", base)
-    conta = _perguntar("O e-mail da conta da casa (viking-casa@<projeto>.iam.gserviceaccount.com)")
-    motor_url = _perguntar("A URL do motor (a VIKING_NUVEM_URL do .env do Mac)")
-    ha_url = _perguntar("A URL do Home Assistant deste laptop", config.HA_PADRAO)
-    ha_token = getpass.getpass("O token de longa duração do Home Assistant (não aparece): ").strip()
+    projeto = vk_config.NUVEM_PROJETO
+    conta = _perguntar_ate(
+        "O e-mail da conta da casa (viking-casa@<projeto>.iam.gserviceaccount.com)",
+        f"viking-casa@{projeto}.iam.gserviceaccount.com" if projeto else "",
+        _problema_da_conta,
+    )
+    if conta is None:
+        return 1
+    motor_url = _perguntar_ate(
+        "A URL do motor (a VIKING_NUVEM_URL do .env)", vk_config.NUVEM_URL, _problema_da_url
+    )
+    if motor_url is None:
+        return 1
+    ha_padrao = config.HA_TUNEL_DO_PC if som.em_wsl() else config.HA_PADRAO
+    ha_url = _perguntar("A URL do Home Assistant", ha_padrao)
     interruptor = _perguntar("O interruptor da voz no HA", config.INTERRUPTOR_PADRAO)
+    ha_token = ""
+    for _ in range(TENTATIVAS):
+        ha_token = getpass.getpass("O token de longa duração do Home Assistant (não aparece): ")
+        ha_token = _limpo(ha_token)
+        motivo = _problema_do_token(ha_url, ha_token, interruptor)
+        if not motivo:
+            break
+        print(f"❌ {motivo}; de novo")
+    else:
+        return 1
     tocador = _perguntar(
         f"O tocador ({' ou '.join(sorted(som.COMANDOS))})",
         "paplay" if shutil.which("paplay") else config.TOCADOR_PADRAO,
@@ -155,9 +227,6 @@ def preparar(nomes_extra: list[str]) -> int:
         if not saida_windows:
             print("❌ no WSL o som sai pelo Windows: a saída do Windows não pode ficar vazia")
             return 1
-    if not (conta.startswith("viking-casa@") and motor_url.startswith("https://") and ha_token):
-        print("❌ a conta tem de ser a viking-casa@, a URL https://, e o token não pode ser vazio")
-        return 1
     try:
         token = gerar(
             base,

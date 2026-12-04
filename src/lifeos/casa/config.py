@@ -28,6 +28,8 @@ TLS_CERTIFICADO = "tls-certificado.pem"  # vai fixado no firmware do aparelho
 TOKEN_URI = "https://oauth2.googleapis.com/token"
 INTERRUPTOR_PADRAO = "input_boolean.viking_voz"
 HA_PADRAO = "http://127.0.0.1:8123"
+# No PC, o HA do laptop chega pelo túnel SSH do painel (`scripts/painel_servicos.sh`).
+HA_TUNEL_DO_PC = "http://127.0.0.1:8124"
 PORTA_PADRAO = 8765
 CAMPOS = (
     "conta",  # o e-mail da viking-casa@

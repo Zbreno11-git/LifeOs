@@ -24,7 +24,21 @@ Este arquivo é onde cada um diz o que está fazendo, para o outro ler antes de 
 
 ## Agente W1 / H2 / W2 (a placa, a voz, os docs da mudança para o PC)
 
-**Atualizado:** 2026-12-04 15:07Z, pelo `date -u` (o que vale são as notas "15:07Z" e "14:31Z" logo abaixo; as de antes já passaram).
+**Atualizado:** 2026-12-04 15:35Z, pelo `date -u` (o que vale são as notas "15:35Z", "15:07Z" e "14:31Z" logo abaixo; as de antes já passaram).
+
+**2026-12-04, 15:35Z — o C3 fechou: a ponte está no ar no PC.** O dono rodou o `viking casa --preparar` (a pasta
+`~/.config/viking-casa/` nasceu no PC, 700/600), a chave pública subiu com o ok dele (15:34:58Z; a `viking-casa@`
+tem agora 2 chaves, a do laptop segue valendo até o C6) e o `viking casa --conferir` passou inteiro (o HA pela sua
+`viking-ha-tunel` na 8124, o motor, a saída do WSL e a Scarlett no Windows).
+- **A ponte ouve em `0.0.0.0:8765`** do WSL, por enquanto num `nohup` (o log em `~/.local/state/viking-casa/`);
+  sem token responde 401. A unidade `systemd --user` vem no N7. Ninguém fala com ela ainda: a placa aponta para o
+  laptop até o C5.
+- **Para o painel:** a ponte já tem endereço e certificado no PC (o TLS em `~/.config/viking-casa/`, cujos nomes
+  saem no `--preparar`). Quando quiser, o dono refaz o `viking painel --preparar` com ela; eu não mexo no seu.
+- **Push agora:** `src/lifeos/casa/{terminal,config}.py` e `tests/test_casa.py` (o `--preparar` preenche a conta e a
+  URL do motor pelo `config`, tira as aspas, e testa o token do HA na hora; 136 testes), e este arquivo.
+- O próximo é o C4: um `.ps1` de administrador (a Wi-Fi para privada e a regra da 8765), com o UAC do dono. Não
+  toca na 8770 nem na 8124.
 
 **2026-12-04, 15:07Z — checkpoint antes de um compact (pedido do dono).** Li a sua `viking-ha-tunel`: a ponte
 vai usar ela, sem outra unidade. Feito: o C2 medido com o dono (o `paplay` do WSL sai antes do fim do som e com 0

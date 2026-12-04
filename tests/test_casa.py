@@ -690,6 +690,57 @@ def test_preparar_cria_tudo_fechado(preparada):
     assert b"PRIVATE" not in (base / config.PUBLICA).read_bytes()
 
 
+@pytest.mark.parametrize(
+    ("resposta", "erro", "passa"),
+    [
+        (_Resposta(200, {"state": "on"}), None, True),
+        (_Resposta(200, {"state": "off"}), None, True),
+        (_Resposta(404), None, True),
+        (_Resposta(401), None, False),
+        (_Resposta(403), None, False),
+        (_Resposta(500), None, False),
+        (None, ConnectionError("recusada"), False),
+    ],
+)
+def test_o_token_do_ha_se_confere_na_hora(resposta, erro, passa, capsys):
+    http = _HTTP(resposta, erro)
+    motivo = terminal._problema_do_token("http://127.0.0.1:8124", "tok-ha", "input_boolean.x", http)
+    assert (motivo == "") is passa
+    assert len(http.pedidos) == 1
+    assert "tok-ha" not in capsys.readouterr().out + motivo
+
+
+def test_o_token_vazio_nem_chega_ao_ha():
+    http = _HTTP(_Resposta(200, {"state": "on"}))
+    assert "vazio" in terminal._problema_do_token("http://h", "", "i", http)
+    assert http.pedidos == []
+
+
+@pytest.mark.parametrize(
+    ("texto", "limpo"),
+    [('"https://m.run.app"', "https://m.run.app"), ("  'abc' ", "abc"), (" x ", "x")],
+)
+def test_as_aspas_do_env_saem(texto, limpo):
+    assert terminal._limpo(texto) == limpo
+
+
+def test_conta_e_url_se_conferem():
+    assert terminal._problema_da_conta(CONTA) == ""
+    assert terminal._problema_da_conta("viking-casa@") != ""
+    assert terminal._problema_da_conta("outra@p.iam.gserviceaccount.com") != ""
+    assert terminal._problema_da_url(URL) == ""
+    assert terminal._problema_da_url("http://m") != ""
+
+
+def test_a_pergunta_se_repete_e_desiste(monkeypatch, capsys):
+    respostas = iter(["errado", "errado", "errado", "https://nunca"])
+    monkeypatch.setattr("builtins.input", lambda _texto: next(respostas))
+    assert terminal._perguntar_ate("URL", "", terminal._problema_da_url) is None
+    assert capsys.readouterr().out.count("❌") == terminal.TENTATIVAS
+    respostas = iter(["errado", '"https://m"'])
+    assert terminal._perguntar_ate("URL", "", terminal._problema_da_url) == "https://m"
+
+
 def test_preparar_nunca_sobrescreve(preparada):
     base, _ = preparada
     with pytest.raises(FileExistsError):
