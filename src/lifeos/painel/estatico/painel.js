@@ -1,12 +1,15 @@
 // O painel do Viking (D77): a esfera e o que se atualiza sozinho. Sem biblioteca e sem build.
 // - a cada segundo, GET /agora: o estado da voz, a palavra, a hora e a data;
-// - a cada 30 s, GET /faixa: os 4 resumos, já escapados pelo servidor (tela.py);
+// - a cada 30 s, GET /faixa: os pedidos (D83) e os 4 resumos, já escapados pelo servidor (tela.py);
 // - sem resposta do servidor, a tela diz "Sem conexão com o painel" no lugar da palavra.
 // A P3 troca a pergunta da voz por um canal da ponte, com o envelope de volume de verdade.
 // Desde a D81 a página age em duas coisas, só pelo clique do dono:
 // - o interruptor da Casa: POST /acao/casa, e a faixa é lida de novo (o estado é o que o HA diz);
 // - concluir um lembrete: o item vira "Concluído · Desfazer" por 5 s e só então sai o POST
 //   /acao/lembrete; fechar a página antes disso não conclui nada.
+// Desde a D83, os pedidos de outra app (MCP) na faixa de cima:
+// - Aprovar: o item vira "Aprovado · Desfazer" por 5 s e só então sai o POST /acao/pedido;
+// - Recusar: o POST sai na hora. A página manda só o id; o código de aprovação nunca chega aqui.
 // Cada POST leva a ficha deste painel (a meta viking-ficha); sem ela o servidor recusa.
 "use strict";
 {
@@ -150,7 +153,7 @@
   // --- agir (D81) ---
   const ficha = document.querySelector('meta[name="viking-ficha"]').content;
   const aviso = document.getElementById("aviso");
-  const pendentes = new Map(); // id do lembrete -> o temporizador do POST
+  const pendentes = new Map(); // "lembrete:id" ou "pedido:id" -> o temporizador do POST
   const ESPERA_MS = 5000;
   let avisoSome = 0;
 
@@ -187,9 +190,10 @@
     if (novo) novo.focus();
   }
 
-  function concluir(botao) {
-    const id = botao.dataset.id, item = botao.closest("li");
-    if (pendentes.has(id)) return;
+  // O clique que espera 5 s com "Desfazer": `escondidos` somem enquanto isso (o botão, ou o par
+  // Aprovar/Recusar), e o POST só sai no fim.
+  function comDesfazer(chave, item, escondidos, dizer, rota, corpo) {
+    if (pendentes.has(chave)) return;
     item.dataset.saindo = "";
     const desfazer = document.createElement("button");
     desfazer.type = "button";
@@ -197,26 +201,46 @@
     desfazer.textContent = "Desfazer";
     const dito = document.createElement("span");
     dito.className = "apoio concluido";
-    dito.textContent = "Concluído";
-    botao.hidden = true;
+    dito.textContent = dizer;
+    for (const e of escondidos) e.hidden = true;
     item.append(dito, desfazer);
     desfazer.focus();
     const sair = () => {
-      clearTimeout(pendentes.get(id));
-      pendentes.delete(id);
+      clearTimeout(pendentes.get(chave));
+      pendentes.delete(chave);
     };
     desfazer.addEventListener("click", () => {
       sair();
       delete item.dataset.saindo;
       dito.remove();
       desfazer.remove();
-      botao.hidden = false;
-      botao.focus();
+      for (const e of escondidos) e.hidden = false;
+      const primeiro = escondidos[0];
+      const alvo = primeiro.matches("button") ? primeiro : primeiro.querySelector("button");
+      if (alvo) alvo.focus();
     });
-    pendentes.set(id, setTimeout(async () => {
+    pendentes.set(chave, setTimeout(async () => {
       sair();
-      await agir("/acao/lembrete", { id });
+      await agir(rota, corpo);
     }, ESPERA_MS));
+  }
+
+  function concluir(botao) {
+    const id = botao.dataset.id;
+    comDesfazer(`lembrete:${id}`, botao.closest("li"), [botao], "Concluído", "/acao/lembrete", { id });
+  }
+
+  function aprovar(botao) {
+    const id = botao.dataset.id;
+    const par = botao.closest(".decidir");
+    comDesfazer(`pedido:${id}`, botao.closest("li"), [par], "Aprovado", "/acao/pedido", { id, aprovar: true });
+  }
+
+  async function recusar(botao) {
+    if (botao.getAttribute("aria-busy") === "true") return;
+    botao.setAttribute("aria-busy", "true");
+    await agir("/acao/pedido", { id: botao.dataset.id, aprovar: false });
+    botao.removeAttribute("aria-busy");
   }
 
   faixa.addEventListener("click", (ev) => {
@@ -224,6 +248,8 @@
     if (!botao || !faixa.contains(botao)) return;
     if (botao.dataset.acao === "casa") acionar(botao);
     if (botao.dataset.acao === "lembrete") concluir(botao);
+    if (botao.dataset.acao === "aprovar") aprovar(botao);
+    if (botao.dataset.acao === "recusar") recusar(botao);
   });
 
   // O detalhe aberto fecha com Esc (o foco volta ao resumo) e, na tela larga, onde ele flutua por

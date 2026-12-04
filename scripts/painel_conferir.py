@@ -10,7 +10,9 @@ bibliotecas do sistema que o WSL não tem; medido em 2026-12-03). Com o painel n
 Mede e imprime, sem julgar por amostra:
 - os 6 estados da esfera (a voz fixada pelo `route` do `/agora`), numa folha de contato;
 - a tela larga (1920×1080) e a de celular (390×844), com um detalhe aberto;
-- o teclado: o Tab chega ao primeiro resumo, com o contorno de foco visível, e o Enter o abre;
+- o teclado: o primeiro Tab chega ao primeiro botão da faixa (o "Aprovar" de um pedido, D83, quando
+  há pedido; senão o primeiro resumo), com o contorno de foco visível; o Tab segue até o primeiro
+  resumo, e o Enter o abre;
 - o movimento reduzido: a esfera desenhada e parada;
 - o contraste WCAG de cada texto sobre o fundo **composto** de onde ele está (pisos: 4,5:1 texto,
   3:1 componente);
@@ -212,16 +214,29 @@ def main(saida: Path) -> int:
 
         # 2. o teclado
         page.goto(URL)
-        page.keyboard.press("Tab")
-        foco = page.evaluate(
+        page.wait_for_timeout(500)
+        focado = (
             "(() => { const a = document.activeElement; const s = getComputedStyle(a);"
-            " return {tag: a.tagName, chave: a.parentElement.dataset.chave,"
+            " return {tag: a.tagName, classe: a.className, chave: a.parentElement.dataset.chave,"
             " contorno: s.outlineStyle + ' ' + s.outlineWidth}; })()"
         )
-        print("foco no primeiro Tab:", foco)
-        if foco["tag"] != "SUMMARY" or foco["contorno"].startswith("none"):
-            problemas.append(f"o primeiro Tab não chega a um resumo com contorno visível: {foco}")
+        com_pedido = page.evaluate("!!document.querySelector('#faixa > .pedidos button.aprovar')")
+        page.keyboard.press("Tab")
+        foco = page.evaluate(focado)
+        print("foco no primeiro Tab:", foco, "(com pedido)" if com_pedido else "")
+        esperado = ("BUTTON", "aprovar") if com_pedido else ("SUMMARY", "")
+        if (foco["tag"], foco["classe"] if com_pedido else "") != esperado or foco[
+            "contorno"
+        ].startswith("none"):
+            problemas.append(f"o primeiro Tab não chega a {esperado} com contorno visível: {foco}")
         page.screenshot(path=str(saida / "foco.png"))
+        for _ in range(8):  # os botões dos pedidos, até o primeiro resumo
+            if foco["tag"] == "SUMMARY":
+                break
+            page.keyboard.press("Tab")
+            foco = page.evaluate(focado)
+        if foco["tag"] != "SUMMARY" or foco["contorno"].startswith("none"):
+            problemas.append(f"o Tab não chega a um resumo com contorno visível: {foco}")
         page.keyboard.press("Enter")
         if not page.evaluate("document.activeElement.parentElement.open"):
             problemas.append("o Enter não abre o resumo")

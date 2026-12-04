@@ -1,4 +1,4 @@
-"""Os cliques que **agem** (D81), no navegador, contra o `viking painel --demo` (nunca o de verdade:
+"""Os cliques que **agem** (D81, D83), no navegador, contra o `viking painel --demo` (nunca o de verdade:
 este script liga, desliga e conclui).
 
     viking painel --demo --porta 8771
@@ -7,7 +7,10 @@ este script liga, desliga e conclui).
 Pelo Chrome do Windows na porta de depuração 9333, como o `painel_conferir.py`. Confere, em 390 e
 1920 px: o interruptor liga e desliga pelo clique e pelo teclado; o "sem resposta" não é botão; o
 lembrete concluído mostra "Desfazer", o desfazer o devolve, e sem desfazer ele sai em ~5 s; um
-pedido recusado mostra o aviso; o console fica limpo. Saída 0 = tudo certo.
+pedido recusado mostra o aviso; o console fica limpo. Desde a D83, os pedidos da demonstração: a
+faixa fica em cima dos resumos; em 390 px o "Aprovar" mostra "Desfazer", o desfazer o devolve, e sem
+desfazer ele sai em ~5 s; em 1920 px o "Recusar" o tira na hora, e sem pedido a faixa some. Saída 0 =
+tudo certo.
 """
 
 from __future__ import annotations
@@ -49,6 +52,38 @@ def main(url: str, saida: Path) -> int:
 
             def falta(texto: str, w: int = w) -> None:
                 problemas.append(f"{w}: {texto}")
+
+            # --- os pedidos (D83): a demonstração tem dois, um decidido por tela ---
+            faixa = "document.getElementById('faixa')"
+            if not page.evaluate(f"{faixa}.firstElementChild?.classList.contains('pedidos')"):
+                falta("a faixa dos pedidos não está em cima dos resumos")
+            if page.evaluate("document.documentElement.scrollWidth") > w:
+                falta("com os pedidos, a página rola de lado")
+            page.screenshot(path=str(saida / f"agir-{w}-pedidos.png"), full_page=True)
+            if w < 1000:
+                aprovar = "button.aprovar[data-id='901']"
+                page.click(aprovar)
+                if not page.locator(".pedidos button.desfazer").count():
+                    falta("aprovar não mostrou o Desfazer")
+                if page.locator(f"{aprovar}:visible").count():
+                    falta("o Aprovar continuou visível durante a espera")
+                page.screenshot(path=str(saida / f"agir-{w}-aprovado.png"), full_page=True)
+                page.click(".pedidos button.desfazer")
+                page.wait_for_timeout(5800)
+                if not page.locator(f"{aprovar}:visible").count():
+                    falta("o Desfazer não devolveu o pedido")
+                page.click(aprovar)
+                if not esperar(page, f'!document.querySelector("{aprovar}")'):
+                    falta("o pedido aprovado não saiu da faixa")
+            else:
+                recusar = "button.recusar[data-id='902']"
+                page.click(recusar)
+                if not esperar(page, f'!document.querySelector("{recusar}")'):
+                    falta("o pedido recusado não saiu da faixa")
+                if page.locator(".pedidos").count():
+                    falta("sem pedido aberto, a faixa dos pedidos continuou na tela")
+            if page.evaluate("!document.getElementById('aviso').hidden"):
+                falta("decidir um pedido mostrou um aviso de erro")
 
             # --- a casa ---
             page.click("details[data-chave=casa] summary")

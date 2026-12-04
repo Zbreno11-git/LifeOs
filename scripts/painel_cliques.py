@@ -12,7 +12,8 @@ Em cada tela, do celular (390) à larga (1920), passando pela janela na metade d
 - com os 4 abertos, nenhum detalhe cobre outro;
 - o Esc fecha tudo e devolve o foco ao resumo; na tela larga, um clique fora fecha; no estreito,
   não (um toque para rolar não pode fechar); clicar dentro do detalhe não o fecha;
-- 3 cliques seguidos terminam aberto; o Tab passa pelos 4 na ordem e o Espaço abre;
+- 3 cliques seguidos terminam aberto; o Tab passa pelos 4 na ordem (depois dos botões dos pedidos,
+  quando há algum) e o Espaço abre;
 - o console sem erro nem aviso.
 O teste de 2026-12-03 achou em 960 e 1024 px a esfera empurrada para fora da tela e a palavra
 coberta. Saída 0 = tudo dentro; 1 = algo fora (a linha diz o quê).
@@ -158,9 +159,12 @@ def uma_tela(page: Page, w: int, h: int, saida: Path) -> list[str]:
     if not aberto(page, chaves[1]):
         problemas.append(f"{nome}: 3 cliques seguidos não terminam aberto")
 
-    # o teclado: o Tab passa pelos 4 na ordem, o Espaço abre
+    # o teclado: o Tab passa pelos 4 na ordem, o Espaço abre. Com um pedido aberto (D83), a faixa
+    # dele vem antes e o Tab passa primeiro pelos botões dela: pula-os sem apertar nada
     page.goto(URL)
     page.wait_for_timeout(300)
+    for _ in range(page.evaluate("document.querySelectorAll('#faixa .decidir button').length")):
+        page.keyboard.press("Tab")
     ordem = []
     for _ in chaves:
         page.keyboard.press("Tab")
