@@ -81,8 +81,9 @@ MENSAGENS: dict[str, str] = {
     "runner_crash": "O executor do navegador falhou de um jeito inesperado.",
     "spawn_failed": "Não consegui nem iniciar o executor do navegador. Nenhuma ação foi executada.",
     "dominio_bloqueado": (
-        "Esse site está bloqueado para o navegador do Viking (banco/e-mail): nada da página saiu "
-        "para os modelos. Para liberar, adicione o domínio em VIKING_BROWSER_LIBERADOS no .env."
+        "Esse site está bloqueado para o navegador do Viking (banco, e-mail, ou um endereço deste "
+        "computador ou da rede de casa): nada da página saiu para os modelos. Banco e e-mail se "
+        "liberam em VIKING_BROWSER_LIBERADOS no .env; um endereço local não se libera."
     ),
     "endereco_recusado": (
         "Não abri esse endereço: o navegador do Viking só começa numa página da web (http ou "

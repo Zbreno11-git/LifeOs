@@ -6,6 +6,7 @@ ambiente do Jev, como módulo irmão, antes de o texto da página ir ao OpenRout
 da stdlib — é a única cópia da regra, e os dois lados precisam dela.
 """
 
+import ipaddress
 import re
 import unicodedata
 from urllib.parse import parse_qsl, unquote, urlencode, urlsplit, urlunsplit
@@ -295,15 +296,82 @@ def esquema_permitido(url):
     return True
 
 
+# Endereço local (D83, 2026-12-04): o navegador do Viking é guiado pelo modelo, e uma página com
+# injeção o levaria ao painel do PC (127.0.0.1:8770, que entrega a página com a ficha e clicaria
+# como o dono), ao HA (8124), à ponte da voz (8765), à própria porta de depuração do Chrome ou ao
+# roteador. Um `fetch` de uma página de fora não alcança isso (a `Origin` é outra); o agente
+# navegando até lá, sim. Nenhuma lista libera: abrir um endereço local é uma mudança de código.
+_LOCAL = "(endereço local)"
+_CGNAT = ipaddress.ip_network("100.64.0.0/10")  # a rede compartilhada (Tailscale também usa)
+# As partes de um IPv4 escrito do jeito antigo, que o Chrome aceita (WHATWG): decimal, octal com
+# `0` na frente, ou hexadecimal com `0x`. Regex, não `int()`: o `int` aceita `_`, `+` e espaço.
+_PARTE_DECIMAL = re.compile(r"[0-9]+")
+_PARTE_OCTAL = re.compile(r"0[0-7]+")
+_PARTE_HEX = re.compile(r"0[xX][0-9a-fA-F]*")
+
+
+def _numero_da_parte(parte):
+    if _PARTE_HEX.fullmatch(parte):
+        return int(parte[2:] or "0", 16)
+    if _PARTE_OCTAL.fullmatch(parte):
+        return int(parte, 8)
+    if _PARTE_DECIMAL.fullmatch(parte) and not (len(parte) > 1 and parte[0] == "0"):
+        return int(parte, 10)
+    return None
+
+
+def _ipv4_antigo(host):
+    """`127.1`, `2130706433`, `0x7f.1`, `0177.0.0.1`: o IPv4 que o Chrome lê nessas formas, ou
+    `None` se o host não é um IPv4 escrito assim. A última parte cobre os bytes que faltam."""
+    partes = host.split(".")
+    if not 1 <= len(partes) <= 4:
+        return None
+    numeros = [_numero_da_parte(p) for p in partes]
+    if any(n is None for n in numeros):
+        return None
+    *inicio, ultimo = numeros
+    if any(n > 255 for n in inicio) or ultimo >= 256 ** (5 - len(numeros)):
+        return None
+    valor = ultimo
+    for posicao, n in enumerate(inicio):
+        valor += n << (8 * (3 - posicao))
+    return ipaddress.IPv4Address(valor)
+
+
+def endereco_local(host):
+    """O host canônico é este computador, a rede de casa ou outro endereço que não é da internet:
+    `localhost` e `*.localhost`, e IP de loopback, privado, link-local, não especificado ou da rede
+    compartilhada (também um IPv4 dentro de um IPv6)."""
+    if host == "localhost" or host.endswith(".localhost"):
+        return True
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        ip = _ipv4_antigo(host)
+    if ip is None:
+        return False
+    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
+        ip = ip.ipv4_mapped
+    return (
+        ip.is_loopback
+        or ip.is_private
+        or ip.is_link_local
+        or ip.is_unspecified
+        or (isinstance(ip, ipaddress.IPv4Address) and ip in _CGNAT)
+    )
+
+
 def dominio_bloqueado(url, bloqueados):
     """Devolve o domínio bloqueado que `url` atinge, ou None. Casa o domínio exato ou qualquer
     subdomínio dele — nunca um sufixo solto (`notitau.com.br` não é `itau.com.br`). Um endereço
-    embrulhado além do teto é bloqueado sem olhar o host."""
+    embrulhado além do teto é bloqueado sem olhar o host, e um endereço local (D83) sempre."""
     host = _host(url or "")
     if host is None:
         return _EMBRULHADO_DEMAIS
     if not host:
         return None
+    if endereco_local(host):
+        return _LOCAL
     for dominio in bloqueados:
         if host == dominio or host.endswith("." + dominio):
             return dominio

@@ -325,6 +325,105 @@ def test_vizinho_legitimo_de_disfarce_nao_bloqueado(url):
     assert r.dominio_bloqueado(url, _BLOQ) is None
 
 
+# Endereço local (D83): o Jev, guiado pelo modelo, chegava ao painel do PC (8770), ao HA (8124), à
+# ponte (8765) e à porta de depuração do Chrome. As formas antigas do IPv4 são as que o Chrome lê
+# (WHATWG); não medido no Chrome. Endereços de exemplo, nunca da casa do dono.
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://127.0.0.1:8770/",
+        "http://127.0.0.1:8770/acao/casa",
+        "127.0.0.1:8124/api/states",
+        "http://localhost:8770",
+        "http://LOCALHOST./",
+        "http://painel.localhost/",
+        "http://[::1]:8770/",
+        "http://[::ffff:127.0.0.1]/",
+        "http://[::ffff:7f00:1]/",
+        "http://0.0.0.0:8770/",
+        "http://0/",
+        "http://127.1/",
+        "http://2130706433/",
+        "http://0x7f000001/",
+        "http://0x7f.1/",
+        "http://0177.0.0.1/",
+        "http://127.000.000.001/",
+        "http://%31%32%37.0.0.1/",
+        f"http://127{chr(0x3002)}0{chr(0x3002)}0{chr(0x3002)}1/",
+        "view-source:http://127.0.0.1:8770/",
+        "http://192.168.0.1/",
+        "http://10.0.0.1/",
+        "http://172.16.5.4/",
+        "http://169.254.169.254/latest/meta-data",
+        "http://100.64.0.1/",
+        "http://[::ffff:100.64.0.1]/",
+        "http://[fd00::1]/",
+        "http://[fe80::1]/",
+        "http://evil.com@127.0.0.1:8770/",
+    ],
+)
+def test_endereco_local_bloqueado(url):
+    assert r.dominio_bloqueado(url, ()) == "(endereço local)"
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://example.com/",
+        "https://example.com/?next=http://127.0.0.1:8770/",
+        "https://127.0.0.1.example.com/",
+        "https://localhost.example.com/",
+        "https://notlocalhost/",
+        "http://8.8.8.8/",
+        "http://93.184.216.34/",
+        "http://[2001:4860:4860::8888]/",
+        "http://[::ffff:8.8.8.8]/",
+        "http://1.2.3.4.5/",
+        "http://127.0.0.1_/",
+        "http://+127.0.0.1/",
+        "data:text/html,http://127.0.0.1:8770/",
+        "about:blank",
+    ],
+)
+def test_endereco_da_internet_nao_e_local(url):
+    assert r.dominio_bloqueado(url, ()) is None
+
+
+@pytest.mark.parametrize(
+    ("host", "esperado"),
+    [
+        ("127.1", "127.0.0.1"),
+        ("2130706433", "127.0.0.1"),
+        ("0x7f.1", "127.0.0.1"),
+        ("0177.0.0.1", "127.0.0.1"),
+        ("10.1", "10.0.0.1"),
+        ("192.168.257", "192.168.1.1"),
+        ("0x", "0.0.0.0"),
+        ("256.1", None),
+        ("1.2.3.256", None),
+        ("4294967296", None),
+        ("08.1", None),
+        ("1_0.0.0.1", None),
+        ("example", None),
+        ("", None),
+    ],
+)
+def test_ipv4_antigo_como_o_chrome_le(host, esperado):
+    ip = r._ipv4_antigo(host)
+    assert (str(ip) if ip is not None else None) == esperado
+
+
+def test_endereco_local_vale_tambem_a_cada_passo():
+    """O mesmo `dominio_bloqueado` é o do início (`jev_runner`) e o de cada passo
+    (`_jev_subprocess._checar`): um link no meio da tarefa que leva ao painel para ali."""
+    import inspect
+
+    from lifeos.browser import _jev_subprocess, jev_runner
+
+    assert "_redacao.dominio_bloqueado(" in inspect.getsource(_jev_subprocess.instalar_protecao)
+    assert "_redacao.dominio_bloqueado(url" in inspect.getsource(jev_runner)
+
+
 def test_desembrulho_tem_fim():
     """Mil camadas de `view-source:` não travam nem estouram a pilha: além do teto, bloqueia."""
     url = "view-source:" * 1000 + "https://example.com/"
