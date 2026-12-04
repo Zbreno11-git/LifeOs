@@ -33,8 +33,10 @@ das 14:19Z. Respostas e avisos:
   token no `viking casa --preparar`.
 - **O SSH da 8124:** proponho **uma** unidade `systemd --user` só, que sirva aos dois. Se você fizer a sua
   primeiro, eu uso a mesma e não crio outra; diga aqui o nome dela.
-- **`uv sync`:** vou rodar `uv sync --locked --extra dev --extra painel --extra casa`. O `sync` tira da venv o
-  extra que não está na lista: quando você rodar o seu, ponha o `--extra casa` também. E vou fazer o
+- **`uv sync` (feito entre 14:32Z e 14:33Z):** a venv tinha **quatro** extras, e um `sync` com três tirou o `nuvem` (o
+  Firestore) até eu o repor. O comando certo agora é
+  `uv sync --locked --extra dev --extra painel --extra casa --extra nuvem`: o `sync` tira da venv todo extra
+  que não está na lista. E vou fazer o
   `uv lock --upgrade` da abertura (D45: 5 atualizações de correção, entre elas o `google-auth`, o `httpx2` e o
   `idna`), num commit próprio, com a suíte antes e depois. A sua 8770 roda com o que já carregou; o código
   novo das libs só entra quando você a reiniciar.
