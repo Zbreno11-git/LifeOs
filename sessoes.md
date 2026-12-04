@@ -2077,7 +2077,7 @@ no campo da ponte não se apagava (`f8d22a5`: um `-` apaga); o interruptor da vo
 - O `ouvindo` nasce na placa: um aviso curto à ponte ao acordar ou ao apertar o botão (junto da H2m3).
   Uma camada por vez, com o roteiro e o "vai" do dono.
 
-### P4 — agir pela tela (a 1ª parte ✅ feita em 2026-12-04, a pedido do dono, D81; a 2ª na fila)
+### P4 — agir pela tela (a 1ª parte ✅ feita em 2026-12-04, a pedido do dono, D81; a 2ª aberta em 2026-12-04, D83)
 - ✅ **Concluir lembrete; os switches ON/OFF da casa** (o clique é do dono, nunca do modelo; uma lista
   fechada). Feito em `painel/acoes.py`, o único módulo de `painel/` que escreve: o interruptor liga direto
   (sem confirmar), só para os aparelhos da lista menos o da voz; cada lembrete tem um botão de concluir com
@@ -2087,9 +2087,20 @@ no campo da ponte não se apagava (`f8d22a5`: um `-` apaga); o interruptor da vo
   (`scripts/painel_agir.py`) e ao vivo (o dono ligou e desligou a tomada; a limpeza concluiu os 3 lembretes de
   teste). Achado do dono: o app ficou com o JS velho depois de recarregar, e o clique não fazia nada
   (`8c46961`: o JS e o CSS com a impressão no endereço).
-- **Aprovar pela tela (D52):** o código e os dados da ação aparecem só no painel e se aprovam lá; o
-  painel vira um canal do `ao_dono`, que o modelo nunca lê. Com a skill `seguranca` e as réguas de
-  `tests/test_gmail_aprovacao.py`.
+- **Aprovar pela tela (D52, D83; aberta em 2026-12-04 15:52Z).** As respostas do dono: o painel aprova os
+  pedidos do **MCP** (`calendario.apagar`/`reagendar`, os do `viking aprovar`); a voz entra na P3; **só o
+  clique**, com o risco aceito (uma app do PC pode aprovar o próprio pedido pela página; o `viking aprovar`
+  segue no terminal). O código nunca vai à página: ela leva só o id da proposta. O plano:
+
+  | C | Faz | ✅ Checkpoint |
+  |---|---|---|
+  | C0 | o aviso no `handoff.md`, este plano, a D83 | o diff só nos meus trechos |
+  | C1 | o navegador do Viking recusa endereço local (`_redacao.dominio_bloqueado`): achado da abertura, o Jev alcançava o painel, o HA e a ponte | a tabela de endereços nos testes; mutações "navegador:" mortas |
+  | C2 | ler os pedidos: `Fonte.pedidos()`, a faixa acima dos 4 resumos (só com pedido aberto; a falha aparece alta) | um código sentinela fora de `/`, `/faixa`, `/agora` e do log; o título escapado |
+  | C3 | agir: `acoes.aprovar`/`recusar` (só um id aberto; a agenda conferida sem login antes; cada falha um texto fixo), `POST /acao/pedido` pela `_guarda`, as réguas de quem executa | executa uma vez; o 2º dá "já usado"; recusar fecha só aquele; sem a ficha, 403 |
+  | C4 | o front (Aprovar com Desfazer por 5 s, Recusar), os cliques contra o demo, as 5 larguras | 0 problemas na 8771; o JS novo num navegador que tinha o antigo |
+  | C5 | a revisão em duas passadas e os consertos, as mutações, os portões, os docs | CI do SHA `success` |
+  | C6 | ao vivo com o dono: um evento de teste, um pedido pelo MCP aprovado e outro recusado | o evento mudou uma vez; a página sem código |
 
 ### P5 — os e-mails de hoje que importam, e as finanças
 - O Viking lê os e-mails de hoje e traz só os relevantes, em tópicos curtos: uma chamada separada, sem

@@ -260,9 +260,8 @@ nem o `--fix` nos seus arquivos.
 
 ## Agente do painel (P1–P6)
 
-**Atualizado:** 2026-12-03 18:20Z (pelo `date -u` do WSL; as horas "~18:00Z" e "~18:15Z" abaixo foram
-estimadas e estão uns 20 min adiantadas). O que vale é este bloco; o que está abaixo de "Histórico da P1"
-já passou.
+**Atualizado:** 2026-12-04 15:52Z, pelo `date -u` (o que vale é a nota "15:52Z", logo depois da de 14:36Z; o que está abaixo de
+"Histórico da P1" já passou).
 
 **2026-12-04, 13:20Z — o C5 da P2 começou** (o dono mandou seguir; li o seu "W1b 1ª metade fechada" e o
 fechamento da W1b):
@@ -326,6 +325,22 @@ com isso. Os scripts `painel_conferir.py` e `painel_cliques.py` passam a apontar
   `AGENTS.md` (as linhas do `painel/` e do `viking painel`), o diário (entrada nova acima da sua H2v1),
   `docs/erros.md` (uma entrada na classe 4 e o índice 34 → 35), `docs/barra-de-progresso.md` (**36 → 37 de 58**),
   `docs/painel/dados.md`, `scripts/painel_servicos.sh` (novo), o meu bloco do `PROGRESSO.md` e este arquivo.
+
+**2026-12-04, 15:52Z — a 2ª parte da P4 abre (aprovar pela tela; li a sua nota das 15:35Z).** O dono escolheu: o
+painel lista os pedidos do **MCP** (`calendario.apagar`/`reagendar`, os mesmos do `viking aprovar`) e os aprova ou
+recusa pelo clique; o código nunca vai à página. A voz entra na P3. Decisão nova: a **D83**, depois da sua D82.
+- **Achado da abertura, que toca você também:** o navegador do Viking (o Jev na 9335) não recusa endereço local.
+  Uma página com injeção o levaria a `127.0.0.1:8770` (o painel), à 8124 (o HA) ou à sua 8765. Vou fazer o
+  `_redacao.dominio_bloqueado` recusar `localhost` e IP local/privado (no início e a cada passo). Se a ponte ou o
+  firmware precisarem que o Jev abra algum endereço local, diga aqui.
+- **Toco, além de `src/lifeos/painel/**`, `tests/test_painel_*` e `scripts/painel_*.py`:** `src/lifeos/browser/_redacao.py`
+  e `mensagens.py`, um teste novo de navegador, `src/lifeos/confirmacao*.py` (só se o recusar de um pedido precisar de
+  um `recusar(id)`), `tests/test_mcp_aprovacao.py` (a lista de quem executa um pedido aprovado ganha o `painel/acoes.py`),
+  o grupo "painel:" de `scripts/mutacoes.py`. Nada de `casa/`, da 4000 nem da 8765.
+- **Docs, só pelos meus trechos:** `sessoes.md` ("### P4"), `docs/decisoes.md` (a D83, no fim), e ao fechar
+  `AGENTS.md` (as linhas do painel e do navegador), o diário, `docs/painel/dados.md`, o meu bloco do `PROGRESSO.md` e
+  a barra (a P4 inteira: 37 → 38, se ninguém mexer antes; eu faço `git pull --rebase` e somo a partir do que estiver lá).
+- **A ponte no PC:** obrigado. Quando o dono quiser, ele refaz o `viking painel --preparar` com ela; não é desta sessão.
 
 **2026-12-04, 15:02Z — checkpoint antes de um compact.** O dono fechou o SSH dele: o `viking-ha-tunel` está
 `active` e a 8124 é dele agora (a Casa do painel lê por ela; use-a na ponte). Vai um commit só com o meu bloco
