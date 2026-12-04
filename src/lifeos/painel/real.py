@@ -150,7 +150,12 @@ class Real:
         cfg = self._config()
         ha = self._ha(cfg)
         try:
-            return [Dispositivo(e.nome, ha.estado(e.id)) for e in cfg.entidades]
+            # O interruptor da voz é do resumo Aparelho: marcado na lista, não aparece duas vezes.
+            return [
+                Dispositivo(e.nome, ha.estado(e.id))
+                for e in cfg.entidades
+                if e.id != cfg.interruptor
+            ]
         except HAFora as exc:
             raise FonteFora(str(exc)) from None
 

@@ -173,6 +173,22 @@ def test_preparar_de_novo_pergunta_antes_e_o_enter_no_token_mantem_o_guardado(tm
     assert MARCA not in t.tudo() and MARCA not in json.dumps(t.perguntas)
 
 
+def test_preparar_nao_oferece_o_interruptor_da_voz(tmp_path):
+    """Medido ao vivo em 2026-12-04: marcado na lista, ele aparecia na Casa e no Aparelho."""
+    voz = {"entity_id": "input_boolean.viking_voz", "attributes": {"friendly_name": "Viking voz"}}
+    outro = {"entity_id": "input_boolean.ferias", "attributes": {"friendly_name": "Férias"}}
+    codigo, t, _, base = rodar(
+        tmp_path, [HA_URL, "1,2,3,4", ""], http=Http(Resposta(corpo=[*CASA, voz, outro]))
+    )
+    assert codigo == 0 and "Viking voz" not in t.tudo()
+    assert [e.id for e in config.carregar(base).entidades] == [
+        "switch.aquecedor",
+        "light.estudio",
+        "input_boolean.ferias",
+        "light.sala",
+    ]
+
+
 def test_preparar_de_novo_com_um_hifen_tira_a_ponte_guardada(tmp_path):
     """Medido ao vivo em 2026-12-04: um endereço errado na ponte não saía mais (o Enter o mantém)."""
     rodar(tmp_path, [HA_URL, "1", "https://ponte.exemplo:8765", "/pasta/cert.pem"])

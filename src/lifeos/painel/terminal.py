@@ -87,7 +87,12 @@ def preparar(
 
     try:
         molde = config.montar({"ha_url": ha_url, "ha_token": token}, base)
-        disponiveis = HA(molde.ha_url, token, frozenset(), http).disponiveis()
+        # O interruptor da voz não é oferecido: quem o mostra é o resumo Aparelho.
+        disponiveis = [
+            e
+            for e in HA(molde.ha_url, token, frozenset(), http).disponiveis()
+            if e.id != (atual.interruptor if atual else molde.interruptor)
+        ]
     except config.ConfigInsegura as exc:
         dizer(f"Nada foi gravado: {exc}")
         return 2

@@ -246,6 +246,19 @@ def test_casa_le_so_os_da_lista_um_por_pedido_na_ordem_do_dono():
     ]
 
 
+def test_o_interruptor_da_voz_marcado_na_lista_nao_aparece_na_casa():
+    """Ele é do resumo Aparelho (medido ao vivo em 2026-12-04: aparecia nos dois)."""
+    com_a_voz = cfg(
+        entidades=[
+            {"id": "input_boolean.viking_voz", "nome": "Viking voz"},
+            {"id": "light.sala", "nome": "Luz da sala"},
+        ]
+    )
+    http = Http(estados={"light.sala": "off", "input_boolean.viking_voz": "on"})
+    assert fonte(http, carregar=lambda: com_a_voz).casa() == [Dispositivo("Luz da sala", False)]
+    assert http.enderecos() == [f"{HA_URL}/api/states/light.sala"]
+
+
 def test_o_servidor_do_painel_nunca_le_a_lista_inteira_do_ha():
     """`/api/states` sem id traz a casa toda: só o `--preparar` a lê. Todas as perguntas da fonte,
     juntas, só pedem os ids da lista, o interruptor e a saúde da ponte."""
