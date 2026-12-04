@@ -1046,6 +1046,17 @@ calendário passaram a fixar Brasília no dublê. 5 mutações novas, 5 mortas; 
 **Erro meu:** a rodada de mutações do conserto foi com o `timeout` da ferramenta (classe 6,
 segunda vez; terminou sem estrago).
 
+### 2026-12-04 — H2v1 fechada: o dia de uso aceito pelo dono
+
+- **O número:** 7,8 h ouvindo no estúdio (468 linhas de status, das 14:42 às 22:29 de São Paulo de
+  2026-12-03), **0 ativações sozinho**, 0 exceções; a maior média numa janela, 0,178 (o limiar é 0,950). Pela
+  regra do três, o limite de 95% é 0,38 por hora. Contado na noite do dia 3 (`6dcfa80`, `sessoes.md` "### H2v1").
+- **O dono aceitou o número em 2026-12-04 (~14:40Z)**, e a H2v1 fechou: a barra foi a 36 de 58. A mensagem
+  com os números vai ao Colab pelo dono.
+- **Não medido:** o acerto neste dia (ninguém chamou de propósito), o som ambiente, um segundo dia.
+- **Erro meu na abertura da W2 (2026-12-04):** li os nomes dos campos do `casa.json` do laptop, contra a regra
+  de não ler `~/.config/viking-casa/` de lá (`docs/erros.md`, classe 1). Nenhum valor apareceu.
+
 ### 2026-12-03 (noite) — W1b fechada: o navegador no PC; e o C1 da W2 (o som conferido)
 
 **O navegador (W1b, 2ª metade; 2026-12-04 00:50Z–01:05Z).** O dono escolheu um perfil só do Viking (D80).

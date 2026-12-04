@@ -16,7 +16,7 @@
 
 | Nº | Classe | Ocorrências | Antídoto em uma linha |
 |---|---|---|---|
-| 1 | Comando para o Mac que não roda como escrito | 11 | cada linha só roda se a anterior deu certo (`&&`, ou `cd … || return`); caminho real `~/Desktop/LifeOs` (medido em 2026-11-21; antes estava anotado `~/LifeOs`), `git pull && git log --oneline -1` antes de tudo, URL com `?` entre aspas, `which python` depois do `source`, sem `#` na linha, `python -m`, nunca imprimir segredo |
+| 1 | Comando para o Mac que não roda como escrito | 12 | cada linha só roda se a anterior deu certo (`&&`, ou `cd … || return`); caminho real `~/Desktop/LifeOs` (medido em 2026-11-21; antes estava anotado `~/LifeOs`), `git pull && git log --oneline -1` antes de tudo, URL com `?` entre aspas, `which python` depois do `source`, sem `#` na linha, `python -m`, nunca imprimir segredo |
 | 2 | Afirmei sem abrir o lugar onde estaria | 33 | *quem mediu isto, quando, com qual comando?* — e `grep`/`git log` antes de afirmar |
 | 3 | Estimei em vez de medir | 15 | medir no mesmo processo; nunca régua de caractere por token; medir a linha antes de quebrar; limite do terceiro lido antes de desenhar; medir o que um campo quer dizer, não só a forma |
 | 4 | Teste que não separava o certo do errado | 34 | desfazer o conserto e ver **o** teste cair; dimensionar a entrada pela diferença, não pelo caso; `or` numa asserção = separar em dois testes; asserção de ausência só nos campos que poderiam carregar o dado |
@@ -31,6 +31,13 @@
 
 **Antes de 2026-09-20 — `cat .env` num passo a passo.** Vazou a chave OpenRouter do dono para a
 conversa. Virou regra no `AGENTS.md`: conferir variáveis com `grep -o '^[A-Z_]*=' .env`.
+
+**2026-12-04 — li o que a regra manda não ler (abertura da W2, no PC).** Para planejar a ponte no PC, um
+`ssh home-server 'python3 -c …'` abriu o `~/.config/viking-casa/casa.json` do laptop e imprimiu os **nomes**
+dos campos. Nenhum valor saiu, mas a regra é não ler a pasta, não "não imprimir o valor". O que eu queria
+saber (o que o `--preparar` pede) estava no código: `casa/config.py` e `casa/terminal.py`. O que esta
+ocorrência tem de diferente: fui eu rodando, não um roteiro para o dono, e o "só os nomes" do
+`grep -o '^[A-Z_]*='` vale para o `.env`, não para uma pasta proibida inteira.
 
 **2026-09-20 — `#` na mesma linha do comando.** O zsh interativo passou o comentário como
 argumento (`git log -1 # commit` deu erro).

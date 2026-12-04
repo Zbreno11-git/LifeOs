@@ -7,18 +7,29 @@
 > **Como contar:** uma sessão só está "fechada" quando funcionou na máquina do dono (o Mac até
 > 2026-12-03, o PC desde então), não quando o código foi enviado. Se parte dela ainda não foi testada lá, ela conta como parcial.
 
-**Última atualização: 2026-12-03, à noite (o navegador do Viking no PC: W1b).**
+**Última atualização: 2026-12-04 (a palavra de ativação passou no dia de uso: H2v1).**
 
-`████████████░░░░░░░░ 35 de 58 sessões fechadas`
+`████████████░░░░░░░░ 36 de 58 sessões fechadas`
 
 Contagem (em `sessoes.md`): fechadas 1, 2, 3, 3b, 4, 4b, Gmail, Gmail 2, Pluggy, 5, 6, 7, 8, 8b, 9,
-10, 10b, 10c, 11, 11c, 11d, 12, 13, 13b, 14, 14b, H1, H2c1, H2c2, H2m1, H2m2, P0 (a marca do painel), P1 (o painel de exemplo no Chrome), W1 (o PC como a máquina do aparelho) e W1b (os segredos e o navegador no PC); parciais: a W2 (a voz pelo PC: o código do som feito, falta tudo o que é com o aparelho e com você), a H2 (a palavra de ativação:
-as coletas 1 e 2, o modelo no aparelho e a escuta feitos), a H2v1 (o modelo de verdade no aparelho; falta o dia
-de uso, que começou hoje); na fila: H2c3, H2m3 e H2r (a palavra), H1b (o som no aparelho),
+10, 10b, 10c, 11, 11c, 11d, 12, 13, 13b, 14, 14b, H1, H2c1, H2c2, H2m1, H2m2, P0 (a marca do painel), P1 (o painel de exemplo no Chrome), W1 (o PC como a máquina do aparelho), W1b (os segredos e o navegador no PC) e H2v1 (a palavra de ativação de verdade no aparelho, com o dia de uso); parciais: a W2 (a voz pelo PC: o código do som feito, falta tudo o que é com o aparelho e com você), a H2 (a palavra de ativação:
+as coletas 1 e 2, o modelo no aparelho e a escuta feitos); na fila: H2c3, H2m3 e H2r (a palavra), H1b (o som no aparelho),
 H1h (o reforço da voz), H3 (o Viking mandando no Home Assistant), P2 a P6 (o painel do PC), 15 a 21, 11b (formulários) e a sessão
 final (o repo privado de novo). O total passou de 36 para 40 em 2026-11-22 (a H1b, a H2 e a H3 já estavam
 no roteiro desde 21/11 e não tinham entrado na conta, e a H1h nasceu no dia); de 40 para 44 no mesmo dia
 (as 4 coletas); e de 44 para 48 em 2026-11-23: a coleta 4 saiu, e entraram H2m1, H2m2, H2m3, H2v1 e H2r. De 48 para 55 em 2026-12-03: as 7 do painel do PC (P0 a P6). De 55 para 58 no mesmo dia, contado na hora: a W1 (criada em 2026-11-30, listada como parcial, mas fora do total), a W1b (os segredos no PC) e a W2 (a voz pelo PC).
+
+## 2026-12-04 — o "Hey Viking" passou no dia de uso (H2v1)
+
+**O que aconteceu:**
+- O aparelho ficou ouvindo 7,8 horas no estúdio, das 14:42 às 22:29, e não acordou sozinho nenhuma vez.
+- Zero em um dia não prova "nunca": com 95% de certeza, dá para dizer que são menos de 0,4 alarmes falsos por
+  hora, uns 6 num dia inteiro acordado. Está abaixo da meta do treino, de 0,5 por hora. Você aceitou o número.
+- Nada passou nem perto de acordar o aparelho: a pontuação mais alta do dia foi 0,18, e ele só acorda a
+  partir de 0,95.
+
+**O que falta:** você colar a mensagem com os números no Colab. Para afirmar "no máximo 1 alarme falso por
+dia", seriam precisos uns dois dias seguidos sem nenhum, de preferência com conversa e música anotadas.
 
 ## 2026-12-03, à noite — o navegador do Viking funciona no PC (W1b)
 

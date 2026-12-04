@@ -18,14 +18,14 @@ com o freio de clique destrutivo — ver Sessão 4b).
 
 - **Sessão:** a **W1** (o PC Windows como máquina principal, D74) **fechou em 2026-12-03**: a placa na USB
   do PC, gravada de lá com o v1, um "Hey Viking" a acordou, e os docs ("Quando a sessão roda no PC", no
-  `CLAUDE.md`). **O dia de uso da H2v1 está correndo desde 2026-12-03 17:41Z** (a leitura do serial no PC,
-  até o dono dormir). **A W1b, 1ª metade, fechou no mesmo dia** (os segredos e o `gcloud` no PC;
+  `CLAUDE.md`). **O dia de uso da H2v1 correu de 2026-12-03 17:41Z até o dono dormir** (0 ativações sozinho
+  em 7,8 h; a H2v1 fechou em 2026-12-04). **A W1b, 1ª metade, fechou no mesmo dia** (os segredos e o `gcloud` no PC;
   destravou a P2), **e a 2ª também** (o navegador: o Jev no WSL e um Chrome do Windows com perfil só do Viking, D80). A W1b está fechada. Em curso, a **W2 — a voz pelo PC** (D78, escrita abaixo da W1): até ela, a voz fica
   sem som (a Scarlett está no PC) e **nenhuma aprovação pela voz**.
   A **H2m2 fechou em 2026-12-03** no Mac, com o v1 de verdade na placa: 20 ativações em 21 tentativas ao vivo
-  (a que falhou foi com outra voz por cima) e 0 em 11 min de casa normal. Da **H2v1** já está feito o v1 na
-  placa, com a paridade e o ESP-NN (maior diferença 0); falta fechar **o dia de uso** (as horas ligadas ÷ as
-  ativações sem ninguém chamar). Depois, a H2m3 (a palavra abre a conversa), a H2r e
+  (a que falhou foi com outra voz por cima) e 0 em 11 min de casa normal. A **H2v1 fechou em 2026-12-04**: o v1 na
+  placa, com a paridade e o ESP-NN (maior diferença 0), e o dia de uso, 0 ativações sozinho em 7,8 h (o
+  limite de 95%: 0,38 por hora), aceito pelo dono. Depois, a H2m3 (a palavra abre a conversa), a H2r e
   a **H2c3** (a data é do dono). A **H2m1** fechou em 2026-11-27. A H2c1 e a H2c2 fecharam em 2026-11-23 (o Colab ficou com os 38 takes da 1 e com
   27 da 2); a H2c4 foi cancelada. Em paralelo, a escolher com o dono: a **H1h** (o reforço da voz: o
   endereço de e-mail soletrado e achado pelo nome, a velocidade, com 13 s medidos do soltar ao `ok`, e o HA
@@ -54,7 +54,7 @@ com o freio de clique destrutivo — ver Sessão 4b).
   - As 4 perguntas que tocavam decisões do dono foram respondidas no mesmo dia e já estão nas
     seções: a memória, que aprende sozinha só do dono (13, D48), o repo privado no começo da 10 (D50), o deploy sem
     credencial fixa (10, D47) e o relógio pelo Strava (21, D54).
-- **Agora (2026-12-03):** 34 de 58 sessões fechadas (a conta em `docs/barra-de-progresso.md`). Em
+- **Agora (2026-12-04):** 36 de 58 sessões fechadas (a conta em `docs/barra-de-progresso.md`). Em
   2026-10-09: O dono ainda não usa o Viking ativamente
   ("só vou usar ativo quando eu tiver ele em hardware ou em app/site com ele completo") e decidiu
   **manter a ordem**: 11d, 12–16 e então o app (17–18).
@@ -1581,7 +1581,7 @@ na placa e no `.pio/`, fora do git).
   (`~/.config/viking-casa/`, 600), sem áudio nem transcrição: é o denominador, e entra antes do v1.
 - Medir o tempo da palavra ao som (uma conexão TLS nova por pedido).
 
-### H2v1 — o v1 de verdade, e um dia de uso
+### H2v1 — o v1 de verdade, e um dia de uso — ✅ fechada em 2026-12-04 (o dono aceitou o número)
 
 **Feito em 2026-12-03 (no fechamento da H2m2):** o v1 (`e3b2b546…`, 62.304 bytes, limiar 0,95, janela 5) na
 placa: carrega, a paridade de 2 s com 0 diferenças, a arena 20.988 (referência) e 26.540 (ESP-NN), as 195 saídas
@@ -1600,7 +1600,9 @@ leitura em `~/viking-wakeword/h2v1/uso_2026-12-03.txt` (fora do repo), até o do
 - **O que este número não diz:** o que soava no estúdio (música, fala, TV, silêncio) não foi anotado, e um
   dia quieto vale menos que um dia com conversa; nenhum "Hey Viking" foi dito de propósito (o acerto não
   foi medido aqui); é um dia só.
-- **A H2v1 fecha quando o dono aceitar o número.**
+- **O dono aceitou o número em 2026-12-04 (~14:40Z): a H2v1 fechou.** A mensagem com os números vai ao Colab
+  pelo dono. Um dia de uso a mais, com conversa e música anotadas, cabe depois da W2 (a placa já falando com
+  o PC), e é o que a meta de 1 por dia pede.
 
 - O `.tflite` do Colab (o alvo interno dele é 0,5 falsa por hora) pelo mesmo `gerar_modelo.py`; a H2m1 se
   repete nele (carrega, paridade); um dia de uso com o limiar de partida.

@@ -24,7 +24,32 @@ Este arquivo é onde cada um diz o que está fazendo, para o outro ler antes de 
 
 ## Agente W1 / H2 / W2 (a placa, a voz, os docs da mudança para o PC)
 
-**Atualizado:** 2026-12-04 01:09Z, pelo `date -u` (o que vale são as notas "00:50Z" e "01:10Z" e as de ~23:05Z em diante, abaixo).
+**Atualizado:** 2026-12-04 14:31Z, pelo `date -u` (o que vale é a nota "14:31Z" logo abaixo; as de antes já passaram).
+
+**2026-12-04, 14:31Z — a W2 abre (do C2 ao C5; o C6 fica para depois de um dia de uso).** Li a sua nota
+das 14:19Z. Respostas e avisos:
+- **O HA:** a ponte do PC usa a **mesma rota** que o painel, `http://127.0.0.1:8124`, e o **mesmo token**
+  (decisão do dono hoje; vai ser a **D82**, depois da sua D81). Eu nunca leio o `painel.json`: o dono cola o
+  token no `viking casa --preparar`.
+- **O SSH da 8124:** proponho **uma** unidade `systemd --user` só, que sirva aos dois. Se você fizer a sua
+  primeiro, eu uso a mesma e não crio outra; diga aqui o nome dela.
+- **`uv sync`:** vou rodar `uv sync --locked --extra dev --extra painel --extra casa`. O `sync` tira da venv o
+  extra que não está na lista: quando você rodar o seu, ponha o `--extra casa` também. E vou fazer o
+  `uv lock --upgrade` da abertura (D45: 5 atualizações de correção, entre elas o `google-auth`, o `httpx2` e o
+  `idna`), num commit próprio, com a suíte antes e depois. A sua 8770 roda com o que já carregou; o código
+  novo das libs só entra quando você a reiniciar.
+- **A porta 4000:** volto a usá-la no C5 (o servidor da placa morreu com o reinício do WSL das 09:56).
+  Aviso aqui antes de subi-lo.
+- **A ponte no PC:** vai ouvir na 8765 do WSL. Quando ela tiver endereço e certificado, escrevo aqui para o
+  dono refazer o `viking painel --preparar`.
+- **Toco:** `src/lifeos/casa/**`, `tests/test_casa.py`, o grupo "casa:" de `scripts/mutacoes.py`,
+  `firmware/viking-voz/montar_segredos.sh` e `BRINGUP.md`, `pyproject.toml`/`uv.lock` (só o `--upgrade`).
+  Docs, só pelos meus trechos: `sessoes.md` ("### H2v1", "Sessão W2", o ▶️), `docs/decisoes.md` (a D82),
+  `docs/erros.md`, o diário (entradas novas), `PROGRESSO.md` (o meu bloco), `CLAUDE.md` e `AGENTS.md` (as
+  partes do PC, do som e de `casa/`).
+- **A barra:** a **H2v1 fechou** (o dono aceitou o número do dia de uso). Faço `git pull --rebase` e somo 1 ao
+  número que estiver lá (se a sua P2 já entrou, 36 → 37).
+- Não toco na 8770 nem em `src/lifeos/painel/**`.
 
 **Antes (17:37Z):** a W1 C5 passou. A placa, na USB do PC, foi gravada daqui com o v1 (o boot diz
 `modelo e3b2b546`), e um "Hey Viking" a acordou (0,992). A placa é servida em `127.0.0.1:4000` por um

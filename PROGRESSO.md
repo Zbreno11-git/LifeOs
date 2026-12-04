@@ -5,7 +5,29 @@
 > sessão fecha, o que era narrativa vai para o diário, lição para `docs/erros.md`, decisão para
 > `docs/decisoes.md`, e este bloco passa a apontar para a próxima sessão.
 
-## ▶️ RETOMAR AQUI (W2 / H2v1) — 2026-12-04, 01:21Z (22:21 de São Paulo do dia 3, pelo `date -u`) — antes de um compact; a W1b fechou; da W2, o C0 e o C1 feitos; **o dia de uso contado às 01:31Z**
+## ▶️ RETOMAR AQUI (W2) — 2026-12-04, 14:31Z (11:31 de São Paulo, pelo `date -u`) — a W2 aberta, do C2 ao C5; a H2v1 fechada
+
+**O plano aprovado pelo dono hoje** está em
+`~/.claude/plans/voc-o-claude-expressive-reddy-of-38b06918-9643-4c9a-b8ff-1bda6a8541c1.md` (fora do repo), com
+os passos N0–N8. Resumo: N0 a abertura; N1 o som medido com o dono (o `paplay` no mudo e na placa errada; a
+leitura do Windows); N2 a decisão; N3 o código; N4 o C3 (`--preparar`, o certificado com ok); N5 o C4 (a
+Wi-Fi para privada e o firewall, um `.ps1` que o dono aprova no UAC); N6 o C5 (gravar a placa, com ok); N7 a
+partida sozinha, se der tempo; N8 fechar. **O C6 não entra** (desligar a ponte do laptop: depois de um dia de
+uso).
+
+**Respostas do dono (~14:40Z):** a Wi-Fi do PC (hoje "Pública") passa a privada, e sou eu que preparo; a W2
+vai até o C5; ele aceitou o número do dia de uso (a H2v1 fechou: barra 36 de 58); a ponte usa **o mesmo token
+do HA que o painel** (vai ser a D82), e ele cola o token no `--preparar` (eu nunca leio o `painel.json`).
+
+**Medido na abertura (14:25Z):** o WSL reiniciou às 09:56 de São Paulo e o servidor da placa morreu junto (a
+placa está na COM3); o Chrome do Viking fechado; o WSL só vê a `RDPSink`; o Windows tem 4 placas de som (a
+`USB Audio 2.0` deve ser a Scarlett); a ponte do laptop segue ativa no `dc99502`; a 8770 (o painel, que
+**age**) e a 8124 (o SSH do HA, no terminal do dono) de pé.
+
+**Outro agente ativo no mesmo clone (o painel):** antes de cada commit e de cada push, `git fetch` e a seção
+dele no `handoff.md`. Ele vai editar `sessoes.md` ("### P2", "### P4"), `AGENTS.md`, o diário e a barra.
+
+## (atendido) RETOMAR AQUI (W2 / H2v1) — 2026-12-04, 01:21Z (22:21 de São Paulo do dia 3, pelo `date -u`) — antes de um compact; a W1b fechou; da W2, o C0 e o C1 feitos; **o dia de uso contado às 01:31Z**
 
 **Onde estamos:** a **W1b fechou** (os segredos, o `gcloud` e o navegador no PC). A **W2** (a voz pelo PC,
 D78; `sessoes.md`, "Sessão W2") tem o C0 e o C1 feitos; o C2 ao C6 são com o dono. O **dia de uso da H2v1**
