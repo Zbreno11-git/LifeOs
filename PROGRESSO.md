@@ -5,27 +5,104 @@
 > sessão fecha, o que era narrativa vai para o diário, lição para `docs/erros.md`, decisão para
 > `docs/decisoes.md`, e este bloco passa a apontar para a próxima sessão.
 
-## ▶️ RETOMAR AQUI (W2) — 2026-12-04, 14:31Z (11:31 de São Paulo, pelo `date -u`) — a W2 aberta, do C2 ao C5; a H2v1 fechada
+## ▶️ RETOMAR AQUI (W2) — 2026-12-04, 15:07Z (12:07 de São Paulo, pelo `date -u`) — antes de um compact; a W2 com o C2 medido e o código dele feito (N0–N3 do plano); o próximo é o C3 (N4), com o dono
 
-**O plano aprovado pelo dono hoje** está em
-`~/.claude/plans/voc-o-claude-expressive-reddy-of-38b06918-9643-4c9a-b8ff-1bda6a8541c1.md` (fora do repo), com
-os passos N0–N8. Resumo: N0 a abertura; N1 o som medido com o dono (o `paplay` no mudo e na placa errada; a
-leitura do Windows); N2 a decisão; N3 o código; N4 o C3 (`--preparar`, o certificado com ok); N5 o C4 (a
-Wi-Fi para privada e o firewall, um `.ps1` que o dono aprova no UAC); N6 o C5 (gravar a placa, com ok); N7 a
-partida sozinha, se der tempo; N8 fechar. **O C6 não entra** (desligar a ponte do laptop: depois de um dia de
-uso).
+**Em que sessão estamos:** a **W2 — a voz pelo PC** (D78, D82; `sessoes.md`, "Sessão W2"), do C2 ao C5. **O C6
+não entra** (desligar a ponte do laptop: depois de um dia de uso; o dono, hoje). O plano aprovado hoje está em
+`~/.claude/plans/voc-o-claude-expressive-reddy-of-38b06918-9643-4c9a-b8ff-1bda6a8541c1.md` (fora do repo; passos
+N0–N8). **Feitos:** N0 (a abertura; a H2v1 fechada), N1 (o C2 medido com o dono), N2 (a decisão: a vigia),
+N3 (o código). **Faltam:** N4 (C3), N5 (C4), N6 (C5), N7 (a partida sozinha, se der tempo), N8 (fechar).
 
-**Respostas do dono (~14:40Z):** a Wi-Fi do PC (hoje "Pública") passa a privada, e sou eu que preparo; a W2
-vai até o C5; ele aceitou o número do dia de uso (a H2v1 fechou: barra 36 de 58); a ponte usa **o mesmo token
-do HA que o painel** (vai ser a D82), e ele cola o token no `--preparar` (eu nunca leio o `painel.json`).
+**Estado do repositório (15:07Z):** a árvore limpa depois do commit deste bloco; HEAD = o commit deste bloco,
+em cima do `2d3c66e` ("W2 N3: a vigia do Windows…"), que está em cima do `f7e0e2e` (checkpoint do painel). **O
+CI:** ler o do HEAD pelo SHA inteiro (`gh run list --commit $(git rev-parse HEAD)`); o `2d3c66e` tem todo o
+código. Sem `.mutacao.lock`. Portões medidos às 15:05Z: 3360 passed e 466 skipped, `ruff`, o formato, o `mypy`
+(71 arquivos) e o `uv lock --check` verdes; 12 mutações (10 novas e 2 âncoras corrigidas) mortas no teste
+esperado.
 
-**Medido na abertura (14:25Z):** o WSL reiniciou às 09:56 de São Paulo e o servidor da placa morreu junto (a
-placa está na COM3); o Chrome do Viking fechado; o WSL só vê a `RDPSink`; o Windows tem 4 placas de som (a
-`USB Audio 2.0` deve ser a Scarlett); a ponte do laptop segue ativa no `dc99502`; a 8770 (o painel, que
-**age**) e a 8124 (o SSH do HA, no terminal do dono) de pé.
+**Execuções em background:** nenhuma minha. O servidor da placa está **parado** desde o reinício do WSL
+(09:56 de São Paulo); a placa está na COM3. O Chrome do Viking está fechado. **Do painel, de propósito:** as
+unidades `viking-painel` (a 8770, que **age**) e `viking-ha-tunel` (a 8124, o SSH até o HA), no `systemd --user`
+com o linger (`bash scripts/painel_servicos.sh estado`).
 
-**Outro agente ativo no mesmo clone (o painel):** antes de cada commit e de cada push, `git fetch` e a seção
-dele no `handoff.md`. Ele vai editar `sessoes.md` ("### P2", "### P4"), `AGENTS.md`, o diário e a barra.
+**O que o C2 mediu (2026-12-04, 14:52Z–14:56Z; a tabela inteira em `sessoes.md`, "Sessão W2"):** o `paplay` do
+WSL sai de 0,02 s a 7,5 s depois de começar, sem relação com a duração (1 s, 2 s, 5 s), e sai com **0** com o
+Windows no mudo. O dono ouviu o tom e a varredura inteiros, "na hora". A leitura do Windows pelo Core Audio
+pegou o mudo posto no meio do tom (t=1,2 s), mas só lida **em paralelo** ao som. A saída trocada para outra placa
+**não foi medida** (o PC não tem outra saída boa: o dono).
+
+**O que o N3 fez (`2d3c66e`):** `som.VigiaDoWindows` (um `powershell.exe` de script fixo, `VIGIA_COMANDO`, lê a
+cada 100 ms; `abrir` espera a 1ª leitura até 10 s e a confere; `fechar(ate)` confere todas e os buracos de mais
+de 1 s), o `Tocador` espera o fim **calculado pelos bytes** (`BYTES_POR_S`, mais `CAUDA_S` = 0,5 s), `em_wsl()`,
+e `da_configuracao(nome, saida, saida_windows)` recusa o WSL sem a `saida_windows`. `config.Config.saida_windows`;
+o `--preparar` a pergunta no WSL (o padrão é o nome lido agora); o `--conferir` abre a vigia uma vez. **Ao vivo,
+sem som (15:03Z):** a vigia abriu em 0,54 s e leu 20 vezes em 2 s, o maior intervalo 0,116 s, "Speakers (Scarlett
+2i2 USB)", sem mudo, volume 88. Nos testes, `_fora_do_wsl` (autouse) fixa `som.em_wsl` falso: no PC e no CI o
+resultado é o mesmo.
+
+**Próximo passo exato (N4 = o C3, com o dono):**
+1. Dizer ao dono o que vai ser perguntado, e ele roda **no terminal dele** (o token não passa por mim):
+   `cd ~/LifeOs && source .venv/bin/activate && viking casa --preparar`. As respostas: a conta `viking-casa@…`;
+   a URL do motor (a `VIKING_NUVEM_URL` do `.env`; ele confere com `grep -c '^VIKING_NUVEM_URL=' .env`); o HA
+   `http://127.0.0.1:8124`; o token do HA = **o mesmo do painel** (D82); o interruptor de sempre; o tocador
+   `paplay`; a saída do WSL `RDPSink`; a do Windows "Scarlett 2i2". Esperado: a pasta `~/.config/viking-casa/`
+   700, os arquivos 600 (`stat -c '%a %n'`, nunca ler o conteúdo).
+2. `python scripts/nuvem.py casa-chave ~/.config/viking-casa/casa-publica.pem` (ensaio) → **ok do dono** →
+   `--executar` → `viking casa --chave-id <id>`. A chave do laptop continua valendo (o Google aceita várias).
+3. A ponte no ar no WSL, provisória (`nohup viking casa > ~/viking-casa.log 2>&1 &`; o PID pela porta:
+   `ss -ltnpH 'sport = :8765'`, nunca `pkill -f`), e `viking casa --conferir`: o HA, o motor e o som sem falha.
+4. Depois o N5 (C4): um `.ps1` de administrador que eu escrevo, o dono aprova no UAC: a Wi-Fi para **privada**
+   (`Set-NetConnectionProfile`), a regra de entrada TCP 8765 no perfil privado com `RemoteAddress LocalSubnet`, e a
+   do firewall do Hyper-V para o WSL. Do laptop: `curl -sk https://<pc>.local:8765/saude` → 401. Se o nome não
+   resolver, um IP fixo reservado no roteador (o dono) e um `--preparar` novo com `--nome <IP>`.
+5. Depois o N6 (C5): o servidor da placa de novo (o `powershell.exe` chamado do WSL, como em 2026-12-03; aviso da
+   porta 4000 no handoff), o `montar_segredos.sh` com um modo do PC (ler a pasta local, sem `ssh home-server`;
+   nada impresso), o boot log, **ok do dono** para gravar, uma fala pelos monitores, uma aprovação de ponta a
+   ponta com uma ação que se desfaz (o dono escolhe na hora), e uma com o mudo no meio (a proposta fecha).
+
+**Reler, nesta ordem:**
+1. `CLAUDE.md` (o topo e "Quando a sessão roda no PC") e `AGENTS.md` (as armadilhas: o `aplay` que sai com 0, o
+   corte da casa, a aprovação pela voz).
+2. Este bloco, e o `handoff.md` inteiro (as duas seções; o painel está ativo e pode ter escrito depois).
+3. O plano (o caminho acima), passos N4 a N8.
+4. `sessoes.md`, "Sessão W2" (a tabela do C2, a decisão, o estado); `docs/decisoes.md`, D70, D78, D79 e **D82**.
+5. `src/lifeos/casa/som.py`, `terminal.py` (`preparar`, `conferir`, `_montar`, `servir`), `ponte.py`, e
+   `firmware/viking-voz/montar_segredos.sh` e `BRINGUP.md` ("No PC") para o C5.
+6. As skills `esp32-development` (o C5), `seguranca` (o firewall, o token) e `evidencia`.
+7. A memória do Claude (`MEMORY.md`).
+
+**Decisões do dono hoje (e onde estão):** a Wi-Fi do PC passa a privada, e eu preparo ("troca você para
+privado"); a W2 vai até o C5; a H2v1 fechada ("Aceito"); o token do HA da ponte = o do painel. Todas na **D82** e
+no `sessoes.md`; a H2v1 em "### H2v1" e na barra.
+
+**Não pode ser esquecido (medido hoje):**
+- **O fim do `paplay` não é o fim do som no PC**, e o mudo do Windows passa com 0. O que protege é a vigia.
+- **O `uv sync` tira da venv todo extra fora da lista:** a venv tem quatro. O certo é
+  `uv sync --locked --extra dev --extra painel --extra casa --extra nuvem`.
+- **Nunca ler** o `painel.json`, o `~/.config/viking-casa/` de máquina nenhuma (o do PC só por `stat`), o
+  `segredos.h`, nenhum `.env`. Hoje li os nomes dos campos do `casa.json` do laptop (`docs/erros.md`, classe 1).
+- **A placa está ligada e ouvindo** mesmo sem o servidor: um "Hey Viking" tocado nos monitores a acordaria e
+  mandaria a fala à ponte do **laptop** (gasta Gemini). Não tocar a palavra antes do C5.
+- O painel e eu dividimos a árvore: `git fetch` e o handoff antes de cada commit e push; commit só dos meus
+  arquivos, nomeados; com mudança dele não comitada, o `pull --rebase` recusa: se o remoto não andou, o push
+  vai direto; se andou, esperar ele comitar.
+- A hora em documento sai do `date -u`. Um texto que insere antes de uma âncora não pode trazer a âncora junto
+  (duplicou a linha de estado da W2 hoje; corrigido).
+
+**Depende do dono:** colar no Colab a mensagem do dia de uso (entregue no chat hoje); o `--preparar` (o token);
+o ok do `casa-chave --executar`; o UAC do C4; o ok de gravar a placa; estar no estúdio para ouvir o C5.
+
+**Riscos:** subir o certificado e gravar a placa (com ok); a 8770 do painel **age** (nenhum teste meu nela); o
+laptop não muda (nem `git pull`, nem reiniciar a ponte); nenhuma aprovação pela voz fora do teste do C5.
+
+**Antes de confiar neste bloco, confira:**
+- `git status` limpo; HEAD = `origin/master` (o commit deste bloco, ou mais novo do painel); o CI pelo SHA;
+- `ls .mutacao.lock` não existe;
+- `python -m pytest -q tests/test_casa.py` → 123 passed;
+- `powershell.exe` com `Get-CimInstance Win32_Process` e `rfc2217` → 0 (o servidor parado, como deixado);
+- `bash scripts/chrome_viking.sh estado` → não responde (fechado);
+- `ls ~/.config/viking-casa` → não existe (o C3 ainda não rodou), ou, se o dono já rodou, `stat` 700/600;
+- o `handoff.md`: o que o painel escreveu depois de 15:07Z.
 
 ## (atendido) RETOMAR AQUI (W2 / H2v1) — 2026-12-04, 01:21Z (22:21 de São Paulo do dia 3, pelo `date -u`) — antes de um compact; a W1b fechou; da W2, o C0 e o C1 feitos; **o dia de uso contado às 01:31Z**
 

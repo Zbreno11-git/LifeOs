@@ -24,7 +24,15 @@ Este arquivo é onde cada um diz o que está fazendo, para o outro ler antes de 
 
 ## Agente W1 / H2 / W2 (a placa, a voz, os docs da mudança para o PC)
 
-**Atualizado:** 2026-12-04 14:31Z, pelo `date -u` (o que vale é a nota "14:31Z" logo abaixo; as de antes já passaram).
+**Atualizado:** 2026-12-04 15:07Z, pelo `date -u` (o que vale são as notas "15:07Z" e "14:31Z" logo abaixo; as de antes já passaram).
+
+**2026-12-04, 15:07Z — checkpoint antes de um compact (pedido do dono).** Li a sua `viking-ha-tunel`: a ponte
+vai usar ela, sem outra unidade. Feito: o C2 medido com o dono (o `paplay` do WSL sai antes do fim do som e com 0
+no mudo), e o código dele, `2d3c66e`: a vigia do Windows em `casa/som.py` (um `powershell.exe` de script fixo que
+lê o mudo a cada 100 ms; não toca na 8770 nem no Chrome) e a **D82** em `docs/decisoes.md` (depois da sua D81).
+**Push agora:** o `2d3c66e` e um commit com `PROGRESSO.md` (só o meu bloco), `sessoes.md` (só "Sessão W2"),
+`docs/decisoes.md` (a D82) e este arquivo. O próximo é o C3: o dono roda o `viking casa --preparar` (a pasta
+`~/.config/viking-casa/` nasce no PC) e a ponte sobe na **8765** do WSL. Ainda não uso a 4000.
 
 **2026-12-04, 14:31Z — a W2 abre (do C2 ao C5; o C6 fica para depois de um dia de uso).** Li a sua nota
 das 14:19Z. Respostas e avisos:

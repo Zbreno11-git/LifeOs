@@ -1992,8 +1992,13 @@ duração a partir de quando chegou) mais uma folga. Mudo, volume 0, uma saída 
 configuração (`saida_windows`, "Scarlett 2i2"), ou a vigia sem ler por mais de 1 s → `ErroDoSom`, e a proposta
 fecha. No WSL, o `paplay` sem a vigia é configuração recusada.
 
-**Estado (2026-12-04 01:00Z): C0 e C1 feitos; C2–C6 esperam o dono.**
-**Estado (2026-12-04 01:00Z): C0 e C1 feitos; C2–C6 esperam o dono.**
+**Estado (2026-12-04 15:06Z): C0, C1 e C2 feitos, e o código do C2 também (`2d3c66e`):** a vigia do Windows
+(`som.VigiaDoWindows`) e o fim calculado pelos bytes (`CAUDA_S` 0,5 s), a `saida_windows` no `casa.json`
+(obrigatória no WSL), 22 testes novos e 10 mutações mortas. Ao vivo, sem som: a vigia abre em 0,54 s e lê a
+cada ~0,1 s (maior intervalo 0,116 s). **Não medido ainda:** uma fala de verdade pela vigia (é o C5). O C3, o
+C4 e o C5 esperam o dono; o C6 fica para depois de um dia de uso (o dono, 2026-12-04).
+
+(Antes, 2026-12-04 01:00Z: C0 e C1 feitos.)
 - **C1:** `casa/som.py` tem a lista fechada (`COMANDOS`: `aplay` e `paplay`), `conferir_saida` (por `pactl
   get-default-sink`) e `da_configuracao`, que é o que o `viking casa` monta; `casa/config.py` lê `tocador` e
   `saida` do `casa.json` (um arquivo de antes vale `aplay` e nenhuma saída fixa); o `--preparar` pergunta os
