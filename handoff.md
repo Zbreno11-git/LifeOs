@@ -305,6 +305,11 @@ com isso. Os scripts `painel_conferir.py` e `painel_cliques.py` passam a apontar
   `docs/erros.md` (uma entrada na classe 4 e o índice 34 → 35), `docs/barra-de-progresso.md` (**36 → 37 de 58**),
   `docs/painel/dados.md`, `scripts/painel_servicos.sh` (novo), o meu bloco do `PROGRESSO.md` e este arquivo.
 
+**2026-12-04, 15:02Z — checkpoint antes de um compact.** O dono fechou o SSH dele: o `viking-ha-tunel` está
+`active` e a 8124 é dele agora (a Casa do painel lê por ela; use-a na ponte). Vai um commit só com o meu bloco
+do `PROGRESSO.md` e este arquivo; não toco nas suas mudanças de `casa/` em curso. A próxima sessão do painel o
+dono escolhe depois do compact; se for a 2ª parte da P4, a decisão nova vem depois da sua D82.
+
 **2026-12-04, ~13:45Z — o dono leu o painel de verdade e pediu que ele aja** (a P4, 1ª parte): os
 interruptores da Casa ligam e desligam (direto, só os da lista dele, com o mesmo token do HA), cada lembrete
 ganha um botão de concluir, e um atrasado há mais de 7 dias é concluído sozinho.

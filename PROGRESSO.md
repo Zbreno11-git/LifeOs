@@ -173,7 +173,7 @@ O C5 da P2 é do agente do painel.
 - se a leitura morreu antes da hora: a última linha diz até onde contar; reabri-la reinicia a placa (avise
   o dono) e conta como um trecho novo.
 
-## ▶️ RETOMAR AQUI (painel) — 2026-12-04, 14:35Z (11:35 de São Paulo, pelo `date -u`) — a P2 fechada (37 de 58) e a 1ª parte da P4 feita; o painel e o túnel do HA no `systemd --user`; **a próxima é a 2ª parte da P4 (aprovar pela tela) ou a P3 depois da W2: planejar com o dono**
+## ▶️ RETOMAR AQUI (painel) — 2026-12-04, 15:02Z (12:02 de São Paulo, pelo `date -u`) — antes de um compact; a P2 fechada (37 de 58), a 1ª parte da P4 feita, o painel e o túnel do HA no `systemd --user` e de pé; **a próxima sessão do painel: o dono escolhe, depois planejar, implementar, revisar e corrigir**
 
 **Em que sessão estamos:** o painel do PC (D77), pelo Claude Code do PC (WSL). A **P2 fechou em 2026-12-04**
 com o dono (o Aparelho declarado "falta o endereço da ponte" até a W2, decisão dele às 14:19Z). A **1ª parte
@@ -193,8 +193,9 @@ O `uv sync` no PC leva `--extra dev --extra painel --extra casa` (o sync tira o 
   `~/viking-painel/painel.log`. Reiniciar: `systemctl --user restart viking-painel` (troca a ficha: a página
   aberta precisa recarregar). Nunca `pkill -f`.
 - `viking-ha-tunel`: o SSH `-L 127.0.0.1:8124:127.0.0.1:8123 home-server`, **um só para o painel e a ponte da
-  W2** (combinado no handoff). Às 14:30Z ele tentava a cada 10 s, porque o SSH do terminal do dono ainda
-  segurava a 8124: quando o dono o fechar, a unidade assume.
+  W2** (combinado no handoff). O dono fechou o SSH do terminal dele, e às 15:00Z a unidade estava `active`
+  com a 8124 escutando; o `viking painel --conferir` deu agenda ok (0 hoje), lembretes ok (**0 abertos**),
+  casa ok (1 na lista), aparelho "falta o endereço da ponte".
 - O linger está ligado: as duas sobem quando o WSL liga. **Não medido:** um reinício de verdade do WSL.
 
 **Feito e medido em 2026-12-04** (o detalhe está no diário e no "### P2"/"### P4" do `sessoes.md`):
@@ -204,14 +205,23 @@ O `uv sync` no PC leva `--extra dev --extra painel --extra casa` (o sync tira o 
   `painel_conferir.py` e `painel_cliques.py` contra o demo na 8771 com 0 problemas (os dois da P1 apontam para a
   8771 agora); a 1ª carga do painel de verdade 2,5 s e 3,0 s depois de reiniciar.
 
+**Uma pergunta aberta:** às 14:00Z sobrava uma tarefa sem prazo; às 15:00Z os lembretes abertos eram 0. A
+limpeza **não** a concluiu (o log só tem a linha das 3 de teste, e ela nunca conclui tarefa): foi um clique no
+botão de concluir, provavelmente do dono testando. Perguntar a ele; se não foi ele, investigar antes de tudo.
+
 **Próximo passo exato:**
-1. Confirmar com `bash scripts/painel_servicos.sh estado` que o `viking-ha-tunel` está `active` (o dono fechou o
-   SSH do terminal dele) e que a Casa do painel lê (`viking painel --conferir`: casa ok).
-2. Perguntar ao dono qual vem agora: a **2ª parte da P4** (aprovar pela tela, D52: o código e os dados da ação
+1. Perguntar ao dono (numa rodada só): foi ele quem concluiu a tarefa sem prazo? E qual sessão vem agora: a **2ª parte da P4** (aprovar pela tela, D52: o código e os dados da ação
    só no painel, que vira um canal do `ao_dono`; com a skill `seguranca` e as réguas de
    `tests/test_gmail_aprovacao.py`), a **P5** (os e-mails de hoje e as finanças) ou esperar a W2 para a **P3**
-   (a esfera ligada à voz). Planejar com a skill `software-build` (o formato em
-   `referencia/plano-de-sessao.md`), perguntas de produto em rodadas.
+   (a esfera ligada à voz). A recomendação: a **2ª parte da P4** (a P3 depende da W2, e a P5 lê o Gmail e gasta
+   modelo, o que pede as respostas dele sobre o que é "relevante" e o teto).
+2. Com a escolha: abrir a sessão pela skill `software-build` (o plano no formato de
+   `referencia/plano-de-sessao.md`, com checkpoints e o que prova cada um; as perguntas de produto em rodadas,
+   com recomendação), no "### P4"/"### P5" do `sessoes.md`; uma decisão nova no fim de `docs/decisoes.md`
+   (a próxima livre depois da D82 da W2), avisando no handoff antes.
+3. Implementar checkpoint por checkpoint, com testes que provam (skill `testes-que-provam`) e mutações novas no
+   grupo "painel:"; os cliques contra o demo; a revisão em duas passadas (`referencia/revisao.md`) e corrigir o
+   que ela achar; os portões; commit, push, CI pelo SHA; o ao vivo com o dono por último.
 
 **Não pode ser esquecido:**
 - Só 127.0.0.1. Em `painel/`, **só o `acoes.py` escreve** (a régua de `tests/test_painel_real.py`). O endereço e
@@ -225,7 +235,7 @@ O `uv sync` no PC leva `--extra dev --extra painel --extra casa` (o sync tira o 
   `curl` em porta local sempre com `-m 3`. As horas pelo `date -u`.
 - Uma mudança de front se prova também num navegador que já tinha a versão anterior (`docs/erros.md`, classe 4).
 
-**Depende do dono:** fechar o SSH do terminal dele (a unidade assume a 8124); escolher a próxima sessão do painel.
+**Depende do dono:** dizer se concluiu a tarefa; escolher a próxima sessão do painel; o ao vivo de cada uma.
 
 **Antes de confiar neste bloco, confira:**
 - `git status` sem mudança minha; HEAD igual ao `origin/master` (o commit deste bloco, ou mais novo do outro
