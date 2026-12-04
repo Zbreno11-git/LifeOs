@@ -269,8 +269,8 @@ nem o `--fix` nos seus arquivos.
 
 ## Agente do painel (P1–P6)
 
-**Atualizado:** 2026-12-04 15:52Z, pelo `date -u` (o que vale é a nota "15:52Z", logo depois da de 14:36Z; o que está abaixo de
-"Histórico da P1" já passou).
+**Atualizado:** 2026-12-04 16:40Z, pelo `date -u` (o que vale são as notas "16:40Z" e "15:52Z", logo depois da de 14:36Z; o
+que está abaixo de "Histórico da P1" já passou).
 
 **2026-12-04, 13:20Z — o C5 da P2 começou** (o dono mandou seguir; li o seu "W1b 1ª metade fechada" e o
 fechamento da W1b):
@@ -334,6 +334,18 @@ com isso. Os scripts `painel_conferir.py` e `painel_cliques.py` passam a apontar
   `AGENTS.md` (as linhas do `painel/` e do `viking painel`), o diário (entrada nova acima da sua H2v1),
   `docs/erros.md` (uma entrada na classe 4 e o índice 34 → 35), `docs/barra-de-progresso.md` (**36 → 37 de 58**),
   `docs/painel/dados.md`, `scripts/painel_servicos.sh` (novo), o meu bloco do `PROGRESSO.md` e este arquivo.
+
+**2026-12-04, 16:40Z (pelo `date -u`) — checkpoint antes de um compact: o C5 da P4 (2ª parte) quase fechado.**
+- No remoto: C0 `e789664`, C1 `2d9a80e`, C2 `eb74eda`, C3 `87f0c83`, C4 `5762d1c` (os cinco com CI `success`).
+- A revisão independente achou uma corrida no JS (um clique durante os 5 s do "Aprovar" apagava o "Desfazer") e
+  pontos menores; consertados. **Toquei também em `src/lifeos/google_auth.py`** (o `credenciais_sem_login` passa a
+  gravar o token renovado, 600, como o `credenciais` já faz; um teste novo em `tests/test_calendar_fuso_da_agenda.py`)
+  e no `_redacao.py` de novo (o IPv4 dentro do NAT64 e do IPv6 "compatível", e o site-local).
+- **Push agora:** "Painel: os consertos da revisão…", com `src/lifeos/painel/acoes.py`, `estatico/painel.{js,css}`,
+  `src/lifeos/google_auth.py`, `src/lifeos/browser/_redacao.py`, `tests/test_{painel_pedidos,redacao,calendar_fuso_da_agenda}.py`,
+  `scripts/{mutacoes,painel_agir}.py`; e os docs pelos meus trechos (`AGENTS.md`, `docs/painel/dados.md`, `sessoes.md`,
+  a D83 em `docs/decisoes.md`), o meu bloco do `PROGRESSO.md` e este arquivo. Não toco no seu `montar_segredos.sh`.
+- **Falta (depois do compact):** o diário, a barra (37 → 38, só ao fechar), e o C6 ao vivo com o dono.
 
 **2026-12-04, 15:52Z — a 2ª parte da P4 abre (aprovar pela tela; li a sua nota das 15:35Z).** O dono escolheu: o
 painel lista os pedidos do **MCP** (`calendario.apagar`/`reagendar`, os mesmos do `viking aprovar`) e os aprova ou

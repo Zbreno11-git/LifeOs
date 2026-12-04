@@ -250,77 +250,108 @@ O C5 da P2 é do agente do painel.
 - se a leitura morreu antes da hora: a última linha diz até onde contar; reabri-la reinicia a placa (avise
   o dono) e conta como um trecho novo.
 
-## ▶️ RETOMAR AQUI (painel) — 2026-12-04, 15:02Z (12:02 de São Paulo, pelo `date -u`) — antes de um compact; a P2 fechada (37 de 58), a 1ª parte da P4 feita, o painel e o túnel do HA no `systemd --user` e de pé; **a próxima sessão do painel: o dono escolhe, depois planejar, implementar, revisar e corrigir**
+## ▶️ RETOMAR AQUI (painel) — 2026-12-04, 16:45Z (13:45 de São Paulo, pelo `date -u`) — antes de um compact; a 2ª parte da P4 (aprovar pela tela, D83) com C0–C4 no remoto e o C5 quase fechado (a revisão feita e consertada); **falta: o diário, o C6 ao vivo com o dono, e só então a barra 37 → 38**
 
-**Em que sessão estamos:** o painel do PC (D77), pelo Claude Code do PC (WSL). A **P2 fechou em 2026-12-04**
-com o dono (o Aparelho declarado "falta o endereço da ponte" até a W2, decisão dele às 14:19Z). A **1ª parte
-da P4** (o painel age, D81) está feita, no remoto e usada pelo dono (ligou e desligou a tomada às 14:17Z). Os
-docs de fechamento estão feitos (`sessoes.md` "### P2" e "### P4", `AGENTS.md`, `docs/painel/dados.md`, o
-diário, `docs/erros.md` classe 4, a barra **37 de 58**).
+**Em que sessão estamos:** o painel do PC (D77), pelo Claude Code do PC (WSL). A **2ª parte da P4**, aberta às
+15:52Z: o painel lista os pedidos que outra app fez pelo **MCP** (`calendario.apagar`/`reagendar`, os do `viking
+aprovar`) numa faixa em cima dos resumos e os **aprova ou recusa pelo clique** (D83). O plano inteiro, com as respostas
+do dono, está em `sessoes.md`, "### P4" (a tabela C0–C6), e o plano aprovado em
+`~/.claude/plans/mensagem-do-mac-referencias-floofy-valley-of-1a675742-8012-4722-9f62-684542de554b.md`.
 
-**Outro agente no mesmo clone** (a W2, aberta às 14:31Z; ele comita aqui também). A coordenação é pelo
-`handoff.md`. Regras: commit só dos próprios arquivos, nomeados um a um; nunca `git add -A`/`.`/`-a`/`stash`/
-`reset --hard`; num arquivo com mudança dele ainda não comitada (o `handoff.md`), comitar só o meu trecho
-(`git apply --cached` de um patch só com ele); avisar no handoff antes de um push e de um doc compartilhado;
-`git pull --rebase` antes do push; CI pelo SHA; commits "Painel: …". Nada de `casa/`, `firmware/` nem da 4000.
-O `uv sync` no PC leva `--extra dev --extra painel --extra casa` (o sync tira o extra que falta).
+**As respostas do dono (2026-12-04, ~15:15Z; escritas na D83):** foi ele quem concluiu a tarefa sem prazo (nada a
+investigar); a sessão é a 2ª parte da P4; **MCP agora, a voz depois** (P3); **só o clique**; devolvida a combinação
+(uma app do PC pode aprovar o próprio pedido pela página), **"Só o clique, aceitando o risco"**. Não se reabre.
 
-**No ar, de propósito (`bash scripts/painel_servicos.sh estado`):**
-- `viking-painel` (`systemd --user`): o painel de verdade, com as ações, em 127.0.0.1:8770; o log em
-  `~/viking-painel/painel.log`. Reiniciar: `systemctl --user restart viking-painel` (troca a ficha: a página
-  aberta precisa recarregar). Nunca `pkill -f`.
-- `viking-ha-tunel`: o SSH `-L 127.0.0.1:8124:127.0.0.1:8123 home-server`, **um só para o painel e a ponte da
-  W2** (combinado no handoff). O dono fechou o SSH do terminal dele, e às 15:00Z a unidade estava `active`
-  com a 8124 escutando; o `viking painel --conferir` deu agenda ok (0 hoje), lembretes ok (**0 abertos**),
-  casa ok (1 na lista), aparelho "falta o endereço da ponte".
-- O linger está ligado: as duas sobem quando o WSL liga. **Não medido:** um reinício de verdade do WSL.
+**Outro agente no mesmo clone** (a W2; ele comita aqui também). As regras de sempre: commit só dos meus arquivos,
+nomeados um a um; num arquivo com mudança dele não comitada, só o meu trecho (`git apply --cached`); nunca `git add
+-A`/`stash`/`reset --hard`; avisar no `handoff.md` antes de push e de doc compartilhado; `git pull --rebase` antes do
+push; CI pelo SHA; commits "Painel: …". Nada de `casa/`, `firmware/` (o `montar_segredos.sh` modificado é **dele**),
+da 4000 nem da 8765. O `uv sync` no PC: `--extra dev --extra painel --extra casa --extra nuvem` (a venv tem os 4).
 
-**Feito e medido em 2026-12-04** (o detalhe está no diário e no "### P2"/"### P4" do `sessoes.md`):
-- `8c46961`: o app do dono ficou com o JS velho depois de recarregar, e o clique não fazia nada (nenhum pedido no
-  registro). O JS e o CSS agora levam a impressão do conteúdo (`?v=`), e os estáticos saem com `no-cache`.
-- 3338 passed, 466 skipped (340 do painel); 49 de 49 mutações do grupo "painel"; `painel_agir.py`,
-  `painel_conferir.py` e `painel_cliques.py` contra o demo na 8771 com 0 problemas (os dois da P1 apontam para a
-  8771 agora); a 1ª carga do painel de verdade 2,5 s e 3,0 s depois de reiniciar.
+**Checkpoints:**
+| C | O quê | Estado |
+|---|---|---|
+| C0 | handoff, plano, D83 | ✅ `e789664`, CI `success` |
+| C1 | o navegador recusa endereço local (`_redacao.endereco_local`) | ✅ `2d9a80e`, CI `success` |
+| C2 | ler os pedidos, a faixa, o código fora da página | ✅ `eb74eda`, CI `success` |
+| C3 | `acoes.aprovar`/`recusar`, `POST /acao/pedido`, as réguas | ✅ `87f0c83`, CI `success` |
+| C4 | o front (Aprovar com Desfazer 5 s, Recusar), os 4 scripts de navegador | ✅ `5762d1c`, CI `success` |
+| C5 | revisão em duas passadas + consertos, mutações, portões, docs | 🔵 os consertos e os docs no commit deste bloco; falta o diário |
+| C6 | ao vivo com o dono | ⬜ |
 
-**Uma pergunta aberta:** às 14:00Z sobrava uma tarefa sem prazo; às 15:00Z os lembretes abertos eram 0. A
-limpeza **não** a concluiu (o log só tem a linha das 3 de teste, e ela nunca conclui tarefa): foi um clique no
-botão de concluir, provavelmente do dono testando. Perguntar a ele; se não foi ele, investigar antes de tudo.
+**A revisão (C5), feita por um revisor independente às ~16:00Z e consertada:**
+- **Corrida no JS (real, provada):** um clique qualquer durante os 5 s do "Aprovar" trocava a faixa inteira, o
+  "Desfazer" sumia e o pedido era aprovado sem volta. Agora a faixa não se troca com clique a caminho
+  (`atualizarFaixa` espera `pendentes` vazio); depois de qualquer ação a próxima leitura troca mesmo com o HTML igual
+  (um "Aprovado" que falhou não fica); o recusado some na hora; o interruptor mostra o clique sem a troca. O
+  `painel_agir.py` ganhou o caso (em 1920 px: Aprovar 901 e um interruptor durante a espera) e **falhou contra o JS
+  do `5762d1c`** ("outro clique durante a espera apagou o Desfazer do pedido") e passa com o conserto.
+- `google_auth.credenciais_sem_login` grava o token renovado (600): antes, o executor renovava de novo do disco, e
+  uma recusa nessa 2ª vez abriria o login dentro do painel com o código já gasto.
+- `acoes._aberto` só aceita `calendario.apagar`/`reagendar` (um tipo novo do MCP não cai no reagendar); um token
+  ilegível na conferência vira "falta o login" (antes, 500); a recusa que gasta o código e não anota o motivo não diz
+  mais "continua aberto".
+- `_redacao.endereco_local`: também o IPv4 dentro do NAT64 (`64:ff9b::/96`) e do IPv6 "compatível" (`::7f00:1`), e o
+  site-local (`fec0::/10`).
+- **Ficam de fora, escritos na D83 (6):** um **nome** que aponta para endereço local (`127.0.0.1.nip.io`) passa (o
+  painel e a CDP recusam um `Host` de fora; sobram o HA e o roteador); o título do evento pode imitar o "(dia às
+  hora)"; o código se gasta por ação+código, não pelo id (só um empate no mesmo milissegundo trocaria o alvo).
+
+**Medido às 16:35Z (antes do commit deste bloco):** 3514 passed, 466 skipped; ruff, format, mypy, `uv lock --check`,
+gitleaks verdes, nenhum CRLF; `scripts/mutacoes.py painel bloqueio` **84 de 84 mortas** (uma mutação que o filtro do
+tipo mascarava foi tirada, com comentário); `painel_cliques.py`, `painel_conferir.py`, `painel_larguras.py` e
+`painel_agir.py` contra o demo na 8771 com **0 problemas**; `viking painel --conferir` de verdade: "pedidos: ok (0
+esperando aprovação)". No C4, o teste de cliques achou a palavra coberta em 1366x768/1280x720/1280x600 com a faixa:
+na tela larga a esfera agora cabe no que sobra do palco (`container-type: size` no `.palco`).
+
+**No ar, de propósito:** `viking-painel` (a 8770, o painel de verdade, **ainda com o código de antes da D83**: reiniciar
+no C6) e `viking-ha-tunel` (a 8124), no `systemd --user`. **Abertos para teste, a fechar se não forem usados:** o demo
+na 8771 (`viking painel --demo --porta 8771`, de uma tarefa da conversa: parar pelo PID da porta) e o Chrome de teste
+na 9333 (`cd /mnt/c && powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'C:\Windows\Temp\vk-cdp-para.ps1' < /dev/null`).
 
 **Próximo passo exato:**
-1. Perguntar ao dono (numa rodada só): foi ele quem concluiu a tarefa sem prazo? E qual sessão vem agora: a **2ª parte da P4** (aprovar pela tela, D52: o código e os dados da ação
-   só no painel, que vira um canal do `ao_dono`; com a skill `seguranca` e as réguas de
-   `tests/test_gmail_aprovacao.py`), a **P5** (os e-mails de hoje e as finanças) ou esperar a W2 para a **P3**
-   (a esfera ligada à voz). A recomendação: a **2ª parte da P4** (a P3 depende da W2, e a P5 lê o Gmail e gasta
-   modelo, o que pede as respostas dele sobre o que é "relevante" e o teto).
-2. Com a escolha: abrir a sessão pela skill `software-build` (o plano no formato de
-   `referencia/plano-de-sessao.md`, com checkpoints e o que prova cada um; as perguntas de produto em rodadas,
-   com recomendação), no "### P4"/"### P5" do `sessoes.md`; uma decisão nova no fim de `docs/decisoes.md`
-   (a próxima livre depois da D82 da W2), avisando no handoff antes.
-3. Implementar checkpoint por checkpoint, com testes que provam (skill `testes-que-provam`) e mutações novas no
-   grupo "painel:"; os cliques contra o demo; a revisão em duas passadas (`referencia/revisao.md`) e corrigir o
-   que ela achar; os portões; commit, push, CI pelo SHA; o ao vivo com o dono por último.
+1. Conferir (abaixo) e ler o `handoff.md` (as duas seções).
+2. O diário: uma entrada "### 2026-12-04 — Painel: a 2ª parte da P4 (aprovar pela tela, D83)" **acima** da de
+   "Painel P2 fechada…" em `docs/diario-de-bordo.md` (C0–C5 com os SHAs, a revisão e o que ela achou, os números
+   acima, o erro meu: o C4 entrou com a corrida do JS e a revisão a achou — classe a ver em `docs/erros.md`).
+3. O C6, **com o dono e o "vai" dele em cada passo** (roteiro antes, um passo por vez): `systemctl --user restart
+   viking-painel`, ele recarrega o app; ele cria um evento de teste; eu peço o reagendamento pelo MCP (um script com o
+   cliente do FastMCP chamando a tool de reagendar do `viking mcp-server`, só leitura até ele aprovar); a faixa aparece
+   **sem código**; ele aprova → o evento muda uma vez; um 2º pedido (apagar o mesmo evento de teste), ele **recusa** → o
+   evento fica; `viking registro` mostra o reagendar com origem `mcp`.
+4. Fechar: `sessoes.md` (C5/C6 ✅ e "a 2ª parte ✅ feita"), a barra `docs/barra-de-progresso.md` **37 → 38** (depois
+   do `git pull --rebase`, somando do que estiver lá), este bloco, o handoff; commit, push, CI pelo SHA; resumo ao dono
+   (lembrar: a ponte já está no PC na 8765, e ele pode refazer o `viking painel --preparar` para encher o Aparelho).
+
+**Reler, nesta ordem:** `CLAUDE.md`/`AGENTS.md` (as linhas do painel e do navegador já dizem a D83); este bloco; o
+`handoff.md`; `sessoes.md` "### P4"; a D83 em `docs/decisoes.md`; a memória `painel-do-pc.md` e
+`testes-com-o-dono-no-hardware.md`; `src/lifeos/painel/acoes.py` (aprovar/recusar) e `tests/test_painel_pedidos.py`;
+`src/lifeos/mcp_server/server.py` (as tools de pedir) antes de escrever o script do C6.
 
 **Não pode ser esquecido:**
-- Só 127.0.0.1. Em `painel/`, **só o `acoes.py` escreve** (a régua de `tests/test_painel_real.py`). O endereço e
-  o token do HA nunca vão ao repo, ao handoff, ao log nem à tela; o `painel.json` nunca se imprime (para ver um
-  campo, `config.carregar` e imprimir só booleanos). Nos testes, os endereços são `*.exemplo`. A ficha da
-  página também não se imprime.
-- Os cliques de teste rodam **contra o demo** (`--demo --porta 8771`): nunca contra a 8770.
-- O painel nunca abre a porta 4000 nem lê `~/.config/viking-casa/`.
-- Neste shell não há `python` nem `node`: é `.venv/bin/python`; o Playwright é `~/viking-painel/venv/bin/python`,
-  só pelo Chrome do Windows (CDP 9333, perfil `vk-cdp`, `C:\Windows\Temp\vk-cdp-sobe.ps1`/`-para.ps1`).
-  `curl` em porta local sempre com `-m 3`. As horas pelo `date -u`.
-- Uma mudança de front se prova também num navegador que já tinha a versão anterior (`docs/erros.md`, classe 4).
+- O código de aprovação **nunca** vai à página, ao JSON, ao log, à tela nem a mim: no C6, não ler `confirmacoes` com
+  `codigo`, não imprimir o retorno do MCP sem olhar (o MCP só registra o pedido; o código só em `viking aprovar`).
+- Só 127.0.0.1. Em `painel/`, só o `acoes.py` escreve. O endereço e o token do HA nunca no repo, no handoff, no log nem
+  na tela; o `painel.json` e a ficha da página nunca se imprimem.
+- Os cliques de teste **só contra o demo** (8771); a 8770 só no C6, pelo dono.
+- Sem `python`/`node` no shell: `.venv/bin/python`; Playwright em `~/viking-painel/venv/bin/python` pelo Chrome do
+  Windows (CDP 9333). `curl -m 3`. O `sleep` do shell é bloqueado: `python3 -c 'import time; time.sleep(N)'`. As
+  horas pelo `date -u`. Mutações **nunca** com `timeout` e sem editar código enquanto rodam (a rodada reescreve o disco).
+- Uma mudança de front se prova num navegador que já tinha a versão anterior (classe 4): feito no C4 e de novo no
+  conserto (o JS velho servido de uma worktree temporária, já removida).
 
-**Depende do dono:** dizer se concluiu a tarefa; escolher a próxima sessão do painel; o ao vivo de cada uma.
+**Depende do dono:** o C6 inteiro (o evento de teste, o "vai" de cada passo, aprovar e recusar).
+
+**Riscos do próximo passo:** aprovar **muda a agenda de verdade**: só o evento de teste que o dono criar, e só
+reagendar; o "apagar" do C6 é para ele **recusar**.
 
 **Antes de confiar neste bloco, confira:**
-- `git status` sem mudança minha; HEAD igual ao `origin/master` (o commit deste bloco, ou mais novo do outro
-  agente), com `gh run list --commit <sha>` em `success`;
-- `.venv/bin/python -m pytest -q tests/test_painel_*.py` → 340 passed;
+- `git status` sem mudança minha (o `firmware/viking-voz/montar_segredos.sh` é da W2); HEAD igual ao `origin/master`
+  (o commit deste bloco, ou mais novo do outro agente), com `gh run list --commit <sha>` em `success`;
+- `.venv/bin/python -m pytest -q tests/test_painel_*.py` → 416 passed;
 - `bash scripts/painel_servicos.sh estado` → as duas unidades `active`, a 8124 escuta, a 8770 dá 200;
 - `stat -c '%a' ~/.config/viking-painel ~/.config/viking-painel/painel.json` → 700 e 600;
-- a seção do outro agente no `handoff.md` lida (a ponte já tem endereço no PC? a rota do HA mudou?).
+- o demo na 8771 e o Chrome na 9333 ainda de pé? (`ss -ltnp | grep -E ':8771|:9333'`).
 
 ## (atendido) RETOMAR AQUI — 2026-12-03, ~15:50Z (12:50 de São Paulo) — o painel do PC: a P0 fechou, a P1 é a próxima
 

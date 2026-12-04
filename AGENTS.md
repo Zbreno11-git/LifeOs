@@ -59,7 +59,8 @@ a auditoria que saiu dele estão em `docs/historico/` (entregues e respondidos; 
   - `nao_confiavel.py` — o bloco delimitado de conteúdo de terceiros (página, e-mail, resultado
     de busca) para o modelo
   - `aprovacoes.py` — os tipos de ação que se aprovam com código (só dados: ação, janela do
-    desfazer, se aprova no chat ou só em `viking aprovar`); quem executa é o laço do chat ou a CLI
+    desfazer, se aprova no chat ou só em `viking aprovar`); quem executa é o laço do chat, a CLI ou,
+    para os do MCP, o clique no painel do PC (D83)
   - `registro.py` — registro de ações (30 dias): todo efeito externo passa por `with
     registro.acao(...)`, com estados feita/falhou/incerta e a cópia para desfazer; a API pública
     e as regras moram aqui, e o store atrás de `registro_interface.Registro` (Sessão 10b):
@@ -221,11 +222,15 @@ a auditoria que saiu dele estão em `docs/historico/` (entregues e respondidos; 
     painel **age**, só pelo clique do dono: `acoes.py` liga e desliga um aparelho da lista fechada (nunca o
     interruptor da voz) e conclui um lembrete, e `ComLimpeza` conclui sozinha um lembrete atrasado há mais
     de 7 dias; as duas rotas `POST /acao/casa` e `/acao/lembrete` passam pela `_guarda` do `servidor.py`
-    (a `Origin` do próprio painel, JSON e a ficha do processo). O painel não é tool: o modelo não alcança
-    nada dali. `scripts/painel_servicos.sh instalar` faz o painel e o túnel SSH do HA (`127.0.0.1:8124`, o
+    (a `Origin` do próprio painel, JSON e a ficha do processo). Desde a 2ª parte da P4 (D83), a faixa
+    dos pedidos do MCP (`calendario.apagar`/`reagendar`, de `confirmacao.abertas`) em cima dos resumos, e
+    `POST /acao/pedido` aprova pelo mesmo `executar_aprovado` do `viking aprovar` ou recusa só aquele: a
+    página conhece só o id da proposta, e o código **nunca sai do processo** (`acoes.py` o acha entre os
+    abertos na hora; `tests/test_painel_pedidos.py` com um sentinela). O painel não é tool: o modelo não
+    alcança nada dali. `scripts/painel_servicos.sh instalar` faz o painel e o túnel SSH do HA (`127.0.0.1:8124`, o
     mesmo da ponte da W2) voltarem sozinhos pelo `systemd --user`
   - `mcp_server/` — servidor MCP próprio do Viking (calendário + lembretes como tools). Apagar e
-    reagendar só **pedem**: o dono aprova em `viking aprovar` (D36)
+    reagendar só **pedem**: o dono aprova em `viking aprovar` (D36) ou no painel do PC (D83)
   - `nuvem/` — a nuvem (Sessão 10, D58): `motor.py` é o serviço no Cloud Run (Starlette), fechado
     pelo IAM e, na primeira instrução de toda rota, pela verificação do token (assinatura,
     audience, e o e-mail na lista **daquela rota**, `QUEM_FALA`: o `viking-cli@` no chat e nos
@@ -530,7 +535,10 @@ hardware (pausado, como estava): `docs/arquitetura/wristband-hardware-pausado.md
   (`_redacao.esquema_permitido`): `file:` do Mac iria aos modelos. `VIKING_BROWSER_BLOQUEADOS`
   acrescenta domínios e
   `VIKING_BROWSER_LIBERADOS` remove entradas exatas da lista (ambos separados por vírgula).
-  O que sai para OpenRouter/Gemini e o que é redigido: `docs/fontes/jev-typesafe.md`, seção
+  Desde a D83, **endereço local** também (`_redacao.endereco_local`: `localhost`, `*.localhost`, IP de
+  loopback, privado, link-local, não especificado ou CGNAT, as formas antigas do IPv4 lidas como o Chrome
+  as lê, e o IPv4 dentro do IPv6), no início e a cada passo, e ele **não se libera** por lista: o
+  navegador alcançaria o painel, o HA, a ponte e a CDP. O que sai para OpenRouter/Gemini e o que é redigido: `docs/fontes/jev-typesafe.md`, seção
   "Egress e redação".
 - As chaves do **Jev** (`OPENROUTER_API_KEY`, `TEXT_MODEL_*`) ficam no `.env` do próprio clone do
   Jev, não no do Viking — o Viking só guarda o ponteiro `VIKING_JEV_DIR`. Não duplicar a chave nos
@@ -765,7 +773,8 @@ se repete. O erro cru do Google traz o número do projeto OAuth: use `_descrever
 
 **O stdout do servidor MCP é o protocolo.** Um `print` em `mcp_server/server.py` corromperia o
 JSON-RPC, e um código de aprovação impresso ali chegaria ao app que chamou. Por isso o MCP só
-registra pedidos, o código aparece só em `viking aprovar` (que exige terminal interativo) e
+registra pedidos, o código aparece só em `viking aprovar` (que exige terminal interativo; o painel
+aprova pelo clique sem nunca mostrar o código, D83) e
 `tests/test_mcp_aprovacao.py` proíbe `print`, `consumir` e `executar_aprovado` no servidor. A
 origem das ações (`registro.ORIGEM`) é marcada **por chamada** (`_pelo_mcp()`): o FastMCP roda cada
 tool num contexto copiado.

@@ -1,9 +1,10 @@
-# O painel do Viking no PC — os dados de verdade (P2) e o que ele faz (P4, 1ª parte)
+# O painel do Viking no PC — os dados de verdade (P2) e o que ele faz (P4)
 
 Desde a P2 (D77, D79), `viking painel` sem `--demo` mostra os dados do dono. Desde a 1ª parte da P4 (D81,
 2026-12-04) ele também **age**, só pelo clique do dono: liga e desliga as luzes e tomadas da lista e conclui
-um lembrete. Tudo o que escreve mora em `src/lifeos/painel/acoes.py`; os outros módulos de `painel/` só
-leem (uma régua lê o código: `tests/test_painel_real.py`). Aprovar pela tela (D52) é a 2ª parte da P4.
+um lembrete. Desde a 2ª parte (D83, 2026-12-04) ele aprova ou recusa os pedidos que outra app fez pelo MCP
+do Viking. Tudo o que escreve mora em `src/lifeos/painel/acoes.py`; os outros módulos de `painel/` só
+leem (uma régua lê o código: `tests/test_painel_real.py`).
 
 ## De onde vem cada seção
 
@@ -14,6 +15,7 @@ leem (uma régua lê o código: `tests/test_painel_real.py`). Aprovar pela tela 
 | Casa | o Home Assistant: só as luzes e tomadas que o dono marcou, uma por pedido | 30 s | "falta configurar: viking painel --preparar", ou o motivo do HA |
 | Aparelho | a ponte de casa (`GET /saude`, sem token) e o interruptor `input_boolean.viking_voz` do HA | 30 s | "falta o endereço da ponte…", ou "sem resposta do interruptor da voz" |
 | Esfera (a voz) | sai do Aparelho já lido: "Pronto" com a ponte de pé e o interruptor ligado, "Desligado" quando não | — | "Sem sinal da voz" |
+| Pedidos (D83) | as propostas abertas do MCP (`calendario.apagar` e `calendario.reagendar`) na tabela `confirmacoes` do `viking.db` deste PC; a faixa só aparece com algum | 20 s | "os pedidos de aprovação não abriram", ou "um pedido de aprovação veio num formato inesperado" |
 
 Até a P3 a esfera nunca diz "ouvindo", "pensando" ou "falando": não há estado de verdade para ler.
 
@@ -38,19 +40,27 @@ O dono escolheu usar o token do usuário de sempre dele, que no HA vale como adm
 
 A lista inteira de luzes e tomadas do HA é lida **só** no `viking painel --preparar`, no terminal do dono.
 
-## O que o painel faz (D81)
+## O que o painel faz (D81, D83)
 
 | No painel | O que acontece | O que protege |
 |---|---|---|
 | Clicar no interruptor de um aparelho da Casa | liga ou desliga na hora, sem confirmar (escolha do dono) | só um id da lista do `painel.json`, **nunca** o interruptor da voz (é do Aparelho); conferido antes da rede; o HA demorou mais de 5 s → "não sei se o aparelho mudou"; cada clique vai ao registro de ações (`viking registro`, origem `painel`) |
 | O botão de concluir de um lembrete | o lembrete some, e o "Desfazer" fica 5 s na tela antes de o pedido sair | só um id no formato UUID; o mesmo `POST /lembretes/concluir` do motor que o `viking lembretes` usa |
 | Nada (sozinho) | um lembrete atrasado há mais de 7 dias é concluído e sai da lista | nunca uma tarefa (sem prazo); até 20 por leitura; o que falhar continua na lista |
+| "Aprovar" num pedido (D83) | o pedido some e o "Desfazer" fica 5 s; depois o painel executa pelo mesmo `executar_aprovado` do `viking aprovar` (gasta o código uma vez, relê o evento e recusa se ele mudou), com a origem `mcp` no registro | o **código nunca sai do processo do painel**: a página só conhece o id da proposta, e o código é achado na hora entre os abertos; um id fora da lista (ou de uma proposta do chat) é recusado antes de tocar no código; sem o login da agenda neste PC, nada é feito; o Google falhou depois de enviar → "não sei se o evento mudou" |
+| "Recusar" num pedido | fecha **só** aquele pedido, na hora, e o registra como recusado | o mesmo id conferido; os outros pedidos continuam abertos |
 
-As duas rotas de ação (`POST /acao/casa` e `/acao/lembrete`) só aceitam um pedido da página deste painel:
-a `Origin` tem de ser a dele, o corpo JSON, e o cabeçalho `X-Viking-Ficha` tem de trazer o segredo que o
+**O risco que o dono aceitou (D83):** uma app do PC que fala com o MCP do Viking e também alcança a página
+do painel pode aprovar o próprio pedido. O `viking aprovar` continua exigindo um terminal. A D83 diz o que
+reabre isso.
+
+As rotas de ação (`POST /acao/casa`, `/acao/lembrete` e `/acao/pedido`) só aceitam um pedido da página
+deste painel: a `Origin` tem de ser a dele, o corpo JSON, e o cabeçalho `X-Viking-Ficha` tem de trazer o segredo que o
 processo sorteou ao subir e pôs na página. Sem os três: 403 e nada acontece. Depois de reiniciar o painel,
 uma página aberta antes diz "pedido recusado: recarregue o painel". O modelo não alcança nada disso: o
-painel não é tool.
+painel não é tool. E desde a D83 o navegador do Viking (o Jev, guiado pelo modelo) recusa todo endereço
+local (`localhost`, `127.0.0.1` e as formas antigas dele, a rede de casa), no início e a cada passo, sem
+liberação por lista: uma página com injeção não o leva até a página do painel.
 
 ## Voltar sozinho
 

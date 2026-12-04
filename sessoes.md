@@ -2094,11 +2094,11 @@ no campo da ponte não se apagava (`f8d22a5`: um `-` apaga); o interruptor da vo
 
   | C | Faz | ✅ Checkpoint |
   |---|---|---|
-  | C0 | o aviso no `handoff.md`, este plano, a D83 | o diff só nos meus trechos |
-  | C1 | o navegador do Viking recusa endereço local (`_redacao.dominio_bloqueado`): achado da abertura, o Jev alcançava o painel, o HA e a ponte | a tabela de endereços nos testes; mutações "navegador:" mortas |
-  | C2 | ler os pedidos: `Fonte.pedidos()`, a faixa acima dos 4 resumos (só com pedido aberto; a falha aparece alta) | um código sentinela fora de `/`, `/faixa`, `/agora` e do log; o título escapado |
-  | C3 | agir: `acoes.aprovar`/`recusar` (só um id aberto; a agenda conferida sem login antes; cada falha um texto fixo), `POST /acao/pedido` pela `_guarda`, as réguas de quem executa | executa uma vez; o 2º dá "já usado"; recusar fecha só aquele; sem a ficha, 403 |
-  | C4 | o front (Aprovar com Desfazer por 5 s, Recusar), os cliques contra o demo, as 5 larguras | 0 problemas na 8771; o JS novo num navegador que tinha o antigo |
+  | C0 | o aviso no `handoff.md`, este plano, a D83 | o diff só nos meus trechos ✅ `e789664` |
+  | C1 | o navegador do Viking recusa endereço local (`_redacao.dominio_bloqueado`): achado da abertura, o Jev alcançava o painel, o HA e a ponte | a tabela de endereços nos testes; mutações "navegador:" mortas ✅ `2d9a80e` (6 mutações "bloqueio:") |
+  | C2 | ler os pedidos: `Fonte.pedidos()`, a faixa acima dos 4 resumos (só com pedido aberto; a falha aparece alta) | um código sentinela fora de `/`, `/faixa`, `/agora` e do log; o título escapado ✅ `eb74eda` |
+  | C3 | agir: `acoes.aprovar`/`recusar` (só um id aberto; a agenda conferida sem login antes; cada falha um texto fixo), `POST /acao/pedido` pela `_guarda`, as réguas de quem executa | executa uma vez; o 2º dá "já usado"; recusar fecha só aquele; sem a ficha, 403 ✅ `87f0c83` |
+  | C4 | o front (Aprovar com Desfazer por 5 s, Recusar), os cliques contra o demo, as 5 larguras | 0 problemas na 8771; o JS novo num navegador que tinha o antigo ✅ `5762d1c` (a esfera encolhe com a faixa na tela larga baixa) |
   | C5 | a revisão em duas passadas e os consertos, as mutações, os portões, os docs | CI do SHA `success` |
   | C6 | ao vivo com o dono: um evento de teste, um pedido pelo MCP aprovado e outro recusado | o evento mudou uma vez; a página sem código |
 
