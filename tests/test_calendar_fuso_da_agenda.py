@@ -150,6 +150,26 @@ def test_token_vencido_renova_em_silencio(tmp_path, monkeypatch):
     assert creds.token == "novo"
 
 
+def test_o_renovado_fica_gravado_e_o_proximo_leitor_nao_renova(tmp_path, monkeypatch):
+    """D83: o painel confere a agenda sem login e logo depois o executor lê o token do disco. Sem
+    gravar, ele renovaria de novo, e uma recusa nessa 2ª vez abriria o login no painel."""
+    renovacoes = []
+
+    def renova(self, _pedido):
+        renovacoes.append(1)
+        self.token = "novo"
+        self.expiry = datetime.now(UTC).replace(tzinfo=None) + timedelta(hours=1)
+
+    monkeypatch.setattr(google_auth.Credentials, "refresh", renova)
+    escopos = ["https://www.googleapis.com/auth/calendar"]
+    vencido = _token(tmp_path / "t.json", datetime.now(UTC) - timedelta(hours=1))
+    assert google_auth.credenciais_sem_login(escopos, vencido) is not None
+    assert json.loads(vencido.read_text())["token"] == "novo"
+    assert vencido.stat().st_mode & 0o777 == 0o600
+    assert google_auth.credenciais(escopos, vencido).token == "novo"
+    assert len(renovacoes) == 1
+
+
 def test_renovacao_recusada_nao_abre_login(tmp_path, monkeypatch):
     def recusa(self, _pedido):
         raise google_auth.RefreshError("revogado")

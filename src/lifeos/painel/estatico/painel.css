@@ -153,6 +153,7 @@ body[data-voz="desligado"] .palavra { color: var(--esfera-desligado); }
   padding: var(--e-2) 0; border-bottom: 1px solid var(--linha);
 }
 .itens li:last-child { border-bottom: 0; }
+.itens li[hidden] { display: none; } /* o recusado some já (D83); o flex venceria o [hidden] */
 .itens li > span:not(.switch):not(.apoio):not(.decidir) { flex: 1 1 10ch; }
 .itens li.alerta .apoio { color: var(--esfera-erro); font-weight: 700; }
 .vazio { padding-top: var(--e-3); color: var(--texto-2); }

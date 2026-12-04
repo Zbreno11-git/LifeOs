@@ -131,9 +131,10 @@
     }
   }
 
-  async function atualizarFaixa(forcar) {
-    // com um lembrete a caminho de ser concluído, a troca da faixa apagaria o "Desfazer"
-    if (pendentes.size && !forcar) return;
+  async function atualizarFaixa() {
+    // com um clique a caminho (um lembrete, um pedido aprovado), a troca da faixa apagaria o
+    // "Desfazer", e o POST sairia sem o dono poder voltar atrás: espera. O último a sair troca.
+    if (pendentes.size) return;
     try {
       const r = await fetch("/faixa", { cache: "no-store" });
       if (!r.ok) throw new Error(String(r.status));
@@ -165,6 +166,7 @@
   }
 
   async function agir(rota, corpo) {
+    let ok = false;
     try {
       const r = await fetch(rota, {
         method: "POST",
@@ -173,17 +175,29 @@
         body: JSON.stringify(corpo),
       });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok || !d.ok) avisar(`Não deu: ${d.motivo || "o painel recusou o pedido"}.`);
+      ok = r.ok && d.ok === true;
+      if (!ok) avisar(`Não deu: ${d.motivo || "o painel recusou o pedido"}.`);
     } catch {
       avisar("Não deu: sem conexão com o painel.");
     }
-    await atualizarFaixa(true);
+    // a página mudou sozinha (um item escondido, o "Aprovado"): a próxima leitura troca a faixa
+    // mesmo que o servidor devolva o mesmo HTML. Sem isto, um "Aprovado" que falhou ficava na tela.
+    delete faixa.dataset.ultimo;
+    await atualizarFaixa();
+    return ok;
   }
 
   async function acionar(botao) {
     if (botao.getAttribute("aria-busy") === "true") return;
     botao.setAttribute("aria-busy", "true");
-    await agir("/acao/casa", { id: botao.dataset.id, ligar: botao.getAttribute("aria-checked") !== "true" });
+    const ligar = botao.getAttribute("aria-checked") !== "true";
+    const ok = await agir("/acao/casa", { id: botao.dataset.id, ligar });
+    // com outro clique a caminho a faixa não foi trocada: o interruptor mostra o que ficou
+    if (ok && botao.isConnected) {
+      botao.setAttribute("aria-checked", String(ligar));
+      botao.dataset.estado = ligar ? "ligado" : "desligado";
+      botao.textContent = ligar ? "ON" : "OFF";
+    }
     // a faixa foi trocada: o foco volta ao mesmo interruptor
     const novo = [...faixa.querySelectorAll("button.switch")].find((b) => b.dataset.id === botao.dataset.id);
     botao.removeAttribute("aria-busy");
@@ -239,8 +253,11 @@
   async function recusar(botao) {
     if (botao.getAttribute("aria-busy") === "true") return;
     botao.setAttribute("aria-busy", "true");
-    await agir("/acao/pedido", { id: botao.dataset.id, aprovar: false });
+    const ok = await agir("/acao/pedido", { id: botao.dataset.id, aprovar: false });
     botao.removeAttribute("aria-busy");
+    // com outro clique a caminho a faixa não foi trocada: o recusado some já
+    const item = botao.closest("li");
+    if (ok && item) item.hidden = true;
   }
 
   faixa.addEventListener("click", (ev) => {

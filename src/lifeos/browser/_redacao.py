@@ -303,6 +303,7 @@ def esquema_permitido(url):
 # navegando até lá, sim. Nenhuma lista libera: abrir um endereço local é uma mudança de código.
 _LOCAL = "(endereço local)"
 _CGNAT = ipaddress.ip_network("100.64.0.0/10")  # a rede compartilhada (Tailscale também usa)
+_NAT64 = ipaddress.ip_network("64:ff9b::/96")
 # As partes de um IPv4 escrito do jeito antigo, que o Chrome aceita (WHATWG): decimal, octal com
 # `0` na frente, ou hexadecimal com `0x`. Regex, não `int()`: o `int` aceita `_`, `+` e espaço.
 _PARTE_DECIMAL = re.compile(r"[0-9]+")
@@ -350,8 +351,15 @@ def endereco_local(host):
         ip = _ipv4_antigo(host)
     if ip is None:
         return False
-    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
-        ip = ip.ipv4_mapped
+    if isinstance(ip, ipaddress.IPv6Address):
+        if ip.is_site_local:  # fec0::/10, obsoleto mas da rede de dentro
+            return True
+        if ip.ipv4_mapped is not None:
+            ip = ip.ipv4_mapped
+        elif ip in _NAT64 or 1 < int(ip) < 2**32:
+            # o do NAT64 (`64:ff9b::/96`) e o IPv4 "compatível" (`::7f00:1`, obsoleto) levam o IPv4
+            # nos 32 bits de baixo; `::` e `::1` ficam como estão (não especificado e loopback)
+            ip = ipaddress.IPv4Address(int(ip) & 0xFFFFFFFF)
     return (
         ip.is_loopback
         or ip.is_private

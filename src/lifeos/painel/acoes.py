@@ -38,7 +38,16 @@ from typing import Any, Protocol
 
 from lifeos.painel import config as pasta_do_painel
 from lifeos.painel.config import Config, id_valido
-from lifeos.painel.fonte import Aparelho, Compromisso, Dispositivo, Fonte, Lembrete, Pedido
+from lifeos.painel.fonte import (
+    PEDIDO_APAGAR,
+    PEDIDO_REAGENDAR,
+    Aparelho,
+    Compromisso,
+    Dispositivo,
+    Fonte,
+    Lembrete,
+    Pedido,
+)
 
 log = logging.getLogger("viking.painel")
 
@@ -172,13 +181,19 @@ class Reais:
             log.error("painel: ler os pedidos falhou: %s", type(exc).__name__)
             raise AcaoRecusada(PEDIDOS_FORA) from None
         for proposta in abertas:
-            if str(proposta.id) == ident:
+            # só as duas ações que o painel sabe executar: um tipo novo do MCP não cai no reagendar
+            if str(proposta.id) == ident and proposta.acao in (PEDIDO_APAGAR, PEDIDO_REAGENDAR):
                 return proposta
         raise AcaoRecusada(PEDIDO_FECHADO)
 
     def aprovar(self, ident: str) -> None:
         proposta = self._aberto(ident)
-        if self._executar is None or not self._agenda_pronta():
+        try:
+            pronta = self._executar is not None and self._agenda_pronta()
+        except Exception as exc:  # noqa: BLE001 - um token ilegível: nada foi gasto ainda
+            log.error("painel: conferir a agenda falhou: %s", type(exc).__name__)
+            pronta = False
+        if not pronta or self._executar is None:
             raise AcaoRecusada(AGENDA_SEM_LOGIN)
         try:
             self._executar(proposta.acao, proposta.codigo)
@@ -261,7 +276,12 @@ def de_verdade() -> Reais:
 
     def recusar_proposta(acao: str, codigo: str) -> None:
         gasto = confirmacao.consumir(acao, codigo)
-        confirmacao.registrar(gasto.id, {"feito": False, "motivo": "recusado no painel"})
+        # gasto, o pedido já está fechado: uma falha ao anotar o motivo não o reabre, e dizer
+        # "continua aberto" ao dono seria falso
+        try:
+            confirmacao.registrar(gasto.id, {"feito": False, "motivo": "recusado no painel"})
+        except Exception as exc:  # noqa: BLE001 - só a classe
+            log.error("painel: anotar a recusa falhou: %s", type(exc).__name__)
 
     return Reais(
         carregar=pasta_do_painel.carregar,

@@ -302,6 +302,76 @@ def test_um_id_que_nao_esta_aberto_nao_chega_a_gastar_codigo(reais, pedidos, mon
     assert len(_abertos_agora()) == 1
 
 
+@pytest.mark.parametrize("acao", ["aprovar", "recusar"])
+@pytest.mark.parametrize(
+    ("tipo", "dados"),
+    [("gmail.enviar", {"para": "x@exemplo"}), ("navegador.clique", {"url": "https://exemplo"})],
+)
+def test_o_id_de_uma_proposta_do_chat_aberta_e_recusado(
+    reais, pedidos, monkeypatch, acao, tipo, dados
+):
+    """A revisão da D83: listar já não mostra as do chat, mas nada provava que aprovar e recusar
+    também as recusam. Se o `_aberto` lesse todas as propostas abertas, isto cairia."""
+    from lifeos.painel.acoes import PEDIDO_FECHADO, AcaoRecusada
+
+    do_chat = confirmacao.propor(tipo, dados)
+    monkeypatch.setattr(
+        confirmacao, "consumir", lambda *a, **k: pytest.fail("gastou o código de uma do chat")
+    )
+    with pytest.raises(AcaoRecusada, match=re.escape(PEDIDO_FECHADO)):
+        getattr(reais, acao)(str(do_chat.id))
+    assert [p.id for p in confirmacao.abertas(tipo)] == [do_chat.id]
+
+
+@pytest.mark.parametrize("acao", ["aprovar", "recusar"])
+def test_um_tipo_novo_do_mcp_nao_cai_no_reagendar(acao):
+    """Um tipo que um dia entre no MCP (fora do chat) apareceria em `pedidos_abertos`; o painel só
+    sabe executar apagar e reagendar, e recusa o resto antes de tocar no código."""
+    from lifeos.painel import acoes
+
+    novo = SimpleNamespace(id=3, acao="calendario.convidar", codigo=SENTINELA)
+    feitas = acoes.Reais(
+        carregar=_sem_config,
+        http=None,
+        concluir_na_nuvem=lambda i: pytest.fail("concluiu"),
+        registrar=lambda *a: pytest.fail("registrou"),
+        pedidos_abertos=lambda: [novo],
+        agenda_pronta=lambda: True,
+        executar=lambda *a: pytest.fail("executou um tipo desconhecido"),
+        recusar_proposta=lambda *a: pytest.fail("gastou o código de um tipo desconhecido"),
+    )
+    with pytest.raises(acoes.AcaoRecusada, match=re.escape(acoes.PEDIDO_FECHADO)):
+        getattr(feitas, acao)("3")
+
+
+def test_um_token_ilegivel_na_conferencia_nao_gasta_nada(reais, pedidos, monkeypatch, caplog):
+    from lifeos.painel.acoes import AGENDA_SEM_LOGIN, AcaoRecusada
+
+    def quebra():
+        raise ValueError(f"token ilegível {SENTINELA}")
+
+    monkeypatch.setattr(calendario_service, "get_calendar_service_sem_login", quebra)
+    _pedir_apagar()
+    (aberto,) = _abertos_agora()
+    with caplog.at_level(logging.ERROR), pytest.raises(AcaoRecusada, match=AGENDA_SEM_LOGIN):
+        reais.aprovar(str(aberto.id))
+    assert pedidos["apagados"] == [] and len(_abertos_agora()) == 1
+    assert "ValueError" in caplog.text and not aparece(SENTINELA, caplog.text)
+
+
+def test_a_recusa_que_nao_anota_o_motivo_nao_diz_que_continua_aberto(reais, pedidos, monkeypatch):
+    """Gasto o código, o pedido está fechado: dizer "continua aberto" ao dono seria falso."""
+
+    def falha(*_a, **_k):
+        raise OSError("disco")
+
+    _pedir_apagar()
+    (aberto,) = _abertos_agora()
+    monkeypatch.setattr(confirmacao, "registrar", falha)
+    reais.recusar(str(aberto.id))
+    assert _abertos_agora() == [] and pedidos["apagados"] == []
+
+
 @pytest.mark.parametrize("ident", ["", "1; drop", "-1", "1.0", " 1", "１", "1" * 25, 1, None])
 @pytest.mark.parametrize("acao", ["aprovar", "recusar"])
 def test_um_id_fora_do_formato_e_recusado_antes_de_ler_os_pedidos(acao, ident):

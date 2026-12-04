@@ -357,6 +357,10 @@ def test_vizinho_legitimo_de_disfarce_nao_bloqueado(url):
         "http://169.254.169.254/latest/meta-data",
         "http://100.64.0.1/",
         "http://[::ffff:100.64.0.1]/",
+        "http://[::7f00:1]/",  # o IPv4 "compatível", obsoleto (a revisão da D83)
+        "http://[64:ff9b::7f00:1]/",  # o NAT64
+        "http://[64:ff9b::c0a8:101]/",
+        "http://[fec0::1]/",  # site-local, obsoleto
         "http://[fd00::1]/",
         "http://[fe80::1]/",
         "http://evil.com@127.0.0.1:8770/",
@@ -378,6 +382,8 @@ def test_endereco_local_bloqueado(url):
         "http://93.184.216.34/",
         "http://[2001:4860:4860::8888]/",
         "http://[::ffff:8.8.8.8]/",
+        "http://[64:ff9b::808:808]/",  # o NAT64 de um IP da internet
+        "http://[::808:808]/",
         "http://1.2.3.4.5/",
         "http://127.0.0.1_/",
         "http://+127.0.0.1/",

@@ -8,8 +8,9 @@ Pelo Chrome do Windows na porta de depuração 9333, como o `painel_conferir.py`
 1920 px: o interruptor liga e desliga pelo clique e pelo teclado; o "sem resposta" não é botão; o
 lembrete concluído mostra "Desfazer", o desfazer o devolve, e sem desfazer ele sai em ~5 s; um
 pedido recusado mostra o aviso; o console fica limpo. Desde a D83, os pedidos da demonstração: a
-faixa fica em cima dos resumos; em 390 px o "Aprovar" mostra "Desfazer", o desfazer o devolve, e sem
-desfazer ele sai em ~5 s; em 1920 px o "Recusar" o tira na hora, e sem pedido a faixa some. Saída 0 =
+faixa fica em cima dos resumos; em 390 px o "Aprovar" mostra "Desfazer", o desfazer o devolve, e o
+"Recusar" tira o outro na hora; em 1920 px, um interruptor clicado durante a espera do "Aprovar" não
+apaga o "Desfazer" (a corrida da revisão), o pedido sai em ~5 s, e sem pedido a faixa some. Saída 0 =
 tudo certo.
 """
 
@@ -60,8 +61,9 @@ def main(url: str, saida: Path) -> int:
             if page.evaluate("document.documentElement.scrollWidth") > w:
                 falta("com os pedidos, a página rola de lado")
             page.screenshot(path=str(saida / f"agir-{w}-pedidos.png"), full_page=True)
+            aprovar = "button.aprovar[data-id='901']"
+            recusar = "button.recusar[data-id='902']"
             if w < 1000:
-                aprovar = "button.aprovar[data-id='901']"
                 page.click(aprovar)
                 if not page.locator(".pedidos button.desfazer").count():
                     falta("aprovar não mostrou o Desfazer")
@@ -72,14 +74,27 @@ def main(url: str, saida: Path) -> int:
                 page.wait_for_timeout(5800)
                 if not page.locator(f"{aprovar}:visible").count():
                     falta("o Desfazer não devolveu o pedido")
+                page.click(recusar)
+                if not esperar(page, f'!document.querySelector("{recusar}:not([hidden] *)")'):
+                    falta("o pedido recusado não saiu da faixa")
+            else:
+                # a corrida da revisão da D83: outro clique durante a espera do Aprovar trocava a
+                # faixa inteira, o Desfazer sumia e o pedido era aprovado sem volta
                 page.click(aprovar)
+                page.click("details[data-chave=casa] summary")
+                sala = "button.switch[data-id='light.sala']"
+                antes = page.get_attribute(sala, "aria-checked")
+                page.click(sala)
+                outro = "false" if antes == "true" else "true"
+                if not esperar(
+                    page, f"document.querySelector(\"{sala}\").ariaChecked === '{outro}'", 3000
+                ):
+                    falta("durante a espera, o interruptor não mostrou o clique")
+                if not page.locator(".pedidos button.desfazer").count():
+                    falta("outro clique durante a espera apagou o Desfazer do pedido")
+                page.click("details[data-chave=casa] summary")
                 if not esperar(page, f'!document.querySelector("{aprovar}")'):
                     falta("o pedido aprovado não saiu da faixa")
-            else:
-                recusar = "button.recusar[data-id='902']"
-                page.click(recusar)
-                if not esperar(page, f'!document.querySelector("{recusar}")'):
-                    falta("o pedido recusado não saiu da faixa")
                 if page.locator(".pedidos").count():
                     falta("sem pedido aberto, a faixa dos pedidos continuou na tela")
             if page.evaluate("!document.getElementById('aviso').hidden"):

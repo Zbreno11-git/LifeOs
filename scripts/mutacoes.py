@@ -359,8 +359,22 @@ MUTACOES = [
     Mutacao(
         "bloqueio: um IPv4 dentro de IPv6 é julgado sem desembrulhar",
         "src/lifeos/browser/_redacao.py",
-        "        ip = ip.ipv4_mapped\n",
-        "        pass\n",
+        "            ip = ip.ipv4_mapped\n",
+        "            pass\n",
+        "tests/test_redacao.py::test_endereco_local_bloqueado",
+    ),
+    Mutacao(
+        'bloqueio: o IPv4 do NAT64 e o "compatível" são julgados sem desembrulhar',
+        "src/lifeos/browser/_redacao.py",
+        "            ip = ipaddress.IPv4Address(int(ip) & 0xFFFFFFFF)\n",
+        "            pass\n",
+        "tests/test_redacao.py::test_endereco_local_bloqueado",
+    ),
+    Mutacao(
+        "bloqueio: o IPv6 site-local passa",
+        "src/lifeos/browser/_redacao.py",
+        "        if ip.is_site_local:",
+        "        if False:",
         "tests/test_redacao.py::test_endereco_local_bloqueado",
     ),
     Mutacao(
@@ -4692,23 +4706,22 @@ MUTACOES = [
     Mutacao(
         "painel: aprovar ou recusar não confere se o id está entre os abertos",
         "src/lifeos/painel/acoes.py",
-        "            if str(proposta.id) == ident:",
-        "            if True:",
+        "            if str(proposta.id) == ident and proposta.acao in (PEDIDO_APAGAR, PEDIDO_REAGENDAR):",
+        "            if proposta.acao in (PEDIDO_APAGAR, PEDIDO_REAGENDAR):",
         "tests/test_painel_pedidos.py::test_um_id_que_nao_esta_aberto_nao_chega_a_gastar_codigo",
     ),
     Mutacao(
         "painel: aprovar sem conferir o login da agenda (o login penduraria o pedido)",
         "src/lifeos/painel/acoes.py",
-        "        if self._executar is None or not self._agenda_pronta():",
-        "        if self._executar is None:",
+        "            pronta = self._executar is not None and self._agenda_pronta()",
+        "            pronta = self._executar is not None",
         "tests/test_painel_pedidos.py::test_sem_o_login_da_agenda_nada_e_feito_e_o_pedido_continua_aberto",
     ),
     Mutacao(
         "painel: recusar executa o pedido",
         "src/lifeos/painel/acoes.py",
-        "        gasto = confirmacao.consumir(acao, codigo)\n"
-        '        confirmacao.registrar(gasto.id, {"feito": False, "motivo": "recusado no painel"})',
-        "        calendario_service.executar_aprovado(acao, codigo)",
+        "        gasto = confirmacao.consumir(acao, codigo)\n",
+        "        calendario_service.executar_aprovado(acao, codigo)\n        gasto = None\n",
         "tests/test_painel_pedidos.py::test_recusar_fecha_so_aquele_pedido_e_nada_muda_na_agenda",
     ),
     Mutacao(
@@ -4740,6 +4753,38 @@ MUTACOES = [
         '    return await _agir(request, ("pedidos", "agenda"), fazer)',
         '    return await _agir(request, ("agenda",), fazer)',
         "tests/test_painel_pedidos.py::test_o_clique_aprova_pela_rota_e_a_faixa_seguinte_ja_nao_mostra",
+    ),
+    Mutacao(
+        "painel: aprovar ou recusar aceita um tipo que o painel não sabe executar",
+        "src/lifeos/painel/acoes.py",
+        "            if str(proposta.id) == ident and proposta.acao in (PEDIDO_APAGAR, PEDIDO_REAGENDAR):",
+        "            if str(proposta.id) == ident:",
+        "tests/test_painel_pedidos.py::test_um_tipo_novo_do_mcp_nao_cai_no_reagendar",
+    ),
+    # Sem mutação "o id procurado também entre as propostas do chat": o filtro do tipo no `_aberto`
+    # (a mutação logo acima) já as recusa, e a mutação sozinha sobrevivia por isso (2026-12-04). O
+    # resultado tem teste: test_o_id_de_uma_proposta_do_chat_aberta_e_recusado.
+    Mutacao(
+        "painel: um token ilegível na conferência da agenda vira um 500 com o traceback",
+        "src/lifeos/painel/acoes.py",
+        "        except Exception as exc:  # noqa: BLE001 - um token ilegível: nada foi gasto ainda",
+        "        except ZeroDivisionError as exc:",
+        "tests/test_painel_pedidos.py::test_um_token_ilegivel_na_conferencia_nao_gasta_nada",
+    ),
+    Mutacao(
+        "painel: a recusa que não anota o motivo diz ao dono que o pedido continua aberto",
+        "src/lifeos/painel/acoes.py",
+        "        except Exception as exc:  # noqa: BLE001 - só a classe\n"
+        '            log.error("painel: anotar a recusa falhou: %s", type(exc).__name__)',
+        "        except ZeroDivisionError:\n            pass",
+        "tests/test_painel_pedidos.py::test_a_recusa_que_nao_anota_o_motivo_nao_diz_que_continua_aberto",
+    ),
+    Mutacao(
+        "painel: o token renovado sem login não fica gravado (o executor renovaria de novo)",
+        "src/lifeos/google_auth.py",
+        "            _gravar_token(token_path, creds.to_json())\n        except OSError:",
+        "            pass\n        except OSError:",
+        "tests/test_calendar_fuso_da_agenda.py::test_o_renovado_fica_gravado_e_o_proximo_leitor_nao_renova",
     ),
 ]
 

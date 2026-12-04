@@ -104,6 +104,13 @@ def credenciais_sem_login(scopes: list[str], token_path: Path) -> Credentials | 
             creds.refresh(Request())
         except Exception:  # noqa: BLE001 - renovação recusada (ou sem rede): sem aviso, sem login
             return None
+        # Grava o renovado, como `credenciais`: o painel confere a agenda por aqui antes de aprovar
+        # um pedido (D83), e o executor relê o token do disco; vencido lá, ele renovaria de novo, e
+        # uma recusa nessa 2ª vez abriria o login dentro do painel, com o código já gasto.
+        try:
+            _gravar_token(token_path, creds.to_json())
+        except OSError:
+            pass  # o token renovado vale em memória; gravar é só para o próximo leitor
     return creds if creds.valid else None
 
 
