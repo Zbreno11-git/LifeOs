@@ -130,7 +130,7 @@ class Real:
         except Exception as exc:  # noqa: BLE001 - idem: só a classe vai ao log
             log.error("painel: os lembretes falharam: %s", type(exc).__name__)
             raise FonteFora(NUVEM_FORA) from None
-        return [Lembrete(str(r.title), r.due_at) for r in abertos]
+        return [Lembrete(str(r.title), r.due_at, id=str(r.id or "")) for r in abertos]
 
     # --- a casa e o aparelho ---------------------------------------------------------------------
 
@@ -152,7 +152,7 @@ class Real:
         try:
             # O interruptor da voz é do resumo Aparelho: marcado na lista, não aparece duas vezes.
             return [
-                Dispositivo(e.nome, ha.estado(e.id))
+                Dispositivo(e.nome, ha.estado(e.id), id=e.id)
                 for e in cfg.entidades
                 if e.id != cfg.interruptor
             ]

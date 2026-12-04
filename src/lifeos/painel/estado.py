@@ -75,8 +75,9 @@ class Leitura:
 class Item:
     texto: str
     apoio: str = ""
-    ligado: bool | None = None  # só na casa: o switch (na V1, só mostra)
+    ligado: bool | None = None  # só na casa: o interruptor
     alerta: bool = False
+    id: str = ""  # com id, o item age (D81): o interruptor liga e desliga, o lembrete se conclui
 
 
 @dataclass(frozen=True)
@@ -223,10 +224,12 @@ def _lembretes(lembretes: list[Lembrete] | Fora, agora: datetime) -> Resumo:
     itens: list[Item] = []
     for lem, prazo in com_prazo:
         if prazo < agora:
-            itens.append(Item(lem.titulo, f"atrasado, era {_quando(prazo, agora)}", alerta=True))
+            itens.append(
+                Item(lem.titulo, f"atrasado, era {_quando(prazo, agora)}", alerta=True, id=lem.id)
+            )
         else:
-            itens.append(Item(lem.titulo, _quando(prazo, agora)))
-    itens.extend(Item(t.titulo, "tarefa") for t in tarefas)
+            itens.append(Item(lem.titulo, _quando(prazo, agora), id=lem.id))
+    itens.extend(Item(t.titulo, "tarefa", id=t.id) for t in tarefas)
     return Resumo(
         "lembretes",
         "Lembretes",
@@ -253,6 +256,7 @@ def _casa(casa: list[Dispositivo] | Fora) -> Resumo:
             "ligado" if d.ligado else ("desligado" if d.ligado is False else "sem resposta"),
             ligado=d.ligado,
             alerta=d.ligado is None,
+            id=d.id,
         )
         for d in casa
     )

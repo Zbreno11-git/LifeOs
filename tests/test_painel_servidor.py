@@ -116,14 +116,23 @@ def test_rebinding_com_o_host_de_outro_nome_nao_le_nada():
 # --- só leitura ----------------------------------------------------------------------------------
 
 
-def test_v1_so_tem_rotas_de_leitura():
-    """A régua da V1 (D77): nenhuma rota que escreve. Agir é a P4, com outra decisão."""
+ACOES = {"/acao/casa", "/acao/lembrete"}
+
+
+def test_so_as_duas_rotas_de_acao_escrevem_e_elas_nao_leem():
+    """D77 e D81: toda rota é só de leitura, menos as duas de ação, que são só `POST`."""
+    vistas = set()
     for rota in servidor.ROTAS:
         if isinstance(rota, Mount):
             assert rota.path == "/estatico"
             continue
         assert isinstance(rota, Route)
-        assert rota.methods <= {"GET", "HEAD"}, rota.path
+        if rota.path in ACOES:
+            vistas.add(rota.path)
+            assert rota.methods == {"POST"}, rota.path
+        else:
+            assert rota.methods <= {"GET", "HEAD"}, rota.path
+    assert vistas == ACOES
 
 
 @pytest.mark.parametrize("metodo", ["post", "put", "patch", "delete"])
@@ -191,7 +200,14 @@ def test_a_pagina_mostra_o_dia_da_demonstracao():
     assert "16:30 Dentista" in html
     assert "1 hoje · 2 tarefas" in html
     assert 'data-chave="casa" data-alerta' in html
-    assert '<span class="switch" data-estado="ligado" aria-hidden="true">ON</span>' in html
+    assert (
+        '<button type="button" class="switch" role="switch" data-estado="ligado" '
+        'aria-checked="true" aria-label="Luzes de Natal" data-acao="casa" data-id="light.natal">ON'
+        "</button>"
+    ) in html
+    # sem resposta do HA: só mostra, não é botão
+    assert '<span class="switch" data-estado="sem-resposta" aria-hidden="true">?</span>' in html
+    assert 'data-acao="lembrete" data-id="demo-4" aria-label="Concluir: Trocar o filtro' in html
 
 
 def test_secao_fora_do_ar_aparece_na_pagina():

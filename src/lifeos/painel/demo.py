@@ -1,6 +1,9 @@
 """A fonte de demonstração (P1): dados inventados, montados em volta da hora de agora para a tela
 sempre parecer um dia de verdade. A página diz "demonstração" enquanto é esta a fonte.
 
+Desde a D81 a demonstração também **age**, só na memória dela: um interruptor clicado troca, e um
+lembrete concluído some até o painel reiniciar. Nada sai deste processo.
+
 A voz passa pelos 6 estados, um a cada `PASSO_DA_VOZ_S`, para o dono ver a esfera inteira.
 
 Pode ter `from __future__ import annotations`: nada daqui é tool do Gemini.
@@ -21,6 +24,19 @@ from lifeos.painel.fonte import (
 )
 
 PASSO_DA_VOZ_S = 8.0
+_LEMBRETES = {
+    "demo-1": "Pagar o condomínio",
+    "demo-2": "Comprar pilhas",
+    "demo-3": "Levar o casaco à costureira",
+    "demo-4": "Trocar o filtro da água",
+    "demo-5": "Ler o manual da Scarlett",
+}
+_NOMES = {
+    "light.natal": "Luzes de Natal",
+    "light.sala": "Luz da sala",
+    "light.estudio": "Luz do estúdio",
+    "switch.aquecedor": "Tomada do aquecedor",
+}
 
 
 class Demo:
@@ -31,6 +47,29 @@ class Demo:
     ):
         self._relogio = relogio
         self._segundos = segundos
+        self._casa: dict[str, bool | None] = {
+            "light.natal": True,
+            "light.sala": False,
+            "light.estudio": True,
+            "switch.aquecedor": None,
+        }
+        self._concluidos: set[str] = set()
+
+    # --- as ações (o protocolo `acoes.Acoes`), só na memória -------------------------------------
+
+    def acionar(self, ident: str, ligar: bool) -> None:
+        from lifeos.painel.acoes import FORA_DA_LISTA, AcaoRecusada
+
+        if self._casa.get(ident) is None:
+            raise AcaoRecusada(FORA_DA_LISTA)
+        self._casa[ident] = ligar is True
+
+    def concluir(self, ident: str) -> None:
+        from lifeos.painel.acoes import LEMBRETE_ESTRANHO, AcaoRecusada
+
+        if ident not in _LEMBRETES:
+            raise AcaoRecusada(LEMBRETE_ESTRANHO)
+        self._concluidos.add(ident)
 
     def agenda(self, dia: date) -> list[Compromisso]:
         agora = self._relogio()
@@ -51,20 +90,20 @@ class Demo:
     def lembretes(self) -> list[Lembrete]:
         agora = self._relogio()
         hora = agora.replace(minute=0, second=0, microsecond=0)
+        prazos = {
+            "demo-1": hora - timedelta(hours=1),
+            "demo-2": hora + timedelta(hours=5),
+            "demo-3": hora + timedelta(days=2),
+        }
         return [
-            Lembrete("Pagar o condomínio", hora - timedelta(hours=1)),
-            Lembrete("Comprar pilhas", hora + timedelta(hours=5)),
-            Lembrete("Levar o casaco à costureira", hora + timedelta(days=2)),
-            Lembrete("Trocar o filtro da água", None),
-            Lembrete("Ler o manual da Scarlett", None),
+            Lembrete(titulo, prazos.get(ident), id=ident)
+            for ident, titulo in _LEMBRETES.items()
+            if ident not in self._concluidos
         ]
 
     def casa(self) -> list[Dispositivo]:
         return [
-            Dispositivo("Luzes de Natal", True),
-            Dispositivo("Luz da sala", False),
-            Dispositivo("Luz do estúdio", True),
-            Dispositivo("Tomada do aquecedor", None),
+            Dispositivo(_NOMES[ident], ligado, id=ident) for ident, ligado in self._casa.items()
         ]
 
     def aparelho(self) -> Aparelho:

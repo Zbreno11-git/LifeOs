@@ -3,6 +3,11 @@
 // - a cada 30 s, GET /faixa: os 4 resumos, já escapados pelo servidor (tela.py);
 // - sem resposta do servidor, a tela diz "Sem conexão com o painel" no lugar da palavra.
 // A P3 troca a pergunta da voz por um canal da ponte, com o envelope de volume de verdade.
+// Desde a D81 a página age em duas coisas, só pelo clique do dono:
+// - o interruptor da Casa: POST /acao/casa, e a faixa é lida de novo (o estado é o que o HA diz);
+// - concluir um lembrete: o item vira "Concluído · Desfazer" por 5 s e só então sai o POST
+//   /acao/lembrete; fechar a página antes disso não conclui nada.
+// Cada POST leva a ficha deste painel (a meta viking-ficha); sem ela o servidor recusa.
 "use strict";
 {
   const ESTADOS = ["pronto", "ouvindo", "pensando", "falando", "erro", "desligado"];
@@ -123,11 +128,14 @@
     }
   }
 
-  async function atualizarFaixa() {
+  async function atualizarFaixa(forcar) {
+    // com um lembrete a caminho de ser concluído, a troca da faixa apagaria o "Desfazer"
+    if (pendentes.size && !forcar) return;
     try {
       const r = await fetch("/faixa", { cache: "no-store" });
       if (!r.ok) throw new Error(String(r.status));
       const html = await r.text();
+      conexao(true);
       if (html === faixa.dataset.ultimo) return;
       // o detalhe aberto continua aberto depois da troca
       const abertos = new Set([...faixa.querySelectorAll("details[open]")].map((d) => d.dataset.chave));
@@ -139,6 +147,85 @@
     }
   }
 
+  // --- agir (D81) ---
+  const ficha = document.querySelector('meta[name="viking-ficha"]').content;
+  const aviso = document.getElementById("aviso");
+  const pendentes = new Map(); // id do lembrete -> o temporizador do POST
+  const ESPERA_MS = 5000;
+  let avisoSome = 0;
+
+  function avisar(texto) {
+    aviso.textContent = texto;
+    aviso.hidden = false;
+    clearTimeout(avisoSome);
+    avisoSome = setTimeout(() => { aviso.hidden = true; aviso.textContent = ""; }, 7000);
+  }
+
+  async function agir(rota, corpo) {
+    try {
+      const r = await fetch(rota, {
+        method: "POST",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json", "X-Viking-Ficha": ficha },
+        body: JSON.stringify(corpo),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok) avisar(`Não deu: ${d.motivo || "o painel recusou o pedido"}.`);
+    } catch {
+      avisar("Não deu: sem conexão com o painel.");
+    }
+    await atualizarFaixa(true);
+  }
+
+  async function acionar(botao) {
+    if (botao.getAttribute("aria-busy") === "true") return;
+    botao.setAttribute("aria-busy", "true");
+    await agir("/acao/casa", { id: botao.dataset.id, ligar: botao.getAttribute("aria-checked") !== "true" });
+    // a faixa foi trocada: o foco volta ao mesmo interruptor
+    const novo = [...faixa.querySelectorAll("button.switch")].find((b) => b.dataset.id === botao.dataset.id);
+    botao.removeAttribute("aria-busy");
+    if (novo) novo.focus();
+  }
+
+  function concluir(botao) {
+    const id = botao.dataset.id, item = botao.closest("li");
+    if (pendentes.has(id)) return;
+    item.dataset.saindo = "";
+    const desfazer = document.createElement("button");
+    desfazer.type = "button";
+    desfazer.className = "desfazer";
+    desfazer.textContent = "Desfazer";
+    const dito = document.createElement("span");
+    dito.className = "apoio concluido";
+    dito.textContent = "Concluído";
+    botao.hidden = true;
+    item.append(dito, desfazer);
+    desfazer.focus();
+    const sair = () => {
+      clearTimeout(pendentes.get(id));
+      pendentes.delete(id);
+    };
+    desfazer.addEventListener("click", () => {
+      sair();
+      delete item.dataset.saindo;
+      dito.remove();
+      desfazer.remove();
+      botao.hidden = false;
+      botao.focus();
+    });
+    pendentes.set(id, setTimeout(async () => {
+      sair();
+      await agir("/acao/lembrete", { id });
+    }, ESPERA_MS));
+  }
+
+  faixa.addEventListener("click", (ev) => {
+    const botao = ev.target.closest("button[data-acao]");
+    if (!botao || !faixa.contains(botao)) return;
+    if (botao.dataset.acao === "casa") acionar(botao);
+    if (botao.dataset.acao === "lembrete") concluir(botao);
+  });
+
   // O detalhe aberto fecha com Esc (o foco volta ao resumo) e, na tela larga, onde ele flutua por
   // cima da esfera, com um clique fora da faixa. No celular, um toque para rolar não fecha nada.
   const larga = window.matchMedia("(min-width: 1101px)");
@@ -149,7 +236,10 @@
     fecharTodos();
     if (dentro) dentro.querySelector("summary").focus();
   });
-  document.addEventListener("click", (ev) => { if (larga.matches && !faixa.contains(ev.target)) fecharTodos(); });
+  // um botão que some ao ser clicado (o Desfazer) já não está na faixa quando o clique chega aqui
+  document.addEventListener("click", (ev) => {
+    if (larga.matches && ev.target.isConnected && !faixa.contains(ev.target)) fecharTodos();
+  });
 
   medir();
   new ResizeObserver(() => { medir(); if (reduzido.matches) desenhar(0); }).observe(canvas);

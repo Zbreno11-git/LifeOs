@@ -212,8 +212,8 @@ def test_lembretes_com_prazo_e_tarefas_sem_prazo():
         Reminder(id="b", type="note", title="Trocar o filtro", due_at=None),
     ]
     assert fonte(pendentes=abertos).lembretes() == [
-        Lembrete("Pagar o condomínio", prazo),
-        Lembrete("Trocar o filtro", None),
+        Lembrete("Pagar o condomínio", prazo, id="a"),
+        Lembrete("Trocar o filtro", None, id="b"),
     ]
 
 
@@ -239,7 +239,10 @@ def test_lembretes_fora_tem_motivo_fixo_e_o_erro_cru_nao_vaza(caplog):
 
 def test_casa_le_so_os_da_lista_um_por_pedido_na_ordem_do_dono():
     http = Http(estados={"switch.aquecedor": "unavailable", "light.cozinha": "on"})
-    assert fonte(http).casa() == [Dispositivo("Luz da sala", True), Dispositivo("Aquecedor", None)]
+    assert fonte(http).casa() == [
+        Dispositivo("Luz da sala", True, id="light.sala"),
+        Dispositivo("Aquecedor", None, id="switch.aquecedor"),
+    ]
     assert http.enderecos() == [
         f"{HA_URL}/api/states/light.sala",
         f"{HA_URL}/api/states/switch.aquecedor",
@@ -255,7 +258,9 @@ def test_o_interruptor_da_voz_marcado_na_lista_nao_aparece_na_casa():
         ]
     )
     http = Http(estados={"light.sala": "off", "input_boolean.viking_voz": "on"})
-    assert fonte(http, carregar=lambda: com_a_voz).casa() == [Dispositivo("Luz da sala", False)]
+    assert fonte(http, carregar=lambda: com_a_voz).casa() == [
+        Dispositivo("Luz da sala", False, id="light.sala")
+    ]
     assert http.enderecos() == [f"{HA_URL}/api/states/light.sala"]
 
 
@@ -465,7 +470,7 @@ def test_com_tudo_respondendo_a_pagina_mostra_os_dados_e_nenhum_segredo(caplog):
         assert segredo not in html + caplog.text
 
 
-# --- nada em `painel/` escreve -------------------------------------------------------------------
+# --- em `painel/`, só o `acoes.py` escreve (D81) ---------------------------------------------------
 
 ESCRITAS = {"post", "put", "patch", "delete", "request", "send", "urlopen"}
 PROIBIDOS = {
@@ -499,9 +504,14 @@ def _usos(arquivo: Path) -> set[str]:
     return usos
 
 
-def test_nada_no_pacote_do_painel_escreve_nem_age():
-    """A V1 só lê (D77): nenhum módulo do painel usa um verbo HTTP que escreve nem uma função do
-    Viking que cria, conclui, apaga ou envia. Lido do código, módulo por módulo."""
+# O que o `acoes.py` pode usar (D81): o `post` do HA e concluir um lembrete. Nada mais.
+DO_ACOES = {"post", "concluir", "concluir_lembrete"}
+
+
+def test_no_pacote_do_painel_so_o_acoes_escreve_e_so_as_duas_coisas():
+    """D77 e D81: fora do `acoes.py`, nenhum módulo do painel usa um verbo HTTP que escreve nem uma
+    função do Viking que cria, conclui, apaga ou envia. O `acoes.py` só tem o `post` (o HA) e o
+    concluir. O servidor só chega a elas pelo `Acoes`. Lido do código, módulo por módulo."""
     arquivos = sorted(PACOTE.glob("*.py"))
     assert {a.name for a in arquivos} >= {
         "real.py",
@@ -509,9 +519,14 @@ def test_nada_no_pacote_do_painel_escreve_nem_age():
         "cache.py",
         "servidor.py",
         "terminal.py",
+        "acoes.py",
     }
     for arquivo in arquivos:
         livres = {"disponiveis"} if arquivo.name in ("terminal.py", "ha.py") else set()
+        if arquivo.name == "acoes.py":
+            livres = DO_ACOES
+        elif arquivo.name in ("servidor.py", "demo.py"):
+            livres = {"concluir"}  # o método do protocolo `Acoes`, nunca o da nuvem
         achados = _usos(arquivo) & ((ESCRITAS | PROIBIDOS) - livres)
         assert not achados, f"{arquivo.name} usa {sorted(achados)}"
 

@@ -150,7 +150,7 @@ body[data-voz="desligado"] .palavra { color: var(--esfera-desligado); }
 .itens li.alerta .apoio { color: var(--esfera-erro); font-weight: 700; }
 .vazio { padding-top: var(--e-3); color: var(--texto-2); }
 
-/* O switch ON/OFF: na V1 só mostra (D77) */
+/* O switch ON/OFF: com id é um botão que liga e desliga (D81); sem resposta do HA, só mostra */
 .switch {
   flex: none; width: 76px; height: 32px; border-radius: 999px; position: relative;
   border: 1.5px solid var(--texto-2); background: var(--superficie);
@@ -169,6 +169,44 @@ body[data-voz="desligado"] .palavra { color: var(--esfera-desligado); }
 .switch[data-estado="ligado"]::before { left: auto; right: 3px; background: var(--sobre-acento); }
 .switch[data-estado="sem-resposta"] { border-style: dashed; justify-content: center; }
 .switch[data-estado="sem-resposta"]::before { display: none; }
+button.switch { cursor: pointer; appearance: none; margin: 0; }
+button.switch::before { transition: left 120ms ease, right 120ms ease; }
+button.switch:hover { border-color: var(--texto); }
+/* o alvo de clique chega aos 44 px (--alvo) sem engordar o desenho */
+button.switch::after, .concluir::before { content: ""; position: absolute; inset: -6px 0; }
+.concluir::before { inset: -6px 0 -6px -12px; } /* cresce para dentro da linha, nunca para fora */
+button.switch[data-estado="ligado"]:hover { border-color: var(--texto); }
+button.switch[aria-busy="true"] { cursor: progress; opacity: 0.6; }
+@media (prefers-reduced-motion: reduce) { button.switch::before { transition: none; } }
+
+/* Concluir um lembrete (D81): um círculo vazio no fim da linha; o visto aparece ao passar */
+.concluir, .desfazer { appearance: none; margin: 0; cursor: pointer; font: inherit; }
+.concluir {
+  flex: none; width: 32px; height: 32px; border-radius: 50%; position: relative;
+  border: 1.5px solid var(--texto-2); background: transparent;
+}
+.concluir::after {
+  content: ""; position: absolute; left: 10px; top: 6px; width: 7px; height: 13px;
+  border: solid var(--acento); border-width: 0 2px 2px 0; transform: rotate(45deg); opacity: 0;
+}
+.concluir:hover, .concluir:focus-visible { border-color: var(--acento); }
+.concluir:hover::after, .concluir:focus-visible::after { opacity: 1; }
+.itens li[data-saindo] > span:first-of-type { text-decoration: line-through; color: var(--texto-2); }
+.itens li[data-saindo] > .apoio:not(.concluido) { display: none; }
+.desfazer {
+  flex: none; min-height: 32px; padding: 0 var(--e-3); border-radius: 999px;
+  border: 1.5px solid var(--acento); background: transparent; color: var(--acento);
+  font: 600 var(--t-rotulo) var(--fonte-display); font-stretch: var(--largura-display);
+  letter-spacing: 0.06em; text-transform: uppercase;
+}
+.desfazer:hover { background: var(--acento); color: var(--sobre-acento); }
+
+/* O aviso de uma ação que não deu: alto, embaixo da faixa, some sozinho */
+.aviso {
+  max-width: 1400px; width: 100%; margin: var(--e-3) auto 0; padding: var(--e-2) var(--e-4);
+  background: var(--superficie); box-shadow: inset 3px 0 0 var(--esfera-erro);
+  border-radius: var(--raio-resumo); color: var(--esfera-erro); font-weight: 700;
+}
 
 /* Sem conexão com o servidor do painel: alto, no lugar da palavra */
 body[data-sem-conexao] .palavra { color: var(--esfera-erro); }

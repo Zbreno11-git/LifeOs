@@ -37,12 +37,14 @@ class Compromisso:
 class Lembrete:
     titulo: str
     prazo: datetime | None  # com fuso; None é uma tarefa (D77: tarefa = lembrete sem prazo)
+    id: str = ""  # o id do lembrete, para o botão de concluir (D81); vazio: sem botão
 
 
 @dataclass(frozen=True)
 class Dispositivo:
     nome: str
     ligado: bool | None  # None: o HA não sabe (o aparelho está indisponível)
+    id: str = ""  # o id do aparelho, para o interruptor agir (D81); vazio: só mostra
 
 
 # O interruptor da voz no HA (`input_boolean.viking_voz`), como o painel o leu.

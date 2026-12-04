@@ -4,6 +4,9 @@ Todo texto que vem de uma fonte passa por `_e` (o `html.escape`, aspas incluída
 HTML: um lembrete chamado `<script>` aparece como texto. As únicas tags são as escritas aqui. O JS da
 página só troca a faixa inteira pelo que `/faixa` devolve (já escapado aqui) e muda a esfera.
 
+Desde a D81 um item com `id` age: o interruptor da casa é um `<button role="switch">` e o lembrete
+ganha o botão de concluir. O id vai num `data-id` escapado, e o servidor o confere de novo.
+
 Pode ter `from __future__ import annotations`: nada daqui é tool do Gemini.
 """
 
@@ -18,26 +21,42 @@ def _e(texto: str) -> str:
     return escape(texto, quote=True)
 
 
-def _switch(ligado: bool | None) -> str:
+def _switch(item: Item) -> str:
+    ligado = item.ligado
     estado = "ligado" if ligado else ("desligado" if ligado is False else "sem-resposta")
     marca = "ON" if ligado else ("OFF" if ligado is False else "?")
-    # Na V1 o switch só mostra (D77): não é um controle, e o leitor de tela lê o texto ao lado.
-    return f'<span class="switch" data-estado="{estado}" aria-hidden="true">{marca}</span>'
+    if not item.id or ligado is None:
+        # Sem id, ou sem resposta do HA: só mostra, e o leitor de tela lê o texto ao lado.
+        return f'<span class="switch" data-estado="{estado}" aria-hidden="true">{marca}</span>'
+    return (
+        f'<button type="button" class="switch" role="switch" data-estado="{estado}" '
+        f'aria-checked="{"true" if ligado else "false"}" aria-label="{_e(item.texto)}" '
+        f'data-acao="casa" data-id="{_e(item.id)}">{marca}</button>'
+    )
 
 
-def _item(item: Item, com_switch: bool) -> str:
+def _concluir(item: Item) -> str:
+    return (
+        f'<button type="button" class="concluir" data-acao="lembrete" data-id="{_e(item.id)}" '
+        f'aria-label="Concluir: {_e(item.texto)}" title="Concluir"></button>'
+    )
+
+
+def _item(item: Item, chave: str) -> str:
     classe = ' class="alerta"' if item.alerta else ""
-    switch = _switch(item.ligado) if com_switch else ""
+    switch = _switch(item) if chave == "casa" else ""
     apoio = f'<span class="apoio">{_e(item.apoio)}</span>' if item.apoio else ""
-    return f"<li{classe}>{switch}<span>{_e(item.texto)}</span>{apoio}</li>"
+    botao = _concluir(item) if chave == "lembretes" and item.id else ""
+    return f"<li{classe}>{switch}<span>{_e(item.texto)}</span>{apoio}{botao}</li>"
 
 
 def _resumo(resumo: Resumo) -> str:
     alerta = " data-alerta" if resumo.alerta else ""
     atencao = '<span class="so-leitor">Atenção: </span>' if resumo.alerta else ""
     if resumo.itens:
-        com_switch = resumo.chave == "casa"
-        corpo = '<ul class="itens">' + "".join(_item(i, com_switch) for i in resumo.itens) + "</ul>"
+        corpo = (
+            '<ul class="itens">' + "".join(_item(i, resumo.chave) for i in resumo.itens) + "</ul>"
+        )
     else:
         corpo = f'<p class="vazio">{_e(resumo.vazio or resumo.apoio)}</p>'
     return (
@@ -57,7 +76,8 @@ def faixa(painel: Painel) -> str:
     return "".join(_resumo(r) for r in painel.resumos)
 
 
-def pagina(painel: Painel, *, demo: bool) -> str:
+def pagina(painel: Painel, *, demo: bool, ficha: str = "") -> str:
+    """`ficha`: o segredo deste processo que a página devolve em cada ação (a guarda do servidor)."""
     aviso = '<span class="demo">dados de demonstração</span>' if demo else ""
     return f"""<!doctype html>
 <html lang="pt-BR">
@@ -66,6 +86,7 @@ def pagina(painel: Painel, *, demo: bool) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Viking</title>
 <meta name="theme-color" content="#101207">
+<meta name="viking-ficha" content="{_e(ficha)}">
 <link rel="icon" href="/estatico/icone.svg" type="image/svg+xml">
 <link rel="manifest" href="/estatico/painel.webmanifest">
 <link rel="stylesheet" href="/estatico/tokens.css">
@@ -84,6 +105,7 @@ def pagina(painel: Painel, *, demo: bool) -> str:
 <p id="palavra" class="palavra" aria-live="polite">{_e(painel.palavra)}</p>
 </section>
 <section id="faixa" class="faixa" aria-label="O dia">{faixa(painel)}</section>
+<p id="aviso" class="aviso" role="status" aria-live="polite" hidden></p>
 </main>
 </body>
 </html>

@@ -226,7 +226,30 @@ fechamento da W1b):
 - A 8770 caiu com o reinício do WSL de hoje (09:50 de São Paulo) e eu subi o demo de novo. Não uso a porta 4000.
 - Vai um commit de checkpoint antes de um compact, só com o meu bloco do `PROGRESSO.md` e este arquivo.
 
-**2026-12-04, 13:40Z — o C5 medido; a 8770 agora é o painel de verdade** (com o ok do dono):
+**2026-12-04, 14:00Z (pelo `date -u`) — checkpoint antes de um compact: o painel age (D81).**
+- Feito e medido: `painel/acoes.py` (novo), as duas rotas de ação com a guarda, o front (o interruptor, o
+  concluir com Desfazer), 3330 testes, 47 de 47 mutações do grupo "painel", os cliques no navegador contra o
+  demo (`scripts/painel_agir.py`, novo) e ao vivo (a tomada da lista ligou e voltou; a limpeza concluiu os 3
+  lembretes de teste de setembro e outubro, com o ok do dono).
+- **A 8770 serve o painel de verdade com as ações.** A 8771 e a 9333 fecharam.
+- **Push agora:** "Painel: o painel age…", com `src/lifeos/painel/{acoes,cache,demo,estado,fonte,real,servidor,tela}.py`,
+  `estatico/painel.{js,css}`, `src/lifeos/cli.py` (só o `_painel`), `tests/test_painel_{acoes,real,servidor,terminal}.py`,
+  `scripts/mutacoes.py` (só o trecho "painel:"), `scripts/painel_agir.py`, `docs/decisoes.md` (**a D81**, depois
+  da sua D80), o meu bloco do `PROGRESSO.md` e este arquivo. O `git pull --rebase` vem antes.
+- **Falta (depois do compact):** fechar a P2 e a 1ª parte da P4 nos docs (`sessoes.md`, `AGENTS.md`, o diário,
+  `docs/painel/dados.md`, **a barra de 35 para 36 de 58**) e o painel voltar sozinho depois de um reinício do WSL.
+
+**2026-12-04, ~13:45Z — o dono leu o painel de verdade e pediu que ele aja** (a P4, 1ª parte): os
+interruptores da Casa ligam e desligam (direto, só os da lista dele, com o mesmo token do HA), cada lembrete
+ganha um botão de concluir, e um atrasado há mais de 7 dias é concluído sozinho.
+- Toco só em `src/lifeos/painel/**` (um módulo novo, `acoes.py`, o único que escreve), `tests/test_painel_*`,
+  o `_painel` do `cli.py`, o trecho "painel:" do `scripts/mutacoes.py` e `scripts/painel_*.py`. Uso, sem
+  mudar: `nuvem.cliente.concluir_lembrete` e `registro.acao`. Nada em `casa/`.
+- Docs, só pelos meus trechos, ao fechar: `sessoes.md` ("### P2", "### P4"), `docs/decisoes.md` (a **D81**, no
+  fim; se você for usar esse número, diga), `AGENTS.md` (as linhas do `painel/`), o diário, o meu bloco do
+  `PROGRESSO.md` e **a barra: a P2 fechada a leva de 35 para 36 de 58**.
+
+**2026-12-04, 13:33Z — o C5 medido; a 8770 agora é o painel de verdade** (com o ok do dono):
 - O dono abriu o encaminhamento SSH (a 8124) e rodou o `--preparar`. O `--conferir`: a agenda, os lembretes e a
   casa ok; o aparelho "falta o endereço da ponte" (a ponte ainda não está no PC: é a sua W2).
 - A 8770 serve o `viking painel` sem `--demo` (a 1ª carga em 2,1 s; 5 larguras com 0 problemas). A 9333 abriu só

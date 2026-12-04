@@ -151,111 +151,103 @@ O C5 da P2 é do agente do painel.
 - se a leitura morreu antes da hora: a última linha diz até onde contar; reabri-la reinicia a placa (avise
   o dono) e conta como um trecho novo.
 
-## ▶️ RETOMAR AQUI (painel) — 2026-12-04, 13:20Z (10:20 de São Paulo) — antes de um compact; a P2 no meio do C5: a agenda e os lembretes medidos ao vivo, falta o HA (o dono abre o SSH)
+## ▶️ RETOMAR AQUI (painel) — 2026-12-04, 14:00Z (11:00 de São Paulo, pelo `date -u`) — antes de um compact; a P2 medida ao vivo e a 1ª parte da P4 (o painel age, D81) feitas e no remoto; **falta fechar as duas nos docs**
 
-**Em que sessão estamos:** a **Sessão P2 do painel do PC** (os dados de verdade, só leitura; D77, D79;
-`sessoes.md`, "### P2"), pelo Claude Code do PC (WSL). O dono aprovou o plano. O código, os testes, as mutações, a
-conferência renderizada e os docs (C0–C4) estão no remoto. Falta só a medida ao vivo (C5), que espera a
-W1b (os segredos no PC, do outro agente) e o dono.
+**Em que sessão estamos:** o painel do PC (D77), pelo Claude Code do PC (WSL). A **P2** (os dados de verdade)
+foi medida ao vivo com o dono (o C5). Lendo o painel, ele pediu que os interruptores funcionem e que os
+lembretes velhos saiam: isso abriu a **1ª parte da P4** (agir pela tela), com quatro respostas dele, na **D81**.
+O código, os testes, as mutações e os cliques estão feitos e no remoto. **Os docs de fechamento não.**
 
-**Outro agente no mesmo clone** (W1 C6, o dia de uso da H2v1, a W2). A coordenação é pelo `handoff.md` da
-raiz (**versionado** desde o `5850d5b`; cada um edita só a sua seção). As regras:
-- reler a seção dele antes de mexer em qualquer coisa;
-- commit só dos próprios arquivos, nomeados um a um, nunca `git add -A`/`.`/`-a`/`stash`/`reset --hard`;
-- avisar no handoff antes de um push e antes de editar um doc compartilhado (e qual trecho);
-- a porta `127.0.0.1:4000`, a placa, é dele, e a leitura do dia de uso corre por horas: não abrir o serial.
+**Outro agente no mesmo clone** (a W2, a placa). A coordenação é pelo `handoff.md` (cada um edita só a sua
+seção). Regras: commit só dos próprios arquivos, nomeados um a um; nunca `git add -A`/`.`/`-a`/`stash`/
+`reset --hard`; avisar no handoff antes de um push e antes de editar um doc compartilhado; `git pull --rebase`
+antes do push; CI pelo SHA; commits "Painel: …". Nada de `casa/`, `firmware/` nem da placa (porta 4000).
 
-**Estado do repositório:** HEAD = o commit deste bloco ("Painel: a P2…"), igual ao remoto · travas: nenhuma
-· a árvore limpa. **Em segundo plano, de propósito:** o `viking painel --demo` em 127.0.0.1:8770, para o
-dono (iniciado com `nohup`; o PID é o da porta: `ss -ltnpH 'sport = :8770'`; para parar, esse PID, nunca
-`pkill -f`). **Não o troque pelo painel de verdade antes do C5:** sem segredo, as 4 seções ficariam "Fora do
-ar". O Chrome de depuração (`vk-cdp`, 9333) está parado.
-
-**O plano que guia:** `~/.claude/plans/mensagem-do-mac-referencias-floofy-valley-of-1a675742-8012-4722-9f62-684542de554b.md`
-(fora do repo, aprovado pelo dono em 2026-12-03 ~18:00Z), espelhado em `sessoes.md` "### P2".
+**Estado do repositório:** HEAD = o commit deste bloco ("Painel: o painel age…"), igual ao remoto; a árvore
+limpa; sem `.mutacao.lock`. **Em segundo plano, de propósito:**
+- `viking painel` (o de verdade, **com as ações**) em 127.0.0.1:8770, iniciado com `nohup` e o gcloud no PATH
+  (o log em `~/viking-painel/painel.log`; o PID é o da porta: `ss -ltnpH 'sport = :8770'`; nunca `pkill -f`);
+- o encaminhamento SSH do HA (`ssh -N -L 127.0.0.1:8124:127.0.0.1:8123 home-server`), **num terminal do dono**.
+Nenhum dos dois volta sozinho depois de um reinício do WSL. A 8771 (demo de teste) e a 9333 (Chrome `vk-cdp`)
+estão fechadas.
 
 **Decisões do dono nesta conversa (onde ficaram):**
-- a "Casa" mostra só luzes e tomadas — `sessoes.md` "### P2";
-- o token do HA é o do **usuário de sempre dele** (administrador), não um usuário só do painel — **D79**;
-- antes da P3, o "Aparelho" = a ponte responde + o interruptor da voz, e a esfera só "Pronto" ou
-  "Desligado" — `sessoes.md` "### P2".
+- a Casa só com luzes e tomadas; o token do HA é o do usuário dele (D79); o Aparelho = a ponte + o interruptor
+  da voz — `sessoes.md` "### P2";
+- **D81 (2026-12-04):** os interruptores ligam e desligam direto; cada lembrete tem um botão de concluir; um
+  atrasado há mais de 7 dias é concluído sozinho; o token do HA mantido — `docs/decisoes.md`;
+- ele autorizou o teste ao vivo (ligar e desligar a tomada, concluir os 3 lembretes de teste) e disse "pode
+  fazer testing e hardening você mesmo também, cliques etc.";
+- **ainda sem resposta dele:** a P2 fecha com o Aparelho declarado "falta o endereço da ponte" (o recomendado),
+  ou espera a W2? Ele mandou seguir e corrigir, sem dizer "fecha".
 
-**Feito e medido (2026-12-03 ~18:10Z):**
-- `painel/config.py` (a pasta 700/600, a lista fechada), `ha.py` (só `GET`, um aparelho por pedido),
-  `real.py` (a fonte de verdade), `cache.py`, `terminal.py` (`--preparar`, `--conferir`); `cli.py`;
-  `estado.py` e `fonte.py` (o `Aparelho.interruptor`); `servidor.py` (as rotas síncronas);
-  `calendar/service.por_data(sem_login=True)` e `SemLogin`; `requests` no extra `painel`.
-- `python -m pytest`: **3228 passed, 468 skipped**; 250 nos `tests/test_painel_*.py`. `ruff`, o formato, o
-  `mypy` (70 arquivos) e o `uv lock --check` verdes. O `uv.lock` mudou 2 linhas, só marcadores.
-- `python scripts/mutacoes.py painel` (18:05Z): **36 de 36 mortas pelo teste esperado**, 22 delas novas da
-  P2 (a lista fechada do HA, o indisponível que não vira desligado, o erro cru fora do motivo e do log, o
-  redirecionamento, a pasta aberta, o domínio, o prazo e a trava do cache, a voz sem o interruptor, o TLS
-  da ponte, a agenda sem login, o `--conferir` e o `--preparar`).
-- A conferência renderizada (18:15Z): `viking painel --porta 8771` neste PC sem segredo mostra as 4 seções
-  "Fora do ar", cada uma com o seu motivo, e a esfera em "Sem sinal da voz". `scripts/painel_larguras.py`
-  (novo) em 390, 560, 960, 1100 e 1920 px: 0 problemas, o menor contraste 5,22:1, o console limpo; as
-  capturas de 390, 960 e 1920 olhadas (em `~/viking-painel/capturas/p2-fora/`, fora do repo). A 8771 e o
-  Chrome `vk-cdp` foram parados depois.
-- Os docs do C4: `docs/painel/dados.md` (novo), `AGENTS.md`, o diário, a tabela do "### P2".
-- **Não medido:** nada ao vivo com os dados do dono. O `scripts/painel_cliques.py` e o
-  `painel_conferir.py` não rodaram contra a fonte de verdade (eles clicam em conteúdo da demonstração).
+**Feito e medido em 2026-12-04:**
+- **O C5 da P2:** o dono abriu o SSH e rodou o `--preparar` (a pasta 700, o arquivo 600). `--conferir`: agenda ok
+  (0 hoje), lembretes ok, casa ok, aparelho "falta o endereço da ponte" (a ponte ainda está no laptop: W2). A
+  1ª carga do painel de verdade em 2,1 s (13:33Z); `/faixa` e `/agora` em menos de 5 ms; `Host` de fora 403;
+  `scripts/painel_larguras.py` em 5 larguras com 0 problemas (capturas em `~/viking-painel/capturas/p2-real/`).
+  O dono leu as 4 seções: "os dados parecem certos".
+- **Dois achados do C5, consertados:** `f8d22a5` (um `-` no `--preparar` tira a ponte guardada: o dono tinha
+  posto o endereço do HA nela, e o Enter o mantinha) e `b7be0fc` (o interruptor da voz marcado na lista não
+  aparece mais na Casa nem é oferecido).
+- **A 1ª parte da P4 (D81):** `painel/acoes.py` (novo; o único que escreve: o `POST` de serviço do HA só para
+  um id da lista, concluir pela nuvem, e a `ComLimpeza`), `servidor.py` (as rotas `POST /acao/casa` e
+  `/acao/lembrete`, com a `_guarda`: a `Origin` do painel, JSON, a ficha do processo), `tela.py` (o
+  `<button role="switch">`, o botão de concluir, a meta da ficha), `estatico/painel.js` e `.css`, `demo.py` (age
+  na memória), `cache.py` (`esquecer`), os ids em `fonte.py`/`estado.py`/`real.py`, o `_painel` do `cli.py`.
+- `python -m pytest`: **3330 passed, 466 skipped** (335 nos do painel e das âncoras); `ruff`, o formato, o `mypy`
+  (71 arquivos) e o `uv lock --check` verdes. `python scripts/mutacoes.py painel`: **47 de 47 mortas** (11 novas).
+- `scripts/painel_agir.py` (novo) contra o demo na 8771, em 390 e 1920 px: 0 problemas (o clique e a barra de
+  espaço trocam o interruptor, o foco volta, o Desfazer devolve, sem ele o lembrete sai, a recusa mostra o
+  aviso). Ele achou dois defeitos, consertados: o Desfazer fechava o detalhe na tela larga, e a área de clique do
+  botão vazava da linha. Capturas olhadas em `~/viking-painel/capturas/p4-agir/`.
+- **Ao vivo (13:58Z):** pela rota do painel, a tomada da lista ligou e voltou a desligar (o HA confirmou os
+  dois; 2 linhas `casa.acionar`, origem `painel`, no registro); a limpeza concluiu os **3 lembretes de teste**
+  (de setembro e outubro; o log diz só a contagem); sem ficha 403, `Origin` de fora 403, o interruptor da voz
+  409. A 1ª carga dessa partida levou 6,7 s (incluiu as 3 conclusões; não medi a seguinte).
+- **Não medido:** o dono ainda não clicou ele mesmo no painel novo; a 1ª carga depois da limpeza; o
+  `painel_conferir.py` e o `painel_cliques.py` (da P1) contra o demo depois da mudança do HTML do interruptor.
 
-**O C5 até aqui (2026-12-04, 13:15Z):**
-- A W1 e a W1b **fecharam** (`c3543ff`, `64b9620`; o outro agente escreveu no handoff "Pode usar os segredos no
-  C5 da P2"). O `secrets/` tem os 4 JSON do Google, e o `.env` tem `VIKING_NUVEM_URL` e `VIKING_NUVEM_PROJETO`
-  (só os nomes conferidos). O `gcloud` mora em `~/google-cloud-sdk/bin` (pôr no PATH do comando).
-- `viking painel --conferir` (só leitura, só contagens; 2,9 s; saída 1): **agenda ok (0 hoje) · lembretes ok
-  (4 abertos)** · casa e aparelho "FORA (falta configurar: viking painel --preparar)", o esperado sem o HA.
-- `ssh -o BatchMode=yes home-server true` → saída 0. `~/.config/viking-painel/` ainda **não existe**.
-- O WSL reiniciou em 2026-12-04 às 09:50 de São Paulo e derrubou o demo: subi o `viking painel --demo` de novo
-  na 8770 (200). Ele não sobrevive a um reinício (não há serviço; isso fica para o fechamento da P2).
-- O dono disse "pode seguir" com o C5. **A troca do demo pelo painel de verdade ainda pede o ok dele.**
-
-**Próximo passo exato (o dono está no passo 1; um passo por vez, esperando ele dizer que fez):**
-1. O dono abre num terminal do WSL e deixa rodando: `ssh -N -L 127.0.0.1:8124:127.0.0.1:8123 home-server`.
-   Eu confiro: `ss -ltnH 'sport = :8124'` mostra a porta, e `curl -s -m 3 -o /dev/null -w '%{http_code}'
-   http://127.0.0.1:8124/api/` → **401** (o HA de pé, sem token; nunca mandar token meu).
-2. O dono roda `viking painel --preparar` **no terminal dele** (precisa de TTY; eu não rodo): Enter no endereço
-   (o do encaminhamento), cola o token do HA (perfil > Segurança > tokens de longa duração), marca as luzes e
-   tomadas pelos números. Na ponte: **Enter (sem endereço) se ela ainda não está de pé no PC** (a W2 só tem C0 e
-   C1; conferir a seção do outro agente no handoff antes de orientar). Esperado: "Gravado em … (só você lê)".
-3. Eu rodo `PATH="$HOME/google-cloud-sdk/bin:$PATH" .venv/bin/viking painel --conferir`: esperado agenda,
-   lembretes e casa "ok"; o aparelho "FORA (falta o endereço da ponte…)" até a W2, e isso é o estado verdadeiro.
-   Conferir `stat -c '%a' ~/.config/viking-painel ~/.config/viking-painel/painel.json` → 700 e 600 (nunca `cat`).
-4. Com o ok do dono: parar o PID da 8770 (`ss -ltnpH 'sport = :8770'`, nunca `pkill -f`) e subir
-   `viking painel` com o gcloud no PATH; medir a 1ª carga (≤ 3 s) e a `/faixa` com `curl -m 10 -o /dev/null -w`
-   (**sem imprimir o corpo**: são os dados dele); `scripts/painel_larguras.py http://127.0.0.1:8770/ PASTA`
-   (Chrome `vk-cdp` na 9333 por um `.ps1`; a pasta de capturas **fora do repo**); o dono lê as 4 seções.
-5. Fechar a P2: decidir com o dono se "fechada" espera o aparelho (a ponte, W2) ou se fecha com ele declarado;
-   a barra (parte de **35 de 58**; avisar no handoff antes), `sessoes.md` "### P2", o diário, `docs/painel/dados.md`
-   ("ainda não medido"), commit "Painel: …", push, CI do SHA. Dizer ao dono que o painel e o SSH não voltam
-   sozinhos depois de um reinício do WSL.
+**Próximo passo exato:**
+1. Pedir ao dono: recarregar o app do painel (a página antiga tem a ficha velha: um clique nela diz "pedido
+   recusado: recarregue o painel"), clicar num interruptor e concluir/desfazer um lembrete; e a resposta que
+   falta (a P2 fecha com o Aparelho declarado?).
+2. Rodar contra o demo numa porta de teste (8771; o Chrome `vk-cdp` por `C:\Windows\Temp\vk-cdp-sobe.ps1` e
+   `-para.ps1`): `scripts/painel_conferir.py` e `scripts/painel_cliques.py` (podem procurar o `<span class="switch">`
+   antigo: ajustar o script, não o painel) e medir de novo a 1ª carga do de verdade (meta: até 3 s).
+3. Fechar nos docs, avisando no handoff antes: `sessoes.md` ("### P2": C5 ✅ e fechada; "### P4": a 1ª parte
+   feita, a 2ª = aprovar pela tela, D52), `AGENTS.md` (as linhas do `painel/` e do `viking painel`: já não é "só
+   lidos"), `docs/painel/dados.md` (o "ainda não medido" e uma seção das ações), o diário, `docs/erros.md` se
+   couber, e **a barra: de 35 para 36 de 58** (a P2 fechada; a P4 em "parciais").
+4. O painel e o SSH voltarem sozinhos depois de um reinício do WSL (uma unidade do `systemd --user`, ou um
+   script de partida; combinar a do SSH com a W2 no handoff). Dizer ao dono como fica.
+5. Commit "Painel: …", `git pull --rebase`, push, CI do SHA.
 
 **Não pode ser esquecido:**
-- Só 127.0.0.1; só `GET` até a P4; todo texto de fonte escapado; uma seção fora do ar aparece **alta**.
-- O endereço e o token do HA nunca vão ao repo, ao handoff, ao log nem à tela. Nos testes, os endereços são
-  `*.exemplo`.
-- O painel **nunca** abre a porta 4000 nem lê `~/.config/viking-casa/`.
-- A ponte vai para o PC na W2 (D78): o endereço dela é configuração. Se a W2 mudar o `/saude`, muda
-  `real._ponte_responde`.
-- Neste shell não há `python`: é `.venv/bin/python` (ou a venv ativada).
-- O Playwright só pelo Chrome do Windows (CDP 9333, perfil `vk-cdp`; `AGENTS.md`, "Armadilhas"); parar só
-  esses `chrome.exe`, por um `.ps1`.
-- Uma tela se mede em 560, 960 e 1100 px, não só nos extremos (erros, classe 4).
+- Só 127.0.0.1. Em `painel/`, **só o `acoes.py` escreve** (a régua de `tests/test_painel_real.py`). O endereço e
+  o token do HA nunca vão ao repo, ao handoff, ao log nem à tela; o `painel.json` nunca se imprime (para ver um
+  campo, `config.carregar` e imprimir só booleanos). Nos testes, os endereços são `*.exemplo`.
+- Os cliques de teste rodam **contra o demo** (`painel_agir.py` liga, desliga e conclui): nunca contra a 8770.
+- O painel nunca abre a porta 4000 nem lê `~/.config/viking-casa/`.
+- Neste shell não há `python` nem `node`: é `.venv/bin/python`; o Playwright é `~/viking-painel/venv/bin/python`,
+  só pelo Chrome do Windows (CDP 9333, perfil `vk-cdp`). `curl` em porta local sempre com `-m 3`.
+- As horas escritas de cabeça saem adiantadas: usar o `date -u`.
+- Uma mutação nova pede âncora que case uma vez só (o `with self._travas[secao]` do `cache.py` já é de uma).
 
-**Depende do dono:** o ok da W1b (do outro agente); no C5, colar o token do HA no `--preparar` e dizer o
-endereço da ponte; o ok para trocar o demo da 8770 pelo painel de verdade.
+**Depende do dono:** clicar no painel novo; dizer se a P2 fecha com o Aparelho declarado; manter o terminal do
+SSH aberto.
 
-**Riscos do próximo passo:** o C5 usa o token de administrador do HA e os dados de verdade: nada deles
-vai a um commit, ao handoff, a um log ou a uma captura dentro do repo. Um `curl` numa porta local fechada
-pendura neste WSL (modo espelhado): usar `-m 3`.
+**Riscos do próximo passo:** a limpeza conclui sozinha (D81): um lembrete de verdade atrasado há mais de 7 dias
+some; o registro de ações do motor guarda. Reiniciar o painel troca a ficha, e a página aberta precisa recarregar.
 
 **Antes de confiar neste bloco, confira:**
-- `git status` limpo; o HEAD igual ao `origin/master` (o commit deste bloco, ou mais novo do outro agente),
-  com `gh run list --commit <sha>` em `success`;
-- `.venv/bin/python -m pytest -q tests/test_painel_*.py` → 250 passed; `python scripts/mutacoes.py painel` → 36 mortas (leva ~1 min; não editar nada junto);
-- `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8770/` → 200 (o demo do dono);
-- a seção "Agente W1" do `handoff.md` lida; `ls secrets/` e `ls .env` dizem se a W1b já passou.
+- `git status` limpo; HEAD igual ao `origin/master` (o commit deste bloco, ou mais novo do outro agente), com
+  `gh run list --commit <sha>` em `success`;
+- `.venv/bin/python -m pytest -q tests/test_painel_*.py` → 332 passed;
+- `curl -s -m 3 -o /dev/null -w '%{http_code}' http://127.0.0.1:8770/` → 200, e `ss -ltnH 'sport = :8124'` mostra a
+  porta (senão o WSL reiniciou ou o dono fechou o SSH: subir o painel de novo e dizer a ele);
+- `stat -c '%a' ~/.config/viking-painel ~/.config/viking-painel/painel.json` → 700 e 600;
+- a seção do outro agente no `handoff.md` lida (a ponte já tem endereço no PC?).
 
 ## (atendido) RETOMAR AQUI — 2026-12-03, ~15:50Z (12:50 de São Paulo) — o painel do PC: a P0 fechou, a P1 é a próxima
 

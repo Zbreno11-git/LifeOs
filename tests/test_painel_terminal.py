@@ -285,7 +285,7 @@ def test_sem_opcao_o_comando_serve_a_fonte_de_verdade_com_cache_e_sem_a_etiqueta
         servidor, "servir", lambda fonte, relogio, **kw: visto.update(fonte=fonte, **kw)
     )
     assert _viking(monkeypatch, "--porta", "8799") == 0
-    assert isinstance(visto["fonte"], ComCache) and isinstance(visto["fonte"]._fonte, Real)
+    assert isinstance(visto["fonte"], ComCache) and isinstance(visto["fonte"]._fonte._fonte, Real)
     assert (visto["demo"], visto["porta"]) == (False, 8799)
 
 

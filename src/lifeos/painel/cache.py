@@ -63,6 +63,13 @@ class ComCache:
                 raise guardado.erro
             return guardado.valor
 
+    def esquecer(self, secao: str) -> None:
+        """Depois de uma ação (D81): a próxima pergunta dessa seção vai à fonte de novo."""
+        trava = self._travas[secao]
+        with trava:
+            for chave in [k for k in self._guardados if k[0] == secao]:
+                del self._guardados[chave]
+
     def agenda(self, dia: date) -> list[Compromisso]:
         return list(self._ler("agenda", dia, lambda: self._fonte.agenda(dia)))
 
