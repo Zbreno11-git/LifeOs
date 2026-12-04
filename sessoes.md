@@ -1964,6 +1964,35 @@ a janela dos dois toques sem o dono ter ouvido a proposta.** Até a W2 fechar, n
 **Riscos:** subir o certificado e apagar a chave velha (irreversível: com ok); o PC dormindo = o aparelho
 mostra erro; com o PC desligado, as luzes pela voz param também (o app do HA segue).
 
+**C2, medido com o dono em 2026-12-04 (14:52Z–14:56Z; o tom a −20 dBFS, PCM 24 kHz mono pelo `paplay --raw`
+do WSL; o Windows com a saída padrão "Speakers (Scarlett 2i2 USB)", volume 88):**
+
+| Passo | O dono ouviu | O `paplay` | A leitura do Windows (Core Audio, `powershell.exe`) |
+|---|---|---|---|
+| tom de 1 s | inteiro, começou na hora | saída 0 em **0,12 s** | Scarlett, mudo 0 |
+| varredura de 2 s | inteira, sem corte | saída 0 em **0,02 s** | Scarlett, mudo 0 |
+| tom de 1 s com o Windows no mudo | nada | saída **0** em 0,60 s | **mudo 1** antes e depois |
+| tom de 5 s, o mudo posto e tirado no meio (2 vezes) | cortou ao clique | saída 0 em 4,51 s e 7,52 s | lida só depois do `paplay`: mudo 0 (perdeu o corte); lida **em paralelo**: **mudo 1 em t=1,2 s** |
+| a saída trocada para outra placa | — | — | **não medido**: o PC não tem outra saída boa (o dono) |
+
+- **O fim do `paplay` não é o fim do som:** o WSLg entrega o áudio ao Windows e o processo sai de 0,02 s a
+  7,5 s depois de começar, sem relação com a duração (1 s, 2 s, 5 s). A regra "a janela dos dois toques abre
+  depois do fim do tocador" **não vale no PC**: a ponte tem de calcular o fim pelos bytes.
+- **O mudo do Windows passa calado pelo `paplay`** (saída 0), como o `aplay` do laptop numa saída vazia. O WSL
+  não vê (a `RDPSink` continua lá); o Windows, sim.
+- **A leitura do Windows:** 0,59 s na primeira vez (o `Add-Type` compila), 0,37 s depois; uma leitura levou
+  3,3 s com o PC ocupado. Um `powershell.exe` por leitura é lento e irregular.
+- O atraso do começo: o dono ouviu "na hora" (não medido em milissegundos; o portão de 0,5 s a mais fica pelo
+  ouvido dele, e a fala de verdade entra no C5).
+
+**A decisão do C2 (o agente, com os números acima):** o tocador do PC ganha uma **vigia do Windows**: **um**
+`powershell.exe` de script fixo (nunca um comando da configuração), que lê a saída padrão, o mudo e o volume
+a cada ~0,1 s, aberto antes da fala e fechado depois do fim **calculado pelos bytes** (cada pedaço soma a sua
+duração a partir de quando chegou) mais uma folga. Mudo, volume 0, uma saída cujo nome não contém o da
+configuração (`saida_windows`, "Scarlett 2i2"), ou a vigia sem ler por mais de 1 s → `ErroDoSom`, e a proposta
+fecha. No WSL, o `paplay` sem a vigia é configuração recusada.
+
+**Estado (2026-12-04 01:00Z): C0 e C1 feitos; C2–C6 esperam o dono.**
 **Estado (2026-12-04 01:00Z): C0 e C1 feitos; C2–C6 esperam o dono.**
 - **C1:** `casa/som.py` tem a lista fechada (`COMANDOS`: `aplay` e `paplay`), `conferir_saida` (por `pactl
   get-default-sink`) e `da_configuracao`, que é o que o `viking casa` monta; `casa/config.py` lê `tocador` e
