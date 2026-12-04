@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Monta o src/segredos.h do viking-voz no Mac (Sessão H1, D70), sem mostrar segredo nenhum na tela.
+# Monta o src/segredos.h do viking-voz (Sessão H1, D70), sem mostrar segredo nenhum na tela.
 #
-# Roda o dono, no terminal do Mac, na mesma Wi-Fi do laptop de casa:
-#   bash firmware/viking-voz/montar_segredos.sh
+# Roda o dono, no terminal, na mesma Wi-Fi da ponte:
+#   bash firmware/viking-voz/montar_segredos.sh          a ponte do laptop de casa (H1)
+#   bash firmware/viking-voz/montar_segredos.sh --pc     a ponte deste PC, no WSL (W2, D78)
 #
-# - o token do aparelho e o certificado HTTPS da ponte vêm do laptop (`ssh home-server`), da pasta
-#   que o `viking casa --preparar` gravou (~/.config/viking-casa/), direto para variáveis: nada é
-#   impresso;
+# - o token do aparelho e o certificado HTTPS da ponte vêm da pasta que o `viking casa --preparar`
+#   gravou (~/.config/viking-casa/): a do laptop por `ssh home-server`, ou a desta máquina com
+#   `--pc`; direto para variáveis: nada é impresso;
 # - a Wi-Fi é perguntada aqui (a senha sem eco);
 # - o arquivo sai com permissão 600, e só se o git o ignorar (o repo é público);
 # - um segredos.h que já existia vai para ~/viking-voz-segredos.antigo.<data>.h (fora do repo), nunca
@@ -22,16 +23,22 @@ git -C "$pasta" check-ignore -q src/segredos.h || {
   exit 1
 }
 
-token="$(ssh -o BatchMode=yes home-server python3 - <<'PY'
+case "${1:-}" in
+  "") onde="no laptop"; na_ponte() { ssh -o BatchMode=yes home-server "$@"; } ;;
+  --pc) onde="neste PC"; na_ponte() { bash -c "$*"; } ;;
+  *) echo "❌ uso: montar_segredos.sh [--pc]"; exit 1 ;;
+esac
+
+token="$(na_ponte python3 - <<'PY'
 import json, pathlib
 dados = json.loads((pathlib.Path.home() / ".config/viking-casa/casa.json").read_text())
 print(dados["aparelho_token"])
 PY
-)" || { echo "❌ não li o token no laptop (o ssh home-server responde?)"; exit 1; }
+)" || { echo "❌ não li o token $onde"; exit 1; }
 [[ "$token" =~ ^[A-Za-z0-9_-]{20,}$ ]] || { echo "❌ o token lido não tem a forma esperada"; exit 1; }
 
-certificado="$(ssh -o BatchMode=yes home-server 'cat ~/.config/viking-casa/tls-certificado.pem')" ||
-  { echo "❌ não li o certificado no laptop"; exit 1; }
+certificado="$(na_ponte 'cat ~/.config/viking-casa/tls-certificado.pem')" ||
+  { echo "❌ não li o certificado $onde"; exit 1; }
 [[ "$certificado" == "-----BEGIN CERTIFICATE-----"*"-----END CERTIFICATE-----" ]] ||
   { echo "❌ o certificado lido não tem BEGIN/END"; exit 1; }
 

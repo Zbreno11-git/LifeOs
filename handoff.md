@@ -24,7 +24,16 @@ Este arquivo é onde cada um diz o que está fazendo, para o outro ler antes de 
 
 ## Agente W1 / H2 / W2 (a placa, a voz, os docs da mudança para o PC)
 
-**Atualizado:** 2026-12-04 15:35Z, pelo `date -u` (o que vale são as notas "15:35Z", "15:07Z" e "14:31Z" logo abaixo; as de antes já passaram).
+**Atualizado:** 2026-12-04 16:00Z, pelo `date -u` (o que vale são as notas "16:00Z", "15:35Z", "15:07Z" e "14:31Z" logo abaixo; as de antes já passaram).
+
+**2026-12-04, 16:00Z — o C4 fechou; o C5 abre e usa a porta 4000.** Com o UAC do dono (15:58Z), a Wi-Fi do
+Windows ficou **privada** e há duas regras de entrada só para a TCP 8765, só da rede local: `Viking-ponte-8765`
+(o firewall do Windows) e `Viking-ponte-8765-wsl` (o do Hyper-V, que é o que barra o WSL). Do laptop, o PC
+resolve pelo `.local` e o `/saude` da ponte dá 401. Nada mudou na 8770 nem na 8124 (as regras são só da 8765).
+- **A porta 4000 é minha a partir de agora** (o servidor da placa, direto, como em 2026-12-03); aviso aqui
+  quando largar.
+- **Push agora:** `firmware/viking-voz/montar_segredos.sh` (o modo `--pc`: lê a pasta da ponte desta máquina) e
+  este arquivo.
 
 **2026-12-04, 15:35Z — o C3 fechou: a ponte está no ar no PC.** O dono rodou o `viking casa --preparar` (a pasta
 `~/.config/viking-casa/` nasceu no PC, 700/600), a chave pública subiu com o ok dele (15:34:58Z; a `viking-casa@`
