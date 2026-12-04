@@ -27,6 +27,8 @@ from google.oauth2 import service_account
 from starlette.testclient import TestClient
 
 from lifeos.casa import config, ponte, remoto, servidor, som, terminal
+
+_EM_WSL = som.em_wsl  # a de verdade, antes de a fixação `_fora_do_wsl` a trocar
 from lifeos.casa.ha import HA, Interruptor, RespostaDoHA
 
 CODIGO = "6284"
@@ -920,6 +922,192 @@ def test_o_conferir_do_som_conta_as_falhas(monkeypatch, capsys):
     monkeypatch.setattr(som, "PERGUNTA", ("sh", "-c", "echo RDPSink"))
     assert terminal.conferir_som("paplay", "RDPSink") == 0
     assert terminal.conferir_som("paplay", "Outra") == 1
+
+
+@pytest.fixture(autouse=True)
+def _fora_do_wsl(monkeypatch):
+    """Os testes valem igual no PC (WSL) e no CI: a regra do WSL só onde um teste a liga."""
+    monkeypatch.setattr(som, "em_wsl", lambda: False)
+
+
+BOA = "saida=Speakers (Scarlett 2i2 USB)|mudo=0|volume=88"
+
+
+def _vigia_falsa(*linhas_e_esperas: str | float, esperada: str = "Scarlett 2i2", repete=True):
+    """Uma vigia de verdade com um processo falso: o `sh` imprime as linhas (e espera os números,
+    em segundos), e depois repete a última linha a cada 50 ms (ou morre, com `repete=False`)."""
+    partes = []
+    ultima = BOA
+    for item in linhas_e_esperas:
+        if isinstance(item, str):
+            partes.append(f"echo '{item}'")
+            ultima = item
+        else:
+            partes.append(f"sleep {item}")
+    if repete:
+        partes.append(f"while :; do echo '{ultima}'; sleep 0.05; done")
+    script = "; ".join(partes)
+    import subprocess
+
+    return som.VigiaDoWindows(
+        esperada,
+        abrir_processo=lambda: subprocess.Popen(
+            ["sh", "-c", script], stdout=subprocess.PIPE, stdin=subprocess.DEVNULL, text=True
+        ),
+        partida_s=2,
+    )
+
+
+@pytest.mark.parametrize(
+    "linha, esperado",
+    [
+        (BOA, som.Leitura(1.0, "Speakers (Scarlett 2i2 USB)", False, 88)),
+        ("saida=A|B|mudo=1|volume=0", som.Leitura(1.0, "A|B", True, 0)),
+        ("erro", som.Leitura(1.0, "", True, 0)),
+        ("saida=X|mudo=2|volume=88", som.Leitura(1.0, "", True, 0)),
+        ("X|mudo=0|volume=88", som.Leitura(1.0, "", True, 0)),
+        ("saida=X|mudo=0|volume=alto", som.Leitura(1.0, "", True, 0)),
+    ],
+)
+def test_a_linha_da_vigia_so_passa_na_forma_certa(linha, esperado):
+    assert som.ler_linha(linha, 1.0) == esperado
+
+
+@pytest.mark.parametrize(
+    "linha, motivo",
+    [
+        ("saida=Speakers (Scarlett 2i2 USB)|mudo=1|volume=88", "mudo"),
+        ("saida=Speakers (Scarlett 2i2 USB)|mudo=0|volume=0", "volume"),
+        ("saida=Speakers (AMD High Definition Audio)|mudo=0|volume=88", "não é a configurada"),
+        ("erro", "não conseguiu ler"),
+    ],
+)
+def test_o_que_impede_o_dono_de_ouvir(linha, motivo):
+    assert motivo in som.problema(som.ler_linha(linha, 0), "Scarlett 2i2")
+    assert som.problema(som.ler_linha(BOA, 0), "scarlett 2I2") is None  # sem caixa
+
+
+def test_a_vigia_confere_todas_as_leituras_e_os_buracos():
+    boas = [som.ler_linha(BOA, t) for t in (0.0, 0.5, 1.0)]
+    som.conferir_leituras(boas, "Scarlett", ate=1.5)
+    with pytest.raises(som.ErroDoSom, match="sem ler"):
+        som.conferir_leituras(boas, "Scarlett", ate=2.2)  # a última leitura parou antes do fim
+    with pytest.raises(som.ErroDoSom, match="sem ler"):
+        som.conferir_leituras([boas[0], som.ler_linha(BOA, 1.2)], "Scarlett", ate=1.3)
+    with pytest.raises(som.ErroDoSom, match="mudo"):
+        meio = som.ler_linha("saida=Scarlett|mudo=1|volume=88", 0.7)
+        som.conferir_leituras([*boas[:2], meio, boas[2]], "Scarlett", ate=1.2)
+    with pytest.raises(som.ErroDoSom, match="não leu nada"):
+        som.conferir_leituras([], "Scarlett", ate=1.0)
+
+
+def test_o_tocador_espera_o_fim_calculado_pelos_bytes():
+    """O WSLg deixa o `paplay` sair antes do som acabar (C2): o fim vem dos bytes, mais a folga."""
+    agora = [100.0]
+    dormiu = []
+    tocador = som.Tocador(["cat"], cauda_s=0.5, relogio=lambda: agora[0], dormir=dormiu.append)
+    assert tocador.tocar([b"\0" * som.BYTES_POR_S, b"\0" * (som.BYTES_POR_S // 2)]) == 72000
+    assert dormiu == [pytest.approx(2.0)]  # 1 s + 0,5 s de som, + 0,5 s de folga
+
+
+def test_o_pedaco_que_chega_atrasado_empurra_o_fim():
+    agora = [0.0]
+    dormiu = []
+
+    def pedacos():
+        yield b"\0" * som.BYTES_POR_S  # 1 s de som, chega em 0
+        agora[0] = 3.0  # o motor demora: o próximo chega com o primeiro já tocado
+        yield b"\0" * som.BYTES_POR_S
+
+    tocador = som.Tocador(["cat"], relogio=lambda: agora[0], dormir=dormiu.append)
+    tocador.tocar(pedacos())
+    assert dormiu == [pytest.approx(1.0)]  # o fim é 3 + 1, não 0 + 2
+
+
+def test_o_tocador_com_a_vigia_toca_quando_o_windows_esta_bom():
+    tocador = som.Tocador(["cat"], vigia=_vigia_falsa(BOA))
+    assert tocador.tocar([b"\0" * (som.BYTES_POR_S // 4)]) == som.BYTES_POR_S // 4
+
+
+def test_o_mudo_no_meio_da_fala_e_erro():
+    """O corte medido no C2: o mudo posto e tirado durante a fala, e o `paplay` saindo com 0."""
+    mudo = "saida=Speakers (Scarlett 2i2 USB)|mudo=1|volume=88"
+    tocador = som.Tocador(["cat"], vigia=_vigia_falsa(BOA, 0.2, mudo, 0.1, BOA))
+    with pytest.raises(som.ErroDoSom, match="mudo"):
+        tocador.tocar([b"\0" * som.BYTES_POR_S])
+
+
+def test_o_mudo_antes_da_fala_nao_toca_nada(tmp_path):
+    saida = tmp_path / "som.raw"
+    mudo = "saida=Speakers (Scarlett 2i2 USB)|mudo=1|volume=88"
+    tocador = som.Tocador(["sh", "-c", f"cat > {saida}"], vigia=_vigia_falsa(mudo))
+    with pytest.raises(som.ErroDoSom, match="mudo"):
+        tocador.tocar([b"ab"])
+    assert not saida.exists()
+
+
+def test_a_vigia_que_morre_no_meio_e_erro():
+    tocador = som.Tocador(["cat"], vigia=_vigia_falsa(BOA, repete=False))
+    with pytest.raises(som.ErroDoSom, match="sem ler"):
+        tocador.tocar([b"\0" * int(som.BYTES_POR_S * 1.3)])
+
+
+def test_a_vigia_que_nao_responde_e_erro():
+    calada = som.VigiaDoWindows(
+        "Scarlett",
+        abrir_processo=lambda: __import__("subprocess").Popen(
+            ["sleep", "30"], stdout=__import__("subprocess").PIPE, text=True
+        ),
+        partida_s=0.3,
+    )
+    with pytest.raises(som.ErroDoSom, match="não respondeu"):
+        som.Tocador(["cat"], vigia=calada).tocar([b"x"])
+
+
+def test_no_wsl_o_tocador_sem_a_vigia_e_recusado(monkeypatch):
+    monkeypatch.setattr(som, "em_wsl", lambda: True)
+    monkeypatch.setattr(som, "PERGUNTA", ("sh", "-c", "echo RDPSink"))
+    with pytest.raises(som.ErroDoSom, match="saida_windows"):
+        som.da_configuracao("paplay", "RDPSink")
+    tocador = som.da_configuracao("paplay", "RDPSink", "Scarlett 2i2")
+    assert tocador.vigia is not None and tocador.vigia.esperada == "Scarlett 2i2"
+    assert tocador.cauda_s == som.CAUDA_S
+
+
+def test_o_em_wsl_le_o_kernel(tmp_path):
+    arquivo = tmp_path / "osrelease"
+    arquivo.write_text("6.18.58.1-microsoft-standard-WSL2\n")
+    assert _EM_WSL(arquivo)
+    arquivo.write_text("6.1.0-13-amd64\n")
+    assert not _EM_WSL(arquivo)
+    assert not _EM_WSL(tmp_path / "nao-existe")
+
+
+def test_o_viking_casa_monta_a_vigia_da_configuracao(preparada, monkeypatch):
+    """No WSL, o `_montar` passa a `saida_windows` do `casa.json` à vigia; sem ela, nem monta."""
+    base, _ = preparada
+    monkeypatch.setattr(som, "em_wsl", lambda: True)
+    with pytest.raises(som.ErroDoSom, match="saida_windows"):
+        terminal._montar(config.carregar(base))
+    arquivo = base / config.ARQUIVO
+    dados = json.loads(arquivo.read_text()) | {"saida_windows": " Scarlett 2i2 "}
+    arquivo.unlink()
+    config.gravar_fechado(arquivo, json.dumps(dados).encode())
+    _motor, _ha, p = terminal._montar(config.carregar(base))
+    assert p.tocar.__self__.vigia.esperada == "Scarlett 2i2"
+
+
+def test_o_mudo_na_aprovacao_fecha_a_proposta(monkeypatch):
+    """De ponta a ponta, no PC: o Windows no mudo durante a proposta fecha-a, e os dois toques não
+    enviam o que o dono não ouviu."""
+    monkeypatch.setitem(som.COMANDOS, "paplay", ("cat",))
+    monkeypatch.setattr(som, "PERGUNTA", ("sh", "-c", "echo RDPSink"))
+    mudo = "saida=Speakers (Scarlett 2i2 USB)|mudo=1|volume=88"
+    tocador = som.Tocador(["cat"], vigia=_vigia_falsa(BOA, mudo))
+    motor = _Motor(respostas=[_com_aprovacao()])
+    p = ponte.Ponte(motor, _HA(), tocador.tocar, _Relogio())
+    assert p.falou(WAV).estado == "erro"
+    assert p.tocou_duas_vezes().estado == "nada" and len(motor.pedidos) == 1
 
 
 def test_o_viking_casa_monta_o_tocador_que_confere(preparada, monkeypatch):

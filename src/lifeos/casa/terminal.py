@@ -66,7 +66,8 @@ def _certificado(chave, cn: str, dias: int, nomes=()):
 
 def gerar(base: Path, *, nomes: list[str], conta: str, motor_url: str, ha_url: str,
           ha_token: str, interruptor: str, porta: int,
-          tocador: str = config.TOCADOR_PADRAO, saida: str = "") -> str:  # fmt: skip
+          tocador: str = config.TOCADOR_PADRAO, saida: str = "",
+          saida_windows: str = "") -> str:  # fmt: skip
     """Cria a pasta e todos os arquivos (nunca sobrescreve) e devolve o token do aparelho."""
     from cryptography.hazmat.primitives import serialization
     from cryptography.hazmat.primitives.asymmetric import ec, rsa
@@ -111,6 +112,7 @@ def gerar(base: Path, *, nomes: list[str], conta: str, motor_url: str, ha_url: s
         "porta": porta,
         "tocador": tocador,
         "saida": saida,
+        "saida_windows": saida_windows,
     }
     config.gravar_fechado(base / config.ARQUIVO, json.dumps(dados, indent=2).encode())
     return token
@@ -144,6 +146,15 @@ def preparar(nomes_extra: list[str]) -> int:
         print(f"⚠️ som: {exc}. Ligue o alto-falante antes de servir.")
         saida_de_agora = ""
     saida = _perguntar("A saída de som (a de agora; a ponte recusa outra)", saida_de_agora)
+    saida_windows = ""
+    if som.em_wsl():
+        saida_windows = _perguntar(
+            "A saída do Windows que você ouve (o nome, ou parte dele; a ponte recusa outra)",
+            _saida_windows_de_agora(),
+        )
+        if not saida_windows:
+            print("❌ no WSL o som sai pelo Windows: a saída do Windows não pode ficar vazia")
+            return 1
     if not (conta.startswith("viking-casa@") and motor_url.startswith("https://") and ha_token):
         print("❌ a conta tem de ser a viking-casa@, a URL https://, e o token não pode ser vazio")
         return 1
@@ -159,6 +170,7 @@ def preparar(nomes_extra: list[str]) -> int:
             porta=config.PORTA_PADRAO,
             tocador=tocador,
             saida=saida,
+            saida_windows=saida_windows,
         )
     except FileExistsError as exc:
         print(f"❌ {exc}")
@@ -224,7 +236,8 @@ def _montar(cfg: config.Config):  # a ponte, com as dependências de verdade
 
     motor = remoto.Motor(cfg.motor_url, remoto.sessao(cfg.credencial(), cfg.motor_url))
     ha = HA(cfg.ha_url, cfg.ha_token, cfg.interruptor, requests.Session())
-    return motor, ha, Ponte(motor, ha, som.da_configuracao(cfg.tocador, cfg.saida).tocar)
+    tocador = som.da_configuracao(cfg.tocador, cfg.saida, cfg.saida_windows)
+    return motor, ha, Ponte(motor, ha, tocador.tocar)
 
 
 def conferir() -> int:
@@ -258,13 +271,26 @@ def conferir() -> int:
     except Exception as exc:  # noqa: BLE001 - o que deu errado, sem segredo
         print(f"❌ motor: {exc}")
         falhas += 1
-    falhas += conferir_som(cfg.tocador, cfg.saida)
+    falhas += conferir_som(cfg.tocador, cfg.saida, cfg.saida_windows)
     return 1 if falhas else 0
 
 
-def conferir_som(tocador: str, saida: str) -> int:
-    """O tocador existe e a saída de som é de verdade (a mesma conferência de antes de cada fala).
-    Devolve quantas falhas. Não toca nada: quem prova que o dono ouve é o dono."""
+def _saida_windows_de_agora() -> str:
+    """O nome da saída padrão do Windows agora, lido pela vigia (vazio se ela não leu)."""
+    vigia = som.VigiaDoWindows("?")
+    try:
+        vigia.abrir()
+    except som.ErroDoSom:
+        pass  # "?" nunca casa: a 1ª leitura vira erro, mas ela já foi lida
+    finally:
+        vigia.parar()
+    return vigia.ultima().saida if vigia.ultima() else ""
+
+
+def conferir_som(tocador: str, saida: str, saida_windows: str = "") -> int:
+    """O tocador existe e a saída de som é de verdade (a mesma conferência de antes de cada fala;
+    no WSL, também a do Windows, pela vigia). Devolve quantas falhas. Não toca nada: quem prova que
+    o dono ouve é o dono."""
     falhas = 0
     programa = som.comando(tocador)[0]
     if shutil.which(programa) is None:
@@ -276,6 +302,22 @@ def conferir_som(tocador: str, saida: str) -> int:
         print(f"❌ som: {exc}")
         return falhas + 1
     print("✅ a saída de som é a configurada" if saida else "✅ há uma saída de som de verdade")
+    if not saida_windows:
+        if som.em_wsl():
+            print(
+                "❌ no WSL o som sai pelo Windows: falta a saida_windows (viking casa --preparar)"
+            )
+            return falhas + 1
+        return falhas
+    vigia = som.VigiaDoWindows(saida_windows)
+    try:
+        vigia.abrir()
+    except som.ErroDoSom as exc:
+        print(f"❌ som do Windows: {exc}")
+        return falhas + 1
+    finally:
+        vigia.parar()
+    print("✅ a saída do Windows é a configurada, sem mudo e com volume")
     return falhas
 
 

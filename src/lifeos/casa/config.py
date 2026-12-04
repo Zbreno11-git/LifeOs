@@ -40,7 +40,9 @@ CAMPOS = (
     "porta",
 )
 # Os do som (W2, D78). Podem faltar num `casa.json` de antes: valem o `aplay` e nenhuma saída fixa
-# (a ponte ainda recusa a saída vazia). O tocador é um NOME da lista de `som.COMANDOS`.
+# (a ponte ainda recusa a saída vazia). O tocador é um NOME da lista de `som.COMANDOS`. A
+# `saida_windows` (o nome, ou parte do nome, da saída do Windows que o dono ouve) liga a vigia do
+# Windows; no WSL ela é obrigatória (`som.da_configuracao` recusa sem ela).
 TOCADOR_PADRAO = "aplay"
 
 
@@ -74,6 +76,7 @@ class Config:
     base: Path
     tocador: str = TOCADOR_PADRAO
     saida: str = ""  # o nome da saída de som esperada; vazio = qualquer uma de verdade
+    saida_windows: str = ""  # o nome da saída do Windows que a vigia espera; vazio = sem vigia
 
     def caminho(self, nome: str) -> Path:
         return self.base / nome
@@ -124,6 +127,7 @@ def carregar(base: Path | None = None) -> Config:
         base=base,
         tocador=tocador,
         saida=str(dados.get("saida") or ""),
+        saida_windows=str(dados.get("saida_windows") or "").strip(),
     )
 
 
