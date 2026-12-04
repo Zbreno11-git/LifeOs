@@ -5,7 +5,7 @@
 > sessão fecha, o que era narrativa vai para o diário, lição para `docs/erros.md`, decisão para
 > `docs/decisoes.md`, e este bloco passa a apontar para a próxima sessão.
 
-## ▶️ RETOMAR AQUI (W2 / H2v1) — 2026-12-04, 01:21Z (22:21 de São Paulo do dia 3, pelo `date -u`) — antes de um compact; a W1b fechou; da W2, o C0 e o C1 feitos
+## ▶️ RETOMAR AQUI (W2 / H2v1) — 2026-12-04, 01:21Z (22:21 de São Paulo do dia 3, pelo `date -u`) — antes de um compact; a W1b fechou; da W2, o C0 e o C1 feitos; **o dia de uso contado às 01:31Z**
 
 **Onde estamos:** a **W1b fechou** (os segredos, o `gcloud` e o navegador no PC). A **W2** (a voz pelo PC,
 D78; `sessoes.md`, "Sessão W2") tem o C0 e o C1 feitos; o C2 ao C6 são com o dono. O **dia de uso da H2v1**
@@ -15,11 +15,15 @@ fecha às **22:30 de São Paulo de 2026-12-03 (01:30Z do dia 4)**, a hora em que
 faltantes". O plano aprovado está em
 `~/.claude/plans/voc-o-claude-expressive-reddy-of-38b06918-9643-4c9a-b8ff-1bda6a8541c1.md` (fora do repo) e
 espelhado em `sessoes.md` (a W1b, 2ª metade, e "Sessão W2"). Dele, a Parte A (o navegador) está feita, a
-Parte C (W2, C0 e C1) está feita, e **a Parte B (fechar o dia de uso às 22:30) ainda não**.
+Parte C (W2, C0 e C1) está feita, e **a Parte B (o dia de uso) foi contada às 01:31Z**: 468 min (7,8 h) das
+14:42 às 22:29 de São Paulo, **0 ativações**, o limite de 95% em 0,38 por hora (`sessoes.md`, "### H2v1").
+**Falta dela:** o dono aceitar o número e colar a mensagem no Colab (ela foi entregue no chat; se ele não a
+tiver, remonte-a com os números de "### H2v1"), e então a barra e o diário.
 
 **Estado do repositório (medido às 01:21Z):** a árvore limpa; HEAD = origin/master = o commit de checkpoint
-em cima do `64b9620` ("W1b fechada: …"). **O CI do `64b9620` (run 47242110318) estava `in_progress` às
-01:21Z, não lido até o fim:** leia-o, e o do checkpoint, pelo SHA inteiro. O run demorou ~7 min para
+em cima do `64b9620` ("W1b fechada: …"). **O CI:** o `cef10d4` (o checkpoint das 01:21Z, com todo o código
+da entrega) deu `success` (run 47242904741, lido às 01:29Z); o do `64b9620` (run 47242110318) saiu
+`cancelled`, substituído pelo push seguinte. Leia o do HEAD pelo SHA inteiro. O run demorou ~7 min para
 aparecer na lista depois do push (o `gh run list --commit` voltava vazio); não é sinal de falha.
 
 **Execuções em background:**
@@ -27,7 +31,7 @@ aparecer na lista depois do push (o `gh run list --commit` voltava vazio); não 
    (`rfc2217_local.py -v -p 4000 COM3`), desde 13:33 de São Paulo. A tarefa do Agendador **não** o
    substitui (ela morre quando a placa reinicia): **não a ligue**. Se a sessão do Claude Code fechar, ele
    pode morrer junto.
-2. **A leitura do dia de uso:** `serial_log.py 43200 --reset` (PID 42706), em
+2. **A leitura do dia de uso: PARADA às 01:30Z** (era `serial_log.py 43200 --reset`), em
    `~/viking-wakeword/h2v1/uso_2026-12-03.txt`. Começou às 14:41 de São Paulo e para sozinha às 02:41.
    Medido às 01:21Z: 460 linhas de status, 0 `escuta: acordou`. O `pgrep -f 'serial_log.py 43200'` mostra
    dois PIDs (42704 e 42706): é o mesmo processo e o pai dele.
@@ -38,7 +42,7 @@ aparecer na lista depois do push (o `gh run list --commit` voltava vazio); não 
    guarda o ambiente de quando nasceu (`AGENTS.md`, "Armadilhas").
 
 **Próximo passo exato:**
-1. **Fechar o dia de uso** (a lista abaixo), cortando o arquivo em `22:30:00`.
+1. O dia de uso já foi contado: perguntar ao dono se aceita o número (fecha a H2v1 na barra e no diário).
 2. **W2, C2, com o dono e o "vai":** um tom de 1 s e uma fala de teste pelo `paplay` do WSL, nos monitores.
    Medir o atraso do começo e a cauda do fim. **E medir o achado do C1:** com a saída do Windows no mudo, ou
    sem dispositivo, o `paplay` sai com 0? (O WSL só vê `RDPSink`.) O resultado decide se a ponte pergunta
@@ -46,8 +50,10 @@ aparecer na lista depois do push (o `gh run list --commit` voltava vazio); não 
 3. Depois: C3 (`viking casa --preparar` no PC e `casa-chave --executar`, com o ok), C4 (o firewall), C5
    (gravar a placa, só com o dia de uso fechado) e C6.
 
-**Fechar o dia de uso (H2v1) — o dono disse que dorme "umas 22:30"; se ele disser outra hora, vale a dele:**
-1. `pkill -f 'serial_log.py 43200'`, só a leitura; o servidor fica. Se ela já parou sozinha, parou às 02:41.
+**(Feito às 01:31Z; fica como registro) Fechar o dia de uso (H2v1) — o dono disse que dorme "umas 22:30"; se ele disser outra hora, vale a dele:**
+1. `pkill -f 'serial_log.py 43200'`, só a leitura; o servidor fica. **Armadilha:** rodado dentro de uma
+   corrente de comandos, o `pkill -f` mata o próprio shell (a linha de comando dele contém o padrão): saída
+   144, e o resto da corrente não roda. Mate pelo PID.
 2. Cortar em 22:30: contar só as linhas cuja primeira coluna (a hora de São Paulo) é ≥ `14:41` e
    < `22:30:00`. As horas da noite vazia **não** contam.
 3. As horas = as linhas `escuta: status` até o corte ÷ 60. As falsas = as `escuta: acordou` até o corte.
@@ -75,7 +81,7 @@ O C5 da P2 é do agente do painel.
 
 **Checkpoints:**
 - **W1:** ✅ (`c3543ff`). **W1b:** ✅ (a 1ª metade no `057d34c`; a 2ª no commit deste bloco).
-- **H2v1, o dia de uso:** 🔵 fecha às 22:30.
+- **H2v1, o dia de uso:** contado (7,8 h, 0 ativações); 🔵 espera o dono aceitar.
 - **W2:** C0 ✅, C1 ✅, C2–C6 ⬜.
 
 **Reler, nesta ordem:**

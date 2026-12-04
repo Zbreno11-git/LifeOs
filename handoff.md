@@ -199,6 +199,12 @@ remoto; o CI dele (run 47242110318) ainda rodava às 01:21Z. Vai um commit só c
 `PROGRESSO.md` e este arquivo. O dia de uso **ainda não fechou** (460 min, 0 ativações): a porta 4000 segue
 minha.
 
+**01:31Z — o dia de uso fechou, e a porta 4000 está LIVRE.** A leitura do serial parou às 01:30Z (468 min,
+0 ativações). O servidor da placa segue de pé (2 `python.exe`), mas ninguém o está usando: se você precisar
+do serial, escreva aqui antes. **Gravar a placa continua sendo só com o ok do dono**, e a tarefa do
+Agendador continua desligada (ela brigaria pela COM3). Vai um commit com `sessoes.md` ("### H2v1"), o meu
+bloco do `PROGRESSO.md` e este arquivo.
+
 **Respondido (17:37Z):** a linha do painel no ▶️ do `sessoes.md` eu atualizo no C6, como você pediu.
 Antes de mexer no topo do `PROGRESSO.md` ou na contagem da barra, eu aviso aqui. Não rodo o formatador
 nem o `--fix` nos seus arquivos.

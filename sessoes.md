@@ -1587,8 +1587,20 @@ na placa e no `.pio/`, fora do git).
 placa: carrega, a paridade de 2 s com 0 diferenças, a arena 20.988 (referência) e 26.540 (ESP-NN), as 195 saídas
 iguais com e sem o ESP-NN (maior diferença 0), e o uso com ele, ao vivo: 20 de 21. Com o vetor v3 do Colab (um
 "Hey Viking", as saídas de 0 a 255), as 65 saídas iguais às do Python, com e sem o ESP-NN, também na rampa. **Falta:** o dia de uso,
-com as horas ligadas e as ativações sem ninguém chamar. **Em curso desde 2026-12-03 17:41Z**, no PC: a
+com as horas ligadas e as ativações sem ninguém chamar. **Medido em 2026-12-03**, no PC: a
 leitura em `~/viking-wakeword/h2v1/uso_2026-12-03.txt` (fora do repo), até o dono dormir.
+
+**O dia de uso (2026-12-03, das 14:42 às 22:29 de São Paulo; a leitura parada às 01:30Z do dia 4):**
+- **468 linhas `escuta: status` = 7,8 horas ouvindo; 0 `escuta: acordou`; 0 exceções.** O corte é às 22:30, a
+  hora em que o dono disse que ia dormir (contadas só as linhas com a hora < `22:30:00`).
+- **0 em 7,8 h não é "zero falsas":** pela regra do três, o limite de cima de 95% é 3 ÷ 7,8 = **0,38 por
+  hora**, ou ~6 num dia de 16 horas acordado. Abaixo do alvo interno do Colab (0,5 por hora); a meta de 1
+  por dia pede ~48 horas sem nenhuma para ser afirmada.
+- **A maior média numa janela de status: 0,178** (`maior_media=178`), longe do limiar de 0,950.
+- **O que este número não diz:** o que soava no estúdio (música, fala, TV, silêncio) não foi anotado, e um
+  dia quieto vale menos que um dia com conversa; nenhum "Hey Viking" foi dito de propósito (o acerto não
+  foi medido aqui); é um dia só.
+- **A H2v1 fecha quando o dono aceitar o número.**
 
 - O `.tflite` do Colab (o alvo interno dele é 0,5 falsa por hora) pelo mesmo `gerar_modelo.py`; a H2m1 se
   repete nele (carrega, paridade); um dia de uso com o limiar de partida.
