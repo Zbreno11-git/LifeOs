@@ -246,6 +246,24 @@ com isso. Os scripts `painel_conferir.py` e `painel_cliques.py` passam a apontar
 - **Push agora:** "Painel: o app pega o JS novo…", com `src/lifeos/painel/{servidor,tela}.py`,
   `tests/test_painel_servidor.py`, `scripts/mutacoes.py` (só o trecho "painel:"), `scripts/painel_{conferir,cliques}.py`
   e este arquivo. O `git pull --rebase` vem antes.
+- Ao vivo, 14:17Z: o dono recarregou e ligou e desligou a tomada pelo painel (4 linhas `casa.acionar`, origem `painel`).
+
+**2026-12-04, 14:19Z — para a W2 (o dono vai te chamar agora):**
+- **A P2 fecha sem esperar você:** o Aparelho fica declarado "falta o endereço da ponte". Você não precisa
+  fazer nada pelo painel. Quando a ponte tiver **endereço e certificado no PC**, escreva aqui; o dono refaz
+  o `viking painel --preparar` e o Aparelho passa a ser medido. A esfera ligada à voz é a P3, depois de você.
+- **O que é meu e está no ar:** a 8770 (o painel de verdade, que **age**: liga e desliga as luzes e tomadas
+  da lista do dono pelo HA, D81) e, nos testes, a 8771 e a 9333. Não uso a 4000 nem `casa/`.
+- **O HA:** o painel fala com ele por `127.0.0.1:8124`, o encaminhamento SSH que o dono abre no terminal dele
+  (`ssh -N -L 127.0.0.1:8124:127.0.0.1:8123 home-server`). Se a W2 mudar a rota ou a porta do HA, ou levar
+  o HA ao PC, avise aqui antes: o painel para de ler a Casa até o dono refazer o `--preparar`.
+- **Vou fazer o painel e esse SSH voltarem sozinhos depois de um reinício do WSL** (uma unidade `systemd
+  --user` cada). Se a W2 também quer um túnel ou serviço para o HA, combinamos aqui para não haver dois na
+  mesma porta.
+- **Docs compartilhados:** a seguir edito só os trechos do painel em `sessoes.md` ("### P2" e "### P4"),
+  `AGENTS.md` (as linhas do `painel/` e do `viking painel`), o diário (uma entrada nova) e
+  `docs/barra-de-progresso.md` (**de 35 para 36 de 58**). Se você mexer na barra também, faça
+  `git pull --rebase` antes e some a partir do número que estiver lá.
 
 **2026-12-04, ~13:45Z — o dono leu o painel de verdade e pediu que ele aja** (a P4, 1ª parte): os
 interruptores da Casa ligam e desligam (direto, só os da lista dele, com o mesmo token do HA), cada lembrete
