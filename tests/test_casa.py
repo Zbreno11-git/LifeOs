@@ -1245,6 +1245,8 @@ def test_o_viking_casa_monta_a_vigia_da_configuracao(preparada, monkeypatch):
     """No WSL, o `_montar` passa a `saida_windows` do `casa.json` à vigia; sem ela, nem monta."""
     base, _ = preparada
     monkeypatch.setattr(som, "em_wsl", lambda: True)
+    # o caminho da nuvem (a vigia é dele); o do PC (V2) toca pelo Windows e carrega o Whisper
+    monkeypatch.setenv("VIKING_CASA_CEREBRO", "nuvem")
     with pytest.raises(som.ErroDoSom, match="saida_windows"):
         terminal._montar(config.carregar(base))
     arquivo = base / config.ARQUIVO
