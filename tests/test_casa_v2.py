@@ -4,6 +4,7 @@ Nada aqui toca a rede: o HA, a Anthropic, o Gemini e o Whisper são dublês.
 """
 
 import ast
+import itertools
 import json
 import threading
 from contextlib import contextmanager
@@ -289,6 +290,8 @@ class _Anthropic:
         if isinstance(passo, BaseException):
             raise passo
         pedacos, conteudo, parada = passo
+        if not conteudo and parada == "end_turn":  # a resposta final traz o texto que fluiu
+            conteudo = [_texto("".join(p for p in pedacos if isinstance(p, str)))]
         final = SimpleNamespace(
             content=conteudo,
             stop_reason=parada,
@@ -327,7 +330,10 @@ def test_o_modelo_ve_a_casa_age_pela_lista_e_a_fala_sai_em_frases():
     assert frases == ["Pronto, liguei as luzes de natal.", "Mais algo?"]
     assert http.posts == [("switch/turn_on", {"entity_id": "switch.luzes_natal"})]
     sistema = cliente.pedidos[0]["system"]
-    assert "switch.luzes_natal | luzes de natal | sala | desligado" in sistema
+    assert "switch.luzes_natal | luzes de natal | sala" in sistema
+    fala = cliente.pedidos[0]["messages"][0]["content"]
+    assert fala.startswith("[agora: sábado, 12/12/2026") and "switch.luzes_natal: desligado" in fala
+    assert fala.endswith("pode ligar aquelas luzinhas da sala pra mim?")
     assert cliente.pedidos[0]["model"] == "claude-haiku-5-5"
     assert cliente.pedidos[0]["output_config"] == {"effort": "medium"}
     resultado = cliente.pedidos[1]["messages"][-1]["content"][0]
@@ -372,7 +378,7 @@ def test_a_agenda_vai_ao_modelo_so_lida():
 
 def test_o_atalho_age_sem_o_modelo():
     c, cliente, http, _ = _cerebro([])
-    assert list(c.responder("Viking, liga as luzes de natal")) == ["Pronto, luzes de natal ligado."]
+    assert list(c.responder("Viking, liga as luzes de natal")) == ["Pronto, liguei luzes de natal."]
     assert http.posts == [("switch/turn_on", {"entity_id": "switch.luzes_natal"})]
     assert cliente.pedidos == []
 
@@ -627,3 +633,122 @@ def test_a_fala_junta_o_comeco_antes_de_tocar():
     assert len(saida[0]) >= fala_mod.INICIO_BYTES
     assert b"".join(saida) == b"".join(pequenos)
     assert list(F().frase("oi")) == saida
+
+
+def test_a_resposta_vazia_nao_entra_na_conversa_e_o_dono_ouve_que_nao_entendeu():
+    c, cliente, _, _ = _cerebro(
+        [
+            (["Camberra."], [], "end_turn"),
+            ([], [_texto("  ")], "end_turn"),
+            (["Paris."], [], "end_turn"),
+        ]
+    )
+    list(c.responder("capital da Austrália?"))
+    assert list(c.responder("hmm")) == [cerebro.NAO_ENTENDI]
+    list(c.responder("e da França?"))
+    papeis = [m["role"] for m in cliente.pedidos[2]["messages"]]
+    assert papeis == ["user", "assistant", "user"]  # a fala vazia ficou fora
+
+
+def test_a_ferramenta_sem_resultado_nao_entra_na_conversa():
+    c, cliente, _, _ = _cerebro(
+        [
+            (
+                ["Vou ver."],
+                [_texto("Vou ver."), _uso("t1", "agenda", {"dia": "2026-12-13"})],
+                "max_tokens",
+            ),
+            (["Paris."], [], "end_turn"),
+        ]
+    )
+    list(c.responder("o que tenho amanhã?"))
+    list(c.responder("e a capital da França?"))
+    assert len(cliente.pedidos[1]["messages"]) == 1
+
+
+def test_a_conversa_nunca_e_cortada_pelo_comeco_passou_do_teto_recomeca():
+    voltas = cerebro.MAX_HISTORICO // 2 + 2
+    c, cliente, _, _ = _cerebro([([f"R{i}."], [], "end_turn") for i in range(voltas)])
+    for i in range(voltas):
+        list(c.responder(f"pergunta {i}"))
+    pedidos = [p["messages"] for p in cliente.pedidos]
+    for antes, depois in itertools.pairwise(pedidos):
+        # ou a conversa continua com o começo intacto, ou recomeça do zero; nunca um meio-termo
+        assert depois[: len(antes)] == antes or len(depois) == 1
+    assert [len(m) for m in pedidos][:3] == [1, 3, 5]
+    assert len(pedidos[-1]) == 1
+
+
+def test_o_produtor_adiantado_para_quando_a_fala_acaba():
+    import time as _t
+
+    produzidos = []
+
+    def lento():
+        for i in range(100):
+            produzidos.append(i)
+            _t.sleep(0.01)
+            yield i
+
+    a = ponte.Adiantado(lento())
+    primeiro = next(iter(a))
+    a.parar()
+    parou_em = len(produzidos)
+    _t.sleep(0.05)
+    assert primeiro == 0 and len(produzidos) == parou_em < 100
+
+
+def test_um_400_no_meio_do_turno_zera_a_conversa():
+    c, cliente, _, _ = _cerebro(
+        [
+            (["Camberra."], [], "end_turn"),
+            ([], [_uso("t1", "agenda", {"dia": "2026-12-13"})], "tool_use"),
+            _Recusa400(),
+            (["Oi."], [], "end_turn"),
+        ]
+    )
+    list(c.responder("capital da Austrália?"))
+    assert list(c.responder("o que tenho amanhã?")) == [cerebro.PENSAR_FORA]
+    list(c.responder("oi"))
+    assert len(cliente.pedidos[3]["messages"]) == 1
+
+
+def test_a_acao_que_pode_ter_chegado_vai_ao_modelo_como_incerta():
+    c, cliente, _, _ = _cerebro(
+        [
+            (
+                [],
+                [_uso("t1", "casa_agir", {"entidade": "switch.luzes_natal", "acao": "ligar"})],
+                "tool_use",
+            ),
+            (["Não sei se liguei."], [], "end_turn"),
+        ],
+        http=_Http(falha_post=TimeoutError("sem resposta")),
+    )
+    list(c.responder("pode ligar aquelas luzinhas?"))
+    resultado = json.loads(cliente.pedidos[1]["messages"][-1]["content"][0]["content"])
+    assert resultado["incerta"] is True
+
+
+def test_o_texto_de_sistema_nao_muda_entre_as_falas_mesmo_com_a_casa_mudando():
+    http = _Http({"switch.luzes_natal": {"state": "off"}})
+    relogio = SimpleNamespace(t=datetime(2026, 12, 12, 11, 0, tzinfo=UTC))
+    casa, _, _ = _casa(http)
+    cliente = _Anthropic([(["Um."], [], "end_turn"), (["Dois."], [], "end_turn")])
+    c = Cerebro(cliente, casa, lambda d: [], agora=lambda: relogio.t)
+    list(c.responder("primeira"))
+    http.estados["switch.luzes_natal"] = {"state": "on"}
+    relogio.t = relogio.t.replace(minute=7)
+    list(c.responder("segunda"))
+    primeiro, segundo = cliente.pedidos
+    assert primeiro["system"] == segundo["system"]
+    assert segundo["messages"][: len(primeiro["messages"])] == primeiro["messages"]
+    assert "11:07" in segundo["messages"][-1]["content"]
+    assert "switch.luzes_natal: ligado" in segundo["messages"][-1]["content"]
+
+
+def test_o_atalho_nao_entra_na_conversa():
+    c, cliente, _, _ = _cerebro([(["Oi."], [], "end_turn")])
+    list(c.responder("liga as luzes de natal"))
+    list(c.responder("tudo bem?"))
+    assert len(cliente.pedidos) == 1 and len(cliente.pedidos[0]["messages"]) == 1

@@ -310,8 +310,11 @@ class PonteDoPC(Ponte):
             frases = self._marcando_o_primeiro(self.cerebro.responder(texto), "pensar")
             with self._etapa("fala"):
                 # pensar e o 1º áudio correm já, enquanto o tocador abre (a vigia leva ~0,5 s)
-                audio = adiantado(self._marcando_o_primeiro(self.fala.frases(frases)))
-                self.tocar(audio)
+                audio = Adiantado(self._marcando_o_primeiro(self.fala.frases(frases)))
+                try:
+                    self.tocar(audio)
+                finally:
+                    audio.parar()
             return Resultado("erro" if self.cerebro.falhou else "ok", "viking")
 
         return self._com_a_vez(trabalho)
@@ -323,25 +326,49 @@ class PonteDoPC(Ponte):
 _FIM = object()
 
 
-def adiantado(itens: Iterable[Any]) -> Iterator[Any]:
+class Adiantado:
     """Os mesmos itens, produzidos numa thread desde já (quem os consome pode demorar a começar).
-    Uma exceção de quem produz sobe aqui, na ordem em que aconteceu."""
-    fila: queue.Queue[Any] = queue.Queue()
+    Uma exceção de quem produz sobe em quem consome, na ordem em que aconteceu. `parar()` pede ao
+    produtor que pare no próximo item e espera por ele: uma fala que acabou (até com erro do som)
+    nunca deixa o cérebro trabalhando por trás e se cruzando com a fala seguinte (achado da revisão
+    de 2026-12-12)."""
 
-    def produzir() -> None:
+    def __init__(self, itens: Iterable[Any]):
+        self._itens = iter(itens)
+        self._fila: queue.Queue[Any] = queue.Queue()
+        self._parar = threading.Event()
+        self._thread = threading.Thread(target=self._produzir, daemon=True)
+        self._thread.start()
+
+    def _produzir(self) -> None:
         try:
-            for item in itens:
-                fila.put((item, None))
+            for item in self._itens:
+                if self._parar.is_set():
+                    break
+                self._fila.put((item, None))
         except BaseException as exc:  # noqa: BLE001 - entregue a quem consome
-            fila.put((_FIM, exc))
+            self._fila.put((_FIM, exc))
             return
-        fila.put((_FIM, None))
+        finally:
+            fechar = getattr(self._itens, "close", None)
+            if fechar is not None:
+                fechar()
+        self._fila.put((_FIM, None))
 
-    threading.Thread(target=produzir, daemon=True).start()
-    while True:
-        item, erro = fila.get()
-        if item is _FIM:
-            if erro is not None:
-                raise erro
-            return
-        yield item
+    def __iter__(self) -> Iterator[Any]:
+        while True:
+            item, erro = self._fila.get()
+            if item is _FIM:
+                if erro is not None:
+                    raise erro
+                return
+            yield item
+
+    def parar(self, prazo_s: float = 30.0) -> None:
+        self._parar.set()
+        self._thread.join(prazo_s)
+
+
+def adiantado(itens: Iterable[Any]) -> Iterator[Any]:
+    """`Adiantado` como um iterador simples (para quem não precisa parar o produtor)."""
+    return iter(Adiantado(itens))
