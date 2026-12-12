@@ -21,7 +21,10 @@ com o reinício do PC), a placa e o servidor da 4000.
 os milissegundos de `interruptor`, `ouvir`, `ha`, `turno`, `fala_inicio` (o pedido da fala até o 1º áudio),
 `fala` e `total`, sem texto (`casa/ponte.py`; 5 testes novos em `tests/test_casa.py`, 3 mutações à mão mortas;
 3519 passed). **Ainda não medido ao vivo:** a ponte da 8765 estava **fora** às 12:30Z (o `ss -ltn` não a
-mostrou) e precisa subir com o código novo, com o "vai" do dono, antes das 5 falas.
+mostrou) e precisa subir com o código novo, com o "vai" do dono, antes das 5 falas. **Subiu às 13:37Z**
+(o `nohup` de sempre; `viking casa --conferir` todo verde). As 7 falas do roteiro estão com o dono.
+**Medido às ~14:00Z:** a bancada de modelos e a da voz (os números no `sessoes.md`, "V1, medido"). O que
+falta da V1: os tempos das falas reais no log, e o dono escolher o modelo e o jeito de ouvir.
 
 **Próximo passo:** abrir a **V1** com `software-build` (o plano com checkpoints e as perguntas ao dono).
 O primeiro checkpoint: a ponte (`src/lifeos/casa/ponte.py`) registrar o nome de cada etapa e os

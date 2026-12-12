@@ -119,6 +119,26 @@ As finanças, o Gmail, o navegador automático e o MCP ficam congelados (o códi
 
 A 1ª entrega que o dono pediu é V1 + V2 + V3. Cada sessão abre com o plano dela (`software-build`).
 
+**V1, medido em 2026-12-12 (do PC, com a conexão aquecida; `scripts/bancada_modelos.py` e
+`scripts/bancada_voz.py`; as respostas em `~/viking-bancada/`, fora do repo):**
+- **O modelo não é o gargalo.** Do texto à 1ª palavra (mediana de 3): `gemini-3.5-flash-lite` 0,5 a 1,2 s;
+  Haiku 5.5 (esforço baixo) 0,4 a 1,5 s; Sonnet 5.5 0,4 a 2,4 s; Opus 5.5 0,4 a 2,9 s; `gemini-3.8-flash`
+  1,3 a 4,6 s. A chamada à ferramenta da casa sai em ~0,5 s nos leves.
+- **A qualidade:** o `gemini-3.5-flash-lite` (o de hoje) leu a call das 10:00 como "dez e meia" nas 6
+  rodadas; o Haiku, o Sonnet, o Opus e o 3.8 acertaram tudo. O Sonnet às vezes fala antes da ferramenta
+  ("Hoje é sábado… então amanhã é…"). Nenhum errou as contas.
+- **O custo por 1000 falas da casa:** Haiku US$ 0,26; Gemini lite US$ 0,38; Sonnet US$ 3,7; Opus US$ 4,5 a 16.
+- **A busca na web:** a do Gemini em ~1,2 s; a do Claude em 4,5 a 5,8 s (e US$ 2,5 a 91 por 1000).
+- **Falar:** o TTS de hoje (uma chamada por frase, esperando o áudio inteiro) leva 2,1 s numa frase curta;
+  **o mesmo modelo em fluxo dá o 1º áudio em 0,42 s**.
+- **Ouvir:** a transcrição de hoje levou 2,4 s para 1,6 s de fala; o áudio direto ao modelo da conversa,
+  já chamando a ferramenta, 2,15 s; o Whisper local no PC (`faster-whisper`, CPU, int8) 0,35 s no `base`
+  (errou 2 de 4) e 1,2 s no `small` (acertou 4 de 4). Os WAVs de teste são o TTS reamostrado, não a voz
+  do dono.
+- **Conta para a casa, sem a nuvem no meio:** ouvir ~1,2 s (local) + o modelo ~0,5 s + o HA ~0,1 s → ~1,8 s;
+  a meta de 1 s pede ouvir **enquanto** o dono fala (o áudio em fluxo da placa, na V3).
+
+
 **Decisões técnicas do agente (declaradas):** "congelar" é o cérebro novo nascer com uma lista curta de
 ferramentas (a casa, a agenda, os lembretes, a busca, a hora, a memória); os chats antigos e as réguas que
 prendem as listas deles não mudam. A conta do gasto sai do caminho: confere uma vez por fala e soma no fim.
