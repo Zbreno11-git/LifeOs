@@ -5,7 +5,96 @@
 > sessão fecha, o que era narrativa vai para o diário, lição para `docs/erros.md`, decisão para
 > `docs/decisoes.md`, e este bloco passa a apontar para a próxima sessão.
 
-## ▶️ RETOMAR AQUI — 2026-12-12, 18:30Z (pelo `date -u`) — antes de um compact; C1, C2 e T1a fechados; o dono deu o **"vai" do C3**
+## ▶️ RETOMAR AQUI — 2026-12-12, 19:52Z (pelo `date -u`) — antes de um compact; C3, T1b e T1c fechados; o próximo é **planejar e fazer o C4**, depois preparar o C5 com o dono
+
+**Estado do repositório:** árvore limpa (só `viking.md` e `viking-prompt-wsl.md`, do dono, não rastreados: nunca
+commitar) · HEAD = o commit deste bloco (o anterior, `0ae1dde`, T1c, CI `success` conferido pelo SHA às 19:50Z) ·
+travas: nenhuma (`.mutacao.lock` ausente) · execuções em background: nenhuma minha (sem leitura do serial, sem demo).
+
+**Estado do mundo (medido às 19:50Z):**
+- a ponte na 8765, **uma só** (PID 1353, subida às ~18:20Z pelo `nohup`) com o código do **C1**: o `/acordou` existe,
+  o Tasker **não** (o T1b não está carregado);
+- o painel na 8770 (`systemd --user`) com o código de **antes da T1c**: lê os lembretes da nuvem;
+- o túnel do HA na 8124;
+- **o servidor da placa (4000) ficou de pé de propósito**, para o ajuste pelo `VKC1` no C5: o `nohup` do WSL e dois
+  `python.exe` do Windows (PIDs 15008 e 21180, achados pelo `Get-CimInstance … rfc2217`). Se não for usar, parar
+  pelos PIDs;
+- a placa gravada com a V3 + o conserto do bipe (`8ead965`), funcionando; `free -m` com 1742 MB disponíveis.
+
+**Em que sessão estamos:** a V3 e a T1, intercaladas (`sessoes.md`, "### V3 … e T1", a tabela na linha ~291; D89,
+D90). C0, C1, C2, T1a, C3, T1b, T1c e T1d ✅ (a tabela do bloco de 18:30Z, abaixo, tem os commits e as medidas).
+Falta o **C4** (sem o dono) e o **C5** (com o dono).
+
+**Próximo passo exato: planejar o C4 (mostrar o plano curto no chat) e fazê-lo.** O C4 fecha com a suíte, `ruff`,
+`ruff format --check`, `mypy`, `gitleaks`, `uv lock --check`, as mutações com saída 0 e o CI pelo SHA. O que entra:
+1. **Revisão em duas passadas** (skill `software-build`, `referencia/revisao.md`): um subagente Sonnet lê o código
+   novo, sem a minha conclusão: `casa/palavra.py`, `ponte.acordou`, `casa/servidor.py` (`/acordou`), o
+   `gravarPalavra`/`tarefaDoAviso` do `main.cpp`, `src/lifeos/tasker/*` (`contrato`, `sessao`, `ferramentas`, `hoje`),
+   o `cerebro.py` do T1b, `casa/terminal._tasker`, e o painel da T1c (`real.py`, `acoes.py`, `estado.py`). Cada achado é
+   conferido por mim antes de consertar.
+2. **Mutações:** rodar o grupo `"casa:"` (hoje só "painel:" rodou depois da T1c) e criar um grupo **`"tasker:"`** em
+   `scripts/mutacoes.py`: `contrato.conferir` (nome/tipo/chave a mais), a recusa passada como veio (sem cortar além
+   do embrulho do SDK), o `incerta` que não repete, a régua "só o `acoes.py` escreve" pegando as escritas do Tasker,
+   o `hoje.ler` errando alto numa linha estranha, o `SemBancoDeTeste` sob pytest. O `bipeTocou` do firmware não se
+   testa em Python (fica dito no `sessoes.md`). Nunca com `timeout`, e nada se edita enquanto rodam.
+3. **Docs:** `AGENTS.md` (a linha do `tasker/` na estrutura; as armadilhas medidas: o interop do WSL que às vezes não
+   sobe o processo do Windows, `UtilAcceptVsock: accept4 failed 110`, e por isso as 3 tentativas; o embrulho
+   "Error executing tool <nome>: " do SDK; o VS Code antigo de pé que come a memória e derruba o interop; o 1º bipe
+   depois de ligar lento e por isso o silêncio só conta depois do bipe; o formato do `hoje` preso pelo parser; o
+   `systemd --user` abrindo o Tasker, 1,48 s); o diário; o `sessoes.md` (C3, T1b, T1c, T1d, C4 marcados com os números);
+   a barra de progresso; `docs/decisoes.md` se algo novo (os disparos falsos deixados como estão, decisão do dono, e
+   a H2r no roteiro depois da V3).
+4. **Dívida:** `tests/test_motor.py::test_fumaca_dos_vencidos_so_conta` (corrida de relógio; consertar ou registrar).
+
+**Depois do C4: preparar o C5 e fazê-lo com o dono, um passo por vez, com o ok dele em cada um** (memória
+`testes-com-o-dono-no-hardware`: o roteiro antes, esperar o "vai"). Ordem proposta:
+1. reiniciar a ponte (pelo PID, `nohup` como hoje) → ela carrega o T1b e passa a falar com o **Tasker real**;
+   reiniciar o painel (`systemctl --user restart` do serviço dele) → lê o Hoje real;
+2. V3: 10 pedidos seguidos só pela palavra, os tempos de cada um (o `ponte.log` e o `ativacoes.jsonl`); o `VKC1 FIM`
+   se o fim da fala cortar ou demorar;
+3. T1, a spec §7 no banco real: "me lembra de ligar pro contador amanhã às 10" → aparece no Tasker; "muda pra 11";
+   "desfaz isso"; "o que eu tenho hoje?"; as duas recusas ditas como o Tasker as escreve (o dono prepara o projeto
+   pausado e o cartão do quadro do lado dele);
+4. o painel mostra o lembrete criado pela voz e o conclui pelo clique;
+5. o Firestore: mostrar a contagem e os títulos dos lembretes abertos, **esperar o ok**, e concluir todos pelo registro.
+
+**Reler, nesta ordem:**
+1. `CLAUDE.md` e `AGENTS.md` — as regras do PC (a placa, o `-j 4`, `env -u ESPTOOL_CFGFILE`, um cliente por vez)
+2. este bloco e o de 18:30Z logo abaixo (os commits e as medidas do C3/T1)
+3. `sessoes.md`, "### V3 … e T1" — o plano, a tabela de checkpoints, os números do fim da fala
+4. as skills `software-build` (`referencia/revisao.md`) e `testes-que-provam`; a memória `testes-com-o-dono-no-hardware`
+5. `scripts/mutacoes.py` (como um grupo se escreve; o filtro é uma substring como `"casa:"`)
+6. o código da revisão (lista no passo 1)
+
+**Decisões desta conversa (e onde ficaram escritas):**
+- o conserto do C3 (o silêncio só conta depois do bipe) — o agente, com o teste do dono — `main.cpp` e o bloco de 18:30Z;
+- os disparos falsos: deixar como está, contar pelo `ativacoes.jsonl`, o interruptor do HA para silêncio, a H2r depois
+  da V3 — **o dono**, ~19:05Z — o bloco de 18:30Z ("Medido no C3"); **passar ao `decisoes.md`/`sessoes.md` no C4**;
+- "segue com o T1c" e "o prompt de volta planeja e faz as próximas etapas" — o dono — este bloco.
+
+**Não pode ser esquecido (só existe aqui):**
+- reiniciar a ponte ou o painel (também um reinício do WSL, que sobe o painel sozinho) liga o **Tasker real** do dono:
+  só no C5, com ele; se o WSL reiniciar antes, avisar o dono;
+- `pgrep -f` acha a própria linha do shell: use `[s]erial_log`, `[b]in/viking casa`;
+- a saída do pytest nunca passa por um `| tail` antes de um `&& git commit` (vai para um arquivo, e o commit só sem
+  ` failed`).
+
+**Depende do dono:** nada para o C4. Para o C5: estar no estúdio; preparar do lado do Tasker o projeto pausado e o
+cartão do quadro para as duas recusas (ou dizer quais já existem); o ok antes de concluir os lembretes do Firestore.
+
+**Riscos do próximo passo:** o C4 não toca nada vivo. O C5 escreve no Tasker real (desfazível pelo `desfazer_no_tasker`
+e pelo registro, 30 dias) e conclui os lembretes do Firestore (desfazível pelo registro; só com o ok). Gasto: só as
+falas de teste (Haiku e TTS, centavos).
+
+**Antes de confiar neste bloco, confira:**
+- `git status --short` só com os dois arquivos do dono; HEAD = o commit deste bloco, igual ao `origin/master`;
+- `gh run list --commit <HEAD> --json conclusion` → `success`;
+- `ss -ltn` → 8765, 8770 e 8124; `pgrep -af "[b]in/viking casa"` → uma ponte só (PID 1353, se o WSL não reiniciou);
+- os `python.exe` do `rfc2217` (15008 e 21180) ainda de pé? (`Get-CimInstance Win32_Process` com `rfc2217`);
+- `free -m` → acima de ~1 GB disponível (senão, um VS Code antigo: dois `server-main.js`);
+- `ls .mutacao.lock` → ausente.
+
+## (atendido) RETOMAR AQUI — 2026-12-12, 18:30Z (pelo `date -u`) — antes de um compact; C1, C2 e T1a fechados; o dono deu o **"vai" do C3**
 
 **Estado do repositório:** árvore limpa (só `viking.md` e `viking-prompt-wsl.md`, do dono, não rastreados: nunca
 commitar) · HEAD = o commit deste bloco (o anterior, `966d3d9`, T1a, CI `success` conferido pelo SHA) · travas:
