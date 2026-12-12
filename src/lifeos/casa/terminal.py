@@ -19,11 +19,13 @@ import datetime as dt
 import getpass
 import ipaddress
 import json
+import os
 import secrets
 import shutil
 import socket
 import sys
 from pathlib import Path
+from typing import Any
 
 from lifeos import config as vk_config
 from lifeos.casa import config, som
@@ -306,7 +308,66 @@ def _montar(cfg: config.Config):  # a ponte, com as dependências de verdade
     motor = remoto.Motor(cfg.motor_url, remoto.sessao(cfg.credencial(), cfg.motor_url))
     ha = HA(cfg.ha_url, cfg.ha_token, cfg.interruptor, requests.Session())
     tocador = som.da_configuracao(cfg.tocador, cfg.saida, cfg.saida_windows)
-    return motor, ha, Ponte(motor, ha, tocador.tocar)
+    if os.getenv("VIKING_CASA_CEREBRO", "pc") == "nuvem":  # o caminho de antes da V2
+        return motor, ha, Ponte(motor, ha, tocador.tocar)
+    return motor, ha, _ponte_do_pc(cfg, ha, tocador.tocar)
+
+
+def eventos_falados(eventos: Any, fuso: Any) -> list[dict[str, str]]:
+    """Os eventos do dia como o cérebro os recebe: o título (limpo) e as horas no fuso do dono."""
+    from datetime import datetime
+
+    from lifeos.browser._redacao import limpar_controles
+
+    def hora(texto: Any) -> str:
+        if not isinstance(texto, str) or not texto:
+            return ""
+        if len(texto) == 10:
+            return "dia todo"
+        return datetime.fromisoformat(texto).astimezone(fuso).strftime("%H:%M")
+
+    return [
+        {
+            "titulo": limpar_controles(str(e.titulo))[:200],
+            "inicio": "dia todo" if e.dia_inteiro else hora(e.inicio),
+            "fim": "" if e.dia_inteiro else hora(e.fim),
+        }
+        for e in eventos
+    ]
+
+
+def _ponte_do_pc(cfg: config.Config, ha: Any, tocar: Any):
+    """A V2 (D85, D88): o Whisper, o Haiku e o TTS em fluxo, todos daqui."""
+    import anthropic
+    from google import genai
+
+    from lifeos import config as viking
+    from lifeos import registro
+    from lifeos.assistant.turno import VERSAO_DA_API
+    from lifeos.calendar import service as agenda
+    from lifeos.casa import aparelhos
+    from lifeos.casa.cerebro import Cerebro
+    from lifeos.casa.fala import Fala
+    from lifeos.casa.ouvir import Ouvido
+    from lifeos.casa.ponte import PonteDoPC
+
+    def registrar(operacao: str, parametros: dict[str, Any]) -> Any:
+        registro.ORIGEM.set("voz")
+        return registro.acao(operacao, parametros)
+
+    casa = aparelhos.Casa(ha, aparelhos.carregar(cfg.base, cfg.interruptor), registrar)
+    cerebro = Cerebro(
+        anthropic.Anthropic(),
+        casa,
+        lambda dia: eventos_falados(
+            agenda.por_data(dia.isoformat(), sem_login=True), viking.TIMEZONE
+        ),
+    )
+    gemini = genai.Client(
+        api_key=viking.GEMINI_API_KEY,
+        http_options=genai.types.HttpOptions(api_version=VERSAO_DA_API),
+    )
+    return PonteDoPC(Ouvido(), cerebro, Fala(gemini), ha, tocar)
 
 
 def conferir() -> int:

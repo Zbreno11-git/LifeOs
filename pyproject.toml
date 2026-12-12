@@ -30,7 +30,16 @@ nuvem = [
 hardware = ["pyserial"]
 # A ponte de casa da voz do estúdio (Sessão H1, D70): roda no laptop de casa (Debian), serve o
 # aparelho por HTTPS e fala com o motor. Sem Firestore: ela nunca toca o banco.
-casa = ["starlette", "uvicorn", "cryptography", "requests"]
+# Desde a V2 (D85, D88) a ponte pensa no PC: o Haiku pelo SDK da Anthropic e o Whisper local para ouvir
+# (só no Linux: o lock ainda serve o Mac Intel, e a ponte não roda lá).
+casa = [
+    "starlette",
+    "uvicorn",
+    "cryptography",
+    "requests",
+    "anthropic",
+    "faster-whisper; sys_platform == 'linux'",
+]
 # O painel do Viking no PC (D77): uma página local, só em 127.0.0.1. Starlette e uvicorn já chegam
 # pelo `mcp`, e o `requests` pelo `google-auth` (medidos em 2026-12-03); aqui ficam explícitos
 # porque o painel os usa direto (o `requests` desde a P2: o HA e a ponte).

@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import contextlib
 import logging
+import queue
 import re
 import secrets
 import threading
@@ -162,13 +163,15 @@ class Ponte:
                 (self.cronometro() - inicio) * 1000
             )
 
-    def _marcando_o_primeiro(self, pedacos: Iterable[bytes]) -> Iterator[bytes]:
-        """Os mesmos pedaços; o primeiro que chega marca `fala_inicio` (o pedido da fala até o
-        primeiro áudio), só na primeira fala desta vez."""
+    def _marcando_o_primeiro(
+        self, pedacos: Iterable[Any], nome: str = "fala_inicio"
+    ) -> Iterator[Any]:
+        """Os mesmos itens; o primeiro que chega marca `nome` (de quando a iteração começa até ele),
+        só na primeira vez desta fala."""
         inicio = self.cronometro()
         for pedaco in pedacos:
-            if "fala_inicio" not in self.tempos:
-                self.tempos["fala_inicio"] = round((self.cronometro() - inicio) * 1000)
+            if nome not in self.tempos:
+                self.tempos[nome] = round((self.cronometro() - inicio) * 1000)
             yield pedaco
 
     def _registrar_tempos(self, estado: str, origem: str) -> None:
@@ -273,3 +276,72 @@ class Ponte:
             return self._turno(f"confirma {codigo}")
 
         return self._com_a_vez(trabalho)
+
+
+class PonteDoPC(Ponte):
+    """A ponte da V2 (D85, D88): ouve no PC, pensa no Haiku e fala pelo TTS em fluxo, sem o motor e
+    sem o agente de conversa do HA. O interruptor da voz continua conferido antes de tudo. As
+    aprovações por dois toques não existem aqui (o cérebro novo não tem envio nem limpeza).
+
+    Os tempos: `ouvir`; `pensar` (do começo da fala até a 1ª frase do cérebro, já com a casa
+    acionada quando é o caso); `fala_inicio` (até o 1º áudio); `fala`; `total`."""
+
+    def __init__(
+        self,
+        ouvido: Any,
+        cerebro: Any,
+        fala: Any,
+        ha: HA,
+        tocar: Callable[[Iterable[bytes]], int],
+        relogio: Callable[[], float] = time.monotonic,
+        cronometro: Callable[[], float] = time.monotonic,
+    ):
+        super().__init__(None, ha, tocar, relogio, cronometro)  # type: ignore[arg-type]
+        self.ouvido = ouvido
+        self.cerebro = cerebro
+        self.fala = fala
+
+    def falou(self, wav: bytes) -> Resultado:
+        def trabalho() -> Resultado:
+            with self._etapa("ouvir"):
+                texto = self.ouvido.ouvir(wav).strip()
+            if not texto:
+                return Resultado("vazio")
+            frases = self._marcando_o_primeiro(self.cerebro.responder(texto), "pensar")
+            with self._etapa("fala"):
+                # pensar e o 1º áudio correm já, enquanto o tocador abre (a vigia leva ~0,5 s)
+                audio = adiantado(self._marcando_o_primeiro(self.fala.frases(frases)))
+                self.tocar(audio)
+            return Resultado("erro" if self.cerebro.falhou else "ok", "viking")
+
+        return self._com_a_vez(trabalho)
+
+    def tocou_duas_vezes(self) -> Resultado:
+        return self._com_a_vez(lambda: Resultado("nada"))
+
+
+_FIM = object()
+
+
+def adiantado(itens: Iterable[Any]) -> Iterator[Any]:
+    """Os mesmos itens, produzidos numa thread desde já (quem os consome pode demorar a começar).
+    Uma exceção de quem produz sobe aqui, na ordem em que aconteceu."""
+    fila: queue.Queue[Any] = queue.Queue()
+
+    def produzir() -> None:
+        try:
+            for item in itens:
+                fila.put((item, None))
+        except BaseException as exc:  # noqa: BLE001 - entregue a quem consome
+            fila.put((_FIM, exc))
+            return
+        fila.put((_FIM, None))
+
+    threading.Thread(target=produzir, daemon=True).start()
+    while True:
+        item, erro = fila.get()
+        if item is _FIM:
+            if erro is not None:
+                raise erro
+            return
+        yield item
