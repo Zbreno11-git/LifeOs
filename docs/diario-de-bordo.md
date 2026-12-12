@@ -1046,6 +1046,29 @@ calendário passaram a fixar Brasília no dublê. 5 mutações novas, 5 mortas; 
 **Erro meu:** a rodada de mutações do conserto foi com o `timeout` da ferramenta (classe 6,
 segunda vez; terminou sem estrago).
 
+### 2026-12-12 — V1 e V2: o cérebro no PC (Whisper, Haiku, a fala pelo Windows), com o dono
+
+- **V1 (medido):** o modelo não é o gargalo (0,4 a 1,5 s; `scripts/bancada_modelos.py`); ouvir pela nuvem levava
+  2,4 s e falar sem fluxo 2,1 s (`scripts/bancada_voz.py`). O dono escolheu o Haiku 5.5 (D88). As falas dele ao
+  vivo, com o caminho antigo: 5 de 5 paravam no agente do HA (`no_valid_targets` tratado como fala da casa;
+  `acd715d` consertou), com ouvir de 3 a 6 s.
+- **V2:** `casa/aparelhos.py` (a lista fechada, o único que escreve no HA), `casa/ouvir.py` (Whisper `small`),
+  `casa/cerebro.py` (o Haiku, o atalho, o "confirmar antes", o teto do dia), `casa/fala.py` (o TTS em fluxo),
+  `casa/som_windows.py` (o som pelo Windows), `ponte.PonteDoPC`. O caminho antigo fica em
+  `VIKING_CASA_CEREBRO=nuvem`.
+- **Três achados ao vivo:**
+  - o 400 "thinking block is bound to a different conversation": o texto de sistema mudava a cada fala e o
+    começo da conversa era cortado. Achado pelo meu ensaio repetido e confirmado contra a API. Agora o texto é
+    fixo, e a hora e os estados vão em cada fala;
+  - a quebra na voz: o WSLg, e não o TTS. O fluxo chega 4 a 6 vezes mais rápido do que toca, e a mesma frase
+    pelo Windows saiu perfeita para o dono;
+  - a tomada fora do HA desde 2026-12-09, atrás do repetidor Vivo: entrou pela integração Tuya oficial, num
+    fluxo conduzido pela API do HA, com o QR code numa página local.
+- **Medido no fim:** 3618 testes, CI `success` no `3a1a45f`; o dono: "perfeito - bem mais rápido e sem quebra".
+- **Erros meus:** um commit com o `pytest` vermelho mascarado pelo `tail` (`c6f8b04`), e o CI de quatro pushes
+  sem conferir o SHA (o CI não tem o extra `casa`); uma hipótese descartada com um teste que não exercitava a
+  causa (`docs/erros.md`, classes 4 e 5).
+
 ### 2026-12-12 — A virada: o Viking de casa e do dia a dia (V0; D84 a D87)
 
 - **O pedido do dono:** "até agora o viking é interessante mas ele não é rápido, e ainda sofre controlando

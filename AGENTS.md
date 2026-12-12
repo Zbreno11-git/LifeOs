@@ -199,7 +199,13 @@ a auditoria que saiu dele estão em `docs/historico/` (entregues e respondidos; 
     aprovação guardado só aqui por 1 min depois da fala, e dois toques no botão o mandam), `ha.py`,
     `remoto.py` (as `/voz/*` com o token da `viking-casa@`, assinado pela chave deste laptop),
     `som.py` (o tocador de uma lista fechada, `aplay` ou `paplay`, e a saída de som conferida antes de cada fala; no WSL, a vigia do Windows durante a fala; W2, D82), `config.py` (a pasta `~/.config/viking-casa/`, 700/600, recusada se aberta)
-    e `terminal.py` (`viking casa`). O firmware do aparelho mora em `firmware/viking-voz/`
+    e `terminal.py` (`viking casa`). **Desde a V2 (D85, D88) a ponte pensa no PC** (`ponte.PonteDoPC`;
+    `VIKING_CASA_CEREBRO=nuvem` volta ao motor): `ouvir.py` (o Whisper `small` local), `cerebro.py` (o Claude
+    Haiku 5.5 com as ferramentas `casa_agir` e `agenda`, o atalho local do liga/desliga, o "confirmar antes" e o
+    teto do dia), `aparelhos.py` (a lista fechada em `aparelhos.json` da pasta da ponte; o **único** módulo de
+    `casa/` que chama `/api/services`, por `registro.acao`), `fala.py` (o TTS do Gemini em fluxo) e
+    `som_windows.py` (no WSL, o som sai pelo Windows). O agente de conversa do HA não está mais no caminho.
+    O firmware do aparelho mora em `firmware/viking-voz/`
     (desde 2026-11-22; antes no git local do VPS), e se grava do PC desde 2026-12-03 (`BRINGUP.md`,
     "No PC"; antes, do Mac, "No Mac"; a pinagem em `ESQUEMA.md`); o `segredos.h` dele sai do `montar_segredos.sh` (o token e o
     certificado do laptop por SSH, nada impresso), e o teto da fala (30 s) fica preso ao `MAX_WAV`
@@ -753,6 +759,17 @@ Medido no C2 (2026-12-04): o `paplay` sai 0,02 a 7,5 s depois de começar, sem r
 e sai com 0 com o Windows no mudo. Por isso, no WSL, o fim da fala sai da conta dos bytes (mais 0,5 s), e uma
 **vigia do Windows** (`som.VigiaDoWindows`: um `powershell.exe` de script fixo, lendo o Core Audio a cada
 100 ms) fecha a proposta se o Windows for ao mudo, ao volume zero ou a outra saída durante a fala (D82).
+
+**No Haiku 5.5, o começo da conversa não muda.** Medido em 2026-12-12 contra a API: depois de uma resposta
+com raciocínio (um bloco `thinking`), um texto de sistema diferente na fala seguinte, ou a conversa cortada pelo
+começo, dá 400 ("thinking block is bound to a different conversation") em **toda** fala seguinte. Por isso
+`casa/cerebro.py` tem o texto de sistema fixo, põe a hora e os estados em cada fala do dono, e recomeça a conversa
+do zero ao passar do teto (`Cerebro._guardar`). Testar isso com uma pergunta que não faz o modelo pensar passa
+e engana (`docs/erros.md`, classe 4).
+
+**O som do WSLg quebra a fala.** Medido com o dono em 2026-12-12: a mesma frase pelo `paplay` do WSL quebrou, e
+pelo `SoundPlayer` do Windows saiu perfeita (o TTS em fluxo chega 4 a 6 vezes mais rápido do que toca). No WSL, a
+ponte toca pelo Windows (`casa/som_windows.py`: um PowerShell de script fixo, uma frase por WAV).
 
 **A placa não acha o PC pelo `.local`.** Medido em 2026-12-04: o `hostByName` do core (o `lwip_getaddrinfo`)
 faz a consulta mDNS **legada**, de uma porta qualquer, e o Windows só responde à que vem da porta 5353 (o

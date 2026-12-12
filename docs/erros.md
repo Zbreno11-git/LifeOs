@@ -19,8 +19,8 @@
 | 1 | Comando para o Mac que não roda como escrito | 12 | cada linha só roda se a anterior deu certo (`&&`, ou `cd … || return`); caminho real `~/Desktop/LifeOs` (medido em 2026-11-21; antes estava anotado `~/LifeOs`), `git pull && git log --oneline -1` antes de tudo, URL com `?` entre aspas, `which python` depois do `source`, sem `#` na linha, `python -m`, nunca imprimir segredo |
 | 2 | Afirmei sem abrir o lugar onde estaria | 33 | *quem mediu isto, quando, com qual comando?* — e `grep`/`git log` antes de afirmar |
 | 3 | Estimei em vez de medir | 15 | medir no mesmo processo; nunca régua de caractere por token; medir a linha antes de quebrar; limite do terceiro lido antes de desenhar; medir o que um campo quer dizer, não só a forma |
-| 4 | Teste que não separava o certo do errado | 35 | desfazer o conserto e ver **o** teste cair; dimensionar a entrada pela diferença, não pelo caso; `or` numa asserção = separar em dois testes; asserção de ausência só nos campos que poderiam carregar o dado |
-| 5 | A ferramenta fez outra coisa do que eu li | 22 | escapes gerados por script; varredura de caracteres de controle antes do commit; conferir a mudança no disco antes de ler um verde |
+| 4 | Teste que não separava o certo do errado | 36 | desfazer o conserto e ver **o** teste cair; dimensionar a entrada pela diferença, não pelo caso; `or` numa asserção = separar em dois testes; asserção de ausência só nos campos que poderiam carregar o dado |
+| 5 | A ferramenta fez outra coisa do que eu li | 23 | escapes gerados por script; varredura de caracteres de controle antes do commit; conferir a mudança no disco antes de ler um verde |
 | 6 | Conserto que cobriu um ponto e não o vizinho | 21 | *onde mais esta falha pode nascer?* antes de dar por pronto |
 | 7 | Regra de reconhecimento desenhada pelo caso típico | 15 | antes da regra, listar por escrito os vizinhos legítimos e os disfarces, e testar os dois |
 | 8 | Comando que escreve com alcance maior que a mudança | 10 | formatador e afins só nos arquivos que eu editei, nomeados um a um; `--fix` nunca com `--select` de uma regra só; conferir com `git status` do repo inteiro depois; script que move ou grava: *e na segunda rodada?* |
@@ -689,6 +689,13 @@ hipóteses: nenhum pedido dele chegou ao servidor. Agora o JS e o CSS levam a im
 endereço, e um teste e duas mutações prendem isso. Uma mudança de front se prova também no navegador que
 **já tinha** a versão anterior, não só num perfil novo.
 
+- **2026-12-12, a V2 (o cérebro no PC):** para conferir se mudar o texto de sistema entre duas falas fazia o
+  Haiku recusar (400), testei com "quanto é 17 vezes 23?": passou, e descartei a hipótese. Essa pergunta não
+  gera raciocínio guardado; o 400 só nasce quando a fala anterior tem um bloco de raciocínio. Com uma pergunta
+  que faz pensar, a mesma troca deu o 400 na hora. **Diferente aqui:** o caso de teste não exercitava a
+  condição do defeito, e o "passou" virou prova do contrário. Antídoto: antes de descartar, conferir que o
+  teste teria **caído** com a causa presente (aqui: o 1º turno trazia um bloco `thinking`?).
+
 ### 5. A ferramenta fez outra coisa do que eu li
 
 **2026-09-26 — `\u202e` pela ferramenta de escrita (Sessão 4).** O parâmetro é JSON: o escape virou
@@ -836,6 +843,11 @@ com `gh run list --commit c3543ff` (o SHA curto), esperando o `completed`. Em 15
 vazias e terminou com "sem fim". O run existia e tinha passado em ~1 min: o filtro `--commit` do `gh` pede o
 SHA **inteiro**, e com o curto devolve vazio, sem erro. O que tem de novo: um filtro que não acha nada é um
 vigia mudo, e o laço devia reclamar na primeira volta vazia. O SHA vem sempre de `git rev-parse HEAD`.
+
+- **2026-12-12, a V2:** `pytest -q | tail -1 && git commit …` — o `tail` sai com 0 mesmo com o `pytest` em
+  vermelho, e o commit `c6f8b04` foi ao remoto com 1 teste falhando (e o CI, sem o extra `casa`, falhou em mais
+  um, desde o `fbe4c40`, sem eu conferir o SHA de cada push). Consertado no `3a1a45f`. Antídoto: a saída do
+  `pytest` vai a um arquivo, e o commit só roda com `grep -q ' failed'` falso; o CI de **cada** push pelo SHA.
 
 ### 6. Conserto que cobriu um ponto e não o vizinho
 

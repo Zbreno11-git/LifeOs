@@ -17,8 +17,8 @@ com o freio de clique destrutivo — ver Sessão 4b).
 ## ▶️ Começar a próxima sessão por aqui
 
 - **Desde 2026-12-12 o roteiro vigente é o novo, V0 a V7** (D84 a D87; a seção "O roteiro novo — o Viking de
-  casa e do dia a dia", logo abaixo deste bloco). A V0 (a virada nos docs) está feita; **a próxima é a V1 —
-  medir**. Um agente só no clone. **Tudo o que segue neste bloco é o estado de 2026-12-04, estacionado:** não
+  casa e do dia a dia", logo abaixo deste bloco). V0, V1 e V2 fechadas em 2026-12-12 (o Viking novo responde
+  pela voz em ~2 a 3 s e liga a casa); **a próxima é a V3 — "Hey Viking" abre a conversa**. Um agente só no clone. **Tudo o que segue neste bloco é o estado de 2026-12-04, estacionado:** não
   se abre nenhuma sessão de lá sem o dono pedir.
 - **Sessão:** a **W1** (o PC Windows como máquina principal, D74) **fechou em 2026-12-03**: a placa na USB
   do PC, gravada de lá com o v1, um "Hey Viking" a acordou, e os docs ("Quando a sessão roda no PC", no
@@ -109,8 +109,8 @@ As finanças, o Gmail, o navegador automático e o MCP ficam congelados (o códi
 | S | Faz | ✅ Fecha quando |
 |---|---|---|
 | **V0** ✅ 2026-12-12 | a virada nos docs: D84 a D87, este roteiro, a barra nova, a P4 fechada sem o teste ao vivo, o handoff de um agente só | commit, push, CI pelo SHA |
-| **V1** (aberta em 2026-12-12; o (a) no código, ainda não medido ao vivo) | **Medir.** (a) a ponte registra o tempo de cada etapa (só o nome da etapa e os milissegundos, nunca o texto) e um script roda frases fixas; (b) a bancada de modelos: as frases do dono em Gemini leve, médio e forte e em Claude Haiku 5.5 e Sonnet 5.5, com o tempo até a 1ª palavra, o total, o custo e a resposta; (c) três jeitos de ouvir: a transcrição de hoje, o áudio direto ao modelo, a transcrição no PC | o dono escolhe o modelo, e o agente diz com número o que é alcançável da meta |
-| **V2** | **O cérebro no PC e a casa visível** (D85). O turno enxuto da voz (texto de sistema curto, raciocínio mínimo, streaming), as ferramentas da casa (ver os estados; ligar, desligar, ajustar: só a lista fechada), o atalho local, a fala começando na 1ª frase, o "confirma?" dos aparelhos marcados, a memória e o gasto em segundo plano | pelo botão, ao vivo: "liga a luz de natal" e "ficou algo ligado?" dentro da meta medida |
+| **V1** ✅ 2026-12-12 (D88) | **Medir.** (a) a ponte registra o tempo de cada etapa (só o nome da etapa e os milissegundos, nunca o texto) e um script roda frases fixas; (b) a bancada de modelos: as frases do dono em Gemini leve, médio e forte e em Claude Haiku 5.5 e Sonnet 5.5, com o tempo até a 1ª palavra, o total, o custo e a resposta; (c) três jeitos de ouvir: a transcrição de hoje, o áudio direto ao modelo, a transcrição no PC | o dono escolhe o modelo, e o agente diz com número o que é alcançável da meta |
+| **V2** ✅ 2026-12-12 | **O cérebro no PC e a casa visível** (D85). O turno enxuto da voz (texto de sistema curto, raciocínio mínimo, streaming), as ferramentas da casa (ver os estados; ligar, desligar, ajustar: só a lista fechada), o atalho local, a fala começando na 1ª frase, o "confirma?" dos aparelhos marcados, a memória e o gasto em segundo plano | pelo botão, ao vivo: "liga a luz de natal" e "ficou algo ligado?" dentro da meta medida |
 | **V3** | **"Hey Viking" abre a conversa.** O firmware grava ao acordar, acha o fim da fala e manda; um sinal de que ouviu. Gravar a placa só com o "vai" | ao vivo: 10 pedidos seguidos sem o botão, com o tempo de cada um |
 | **V4** | **Mais aparelhos.** A tomada e os módulos NovaDigital no HA (sem a nuvem do fabricante, se der); a NEEWER RGB62 na bancada com uma ESP32 e o ESPHome; brilho e cor; a lista e o "confirmar antes" no painel. Os módulos MINI vão na caixa do interruptor: a instalação elétrica é do dono | cada aparelho responde pela voz e pelo painel |
 | **V5** | **Cenas por uma frase:** "modo gravação", "vou dormir"; criar uma cena falando; a lista no painel | ao vivo |
@@ -140,7 +140,26 @@ A 1ª entrega que o dono pediu é V1 + V2 + V3. Cada sessão abre com o plano de
   a meta de 1 s pede ouvir **enquanto** o dono fala (o áudio em fluxo da placa, na V3).
 
 
-### V2 — o cérebro no PC e a casa visível (aberta em 2026-12-12; D85, D88)
+### V2 — o cérebro no PC e a casa visível (aberta e ✅ fechada em 2026-12-12, com o dono; D85, D88)
+
+**Como fechou (medido em 2026-12-12):**
+- Pelo botão, com a voz do dono: de ~1 a 1,3 s para ouvir e de 0,3 a 1,9 s para pensar (o atalho fica abaixo de
+  0,3 s); o 1º áudio pronto entre 1,0 e 2,1 s depois de ouvir. Antes: ouvir de 3 a 6 s, e nenhuma pergunta
+  chegava ao modelo (o agente do HA respondia "não existe dispositivo chamado Natal para mim").
+- O dono: "perfeito - bem mais rápido e sem quebra".
+- O ensaio com Whisper, Haiku, TTS e o HA de verdade (som e ações falsos): 28 de 28 falas sem erro.
+- 3618 testes; as guardas novas provadas por 8 mutações à mão (todas mortas); a revisão por um subagente Sonnet,
+  com os achados consertados; CI `success` no `3a1a45f`.
+- **Achados ao vivo e consertados:**
+  - a tomada de natal estava fora do HA desde 2026-12-09: a Tuya Local não a alcança atrás do repetidor
+    Vivo. Ela entrou pela **integração Tuya oficial** (a nuvem da Tuya), agora como
+    `switch.tomada_pc_socket`, com o nome "Tomada - Natal";
+  - o 400 "thinking block is bound to a different conversation" (o texto de sistema não pode mudar, nem o
+    começo da conversa);
+  - a fala quebrava pelo som do WSLg: agora sai pelo Windows (`casa/som_windows.py`).
+- **Dívida:** as mutações da V2 ainda não estão no `scripts/mutacoes.py` (foram à mão); a ponte segue num
+  `nohup` (não volta sozinha com o PC); o tempo do 1º som **de verdade** (o Windows toca a frase inteira) não
+  é medido.
 
 A ponte da 8765 deixa de mandar a fala à nuvem: ouve no PC, pensa no Haiku, age no HA e fala pelo TTS do
 Gemini em fluxo. A nuvem segue com os lembretes e a memória; o caminho antigo fica no código, atrás de uma

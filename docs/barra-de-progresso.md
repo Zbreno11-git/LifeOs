@@ -11,14 +11,14 @@
 
 **O roteiro novo (desde 2026-12-12):**
 
-`██░░░░░░░░░░░░░░░░░░ 1 de 8 sessões fechadas`
+`████████░░░░░░░░░░░░ 3 de 8 sessões fechadas`
 
 | Sessão | O que você ganha | Estado |
 |---|---|---|
 | V0 | o rumo novo escrito e decidido | ✅ 2026-12-12 |
-| V1 | os números: quanto cada etapa da voz demora, e os modelos lado a lado para você escolher | a próxima |
-| V2 | o Viking enxerga a casa e responde rápido, pelo botão | na fila |
-| V3 | "Hey Viking" abre a conversa, sem botão | na fila |
+| V1 | os números: quanto cada etapa da voz demora, e os modelos lado a lado para você escolher | ✅ 2026-12-12 (você escolheu o Claude Haiku) |
+| V2 | o Viking enxerga a casa e responde rápido, pelo botão | ✅ 2026-12-12 |
+| V3 | "Hey Viking" abre a conversa, sem botão | a próxima |
 | V4 | as NEEWER, a tomada e os módulos NovaDigital na casa | na fila |
 | V5 | cenas por uma frase ("modo gravação") | na fila |
 | V6 | o bom-dia falado e os avisos | na fila |
@@ -35,6 +35,25 @@ H1h (o reforço da voz), H3 (o Viking mandando no Home Assistant), P3, P5 e P6 (
 final (o repo privado de novo). O total passou de 36 para 40 em 2026-11-22 (a H1b, a H2 e a H3 já estavam
 no roteiro desde 21/11 e não tinham entrado na conta, e a H1h nasceu no dia); de 40 para 44 no mesmo dia
 (as 4 coletas); e de 44 para 48 em 2026-11-23: a coleta 4 saiu, e entraram H2m1, H2m2, H2m3, H2v1 e H2r. De 48 para 55 em 2026-12-03: as 7 do painel do PC (P0 a P6). De 55 para 58 no mesmo dia, contado na hora: a W1 (criada em 2026-11-30, listada como parcial, mas fora do total), a W1b (os segredos no PC) e a W2 (a voz pelo PC).
+
+## 2026-12-12 — o Viking novo responde em 2 a 3 segundos e liga a casa (V1 e V2)
+
+**O que aconteceu:**
+- Medi cada etapa. O modelo não era o lento: ele responde em menos de 1,5 segundo. O tempo ia em ouvir (3 a 6
+  segundos) e em esperar a fala inteira antes de tocar. E nenhuma pergunta sua chegava ao modelo: o Home
+  Assistant respondia antes, com "não existe dispositivo chamado Natal para mim".
+- Você escolheu o Claude Haiku como cérebro, depois de ver seis modelos lado a lado (ele acertou tudo e foi o
+  mais barato; o Gemini de antes errava a hora da agenda).
+- O Viking agora ouve no próprio PC, pensa no Haiku vendo a lista dos seus aparelhos, e começa a falar na
+  primeira frase. Entende "pode ligar as luzes de natal pra mim?", "ficou alguma coisa ligada?" e perguntas de
+  conhecimento.
+- A tomada de natal estava fora do Home Assistant desde 9/12 (o repetidor da Vivo a escondia). Ela voltou pela
+  integração oficial da Tuya, com o nome "Tomada - Natal".
+- A voz quebrava por causa do caminho do som no Linux do PC. Agora ela sai direto pelo Windows. Você disse:
+  "perfeito - bem mais rápido e sem quebra".
+
+**O que falta:** o "Hey Viking" abrir a conversa sem o botão (V3), os outros aparelhos (V4), as cenas (V5) e o
+bom-dia e os avisos (V6).
 
 ## 2026-12-12 — o Viking muda de rumo
 
