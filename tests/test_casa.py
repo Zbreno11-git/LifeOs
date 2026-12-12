@@ -1274,6 +1274,7 @@ def test_o_viking_casa_monta_o_tocador_que_confere(preparada, monkeypatch):
     """O `viking casa` de verdade (o `_montar`), sem rede: a ponte nasce com o tocador que confere
     a saída, e com a saída vazia ele não toca."""
     base, _ = preparada
+    monkeypatch.setenv("VIKING_CASA_CEREBRO", "nuvem")  # o tocador que confere é o da nuvem
     monkeypatch.setitem(som.COMANDOS, "aplay", ("cat",))
     monkeypatch.setattr(som, "PERGUNTA", ("sh", "-c", "echo auto_null"))
     _motor, _ha, p = terminal._montar(config.carregar(base))
