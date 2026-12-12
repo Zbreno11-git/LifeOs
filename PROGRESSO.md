@@ -5,7 +5,7 @@
 > sessão fecha, o que era narrativa vai para o diário, lição para `docs/erros.md`, decisão para
 > `docs/decisoes.md`, e este bloco passa a apontar para a próxima sessão.
 
-## ▶️ RETOMAR AQUI — 2026-12-12, 17:20Z (pelo `date -u`) — a V3 e a T1 abertas, intercaladas (D89, D90); C1 e C2 feitos
+## ▶️ RETOMAR AQUI — 2026-12-12, 18:20Z (pelo `date -u`) — a V3 e a T1 abertas, intercaladas (D89, D90); C1, C2 e T1a feitos
 
 **Em que sessão estamos:** a V3 ("Hey Viking" abre a conversa) e a T1 (os lembretes no Tasker), intercaladas
 (`sessoes.md`, "### V3 … e T1"; o plano com as decisões técnicas está lá). Ordem: C0 → C1 → C2 → (o "vai" do C3;
@@ -16,8 +16,21 @@ enquanto espera: T1a → T1b → T1c → T1d) → C3 → C4 → C5.
 | C0 (a sonda, os docs, D89/D90, a barra 3 de 10) | ✅ 2026-12-12 |
 | C1 (`/acordou` na ponte, `casa/palavra.py`, 44 testes em `tests/test_casa_v3.py`, 12 mutações "casa:" mortas) | ✅ 2026-12-12 |
 | C2 (o firmware, só compilar: RAM 27,0%, flash 41,0%; os números em `sessoes.md`) | ✅ 2026-12-12; **não gravado** |
-| T1a–T1d (o Tasker) | ⬜ a próxima: T1a, `src/lifeos/tasker/contrato.py` e `sessao.py` |
+| T1a (`src/lifeos/tasker/`: `contrato.py`, `sessao.py`, `ferramentas.py`; `tests/test_tasker.py` e `tests/test_tasker_real.py`, 54 testes, o real com banco temporário) | ✅ 2026-12-12 |
+| T1b–T1d (o cérebro, o painel, a ponta a ponta) | ⬜ a próxima: T1b, as 12 no `cerebro.py` e a sessão aberta na partida da ponte |
 | C3 ⏸ (gravar a placa: o "vai") · C4 (revisão e portões) · C5 ⏸ (ao vivo) | ⬜ |
+
+**Medido no T1a (2026-12-12):**
+- a recusa do Tasker chega como `Error executing tool <nome>: <frase>`: a sessão tira só o embrulho;
+- o interop do WSL às vezes não sobe o processo do Windows (`UtilAcceptVsock: accept4 failed 110`, ~10 s cada, em
+  rajadas): abrir a sessão e achar o `python.exe` tentam 3 vezes; o `cmd.exe` travou 1 em 12, por isso o caminho
+  sai de `/mnt/c/Users/*/tasker/.venv/Scripts/python.exe` (só com um achado);
+- abrir + `hoje`: 1,07 a 1,77 s (10 de 10); fechar: ~0,16 s;
+- com pouca memória no WSL (o VS Code antigo ficou de pé depois de reiniciar a janela: ~550 MB), o interop caiu
+  inteiro e a suíte levou 33 min; o dono reiniciou o WSL, e a ponte subiu de novo pelo `nohup`.
+
+**Dívida:** `tests/test_motor.py::test_fumaca_dos_vencidos_so_conta` falhou 1 vez numa suíte inteira e passou
+sozinho e na suíte seguinte (cria com `datetime.now()` e conta logo depois: corrida de relógio, de antes da V3).
 
 **O Tasker (regras do dono):** o repo dele (`/mnt/c/Users/<dono>/tasker`) é só leitura (sem `uv`/`pip`/`git`
 lá, sem abrir o `tasker.db`); todo teste com `TASKER_DADOS` numa pasta em `/mnt/c/Users/<dono>/AppData/Local/Temp/`

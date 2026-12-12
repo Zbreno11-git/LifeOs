@@ -91,6 +91,7 @@ files = [
     "src/lifeos/firestore_comum.py",
     "src/lifeos/custos.py",
     "src/lifeos/painel",
+    "src/lifeos/tasker",
     "src/lifeos/assistant/turno.py",
     "src/lifeos/assistant/na_nuvem.py",
     "src/lifeos/confirmacao.py",
