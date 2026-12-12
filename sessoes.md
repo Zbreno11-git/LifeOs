@@ -18,7 +18,8 @@ com o freio de clique destrutivo — ver Sessão 4b).
 
 - **Desde 2026-12-12 o roteiro vigente é o novo, V0 a V7** (D84 a D87; a seção "O roteiro novo — o Viking de
   casa e do dia a dia", logo abaixo deste bloco). V0, V1 e V2 fechadas em 2026-12-12 (o Viking novo responde
-  pela voz em ~2 a 3 s e liga a casa); **a próxima é a V3 — "Hey Viking" abre a conversa**. Um agente só no clone. **Tudo o que segue neste bloco é o estado de 2026-12-04, estacionado:** não
+  pela voz em ~2 a 3 s e liga a casa); **em curso desde 2026-12-12: a V3 ("Hey Viking" abre a conversa) e a
+  T1 (os lembretes no Tasker), intercaladas** (as seções "### V3" e "### T1", abaixo da V2). Um agente só no clone. **Tudo o que segue neste bloco é o estado de 2026-12-04, estacionado:** não
   se abre nenhuma sessão de lá sem o dono pedir.
 - **Sessão:** a **W1** (o PC Windows como máquina principal, D74) **fechou em 2026-12-03**: a placa na USB
   do PC, gravada de lá com o v1, um "Hey Viking" a acordou, e os docs ("Quando a sessão roda no PC", no
@@ -112,6 +113,8 @@ As finanças, o Gmail, o navegador automático e o MCP ficam congelados (o códi
 | **V1** ✅ 2026-12-12 (D88) | **Medir.** (a) a ponte registra o tempo de cada etapa (só o nome da etapa e os milissegundos, nunca o texto) e um script roda frases fixas; (b) a bancada de modelos: as frases do dono em Gemini leve, médio e forte e em Claude Haiku 5.5 e Sonnet 5.5, com o tempo até a 1ª palavra, o total, o custo e a resposta; (c) três jeitos de ouvir: a transcrição de hoje, o áudio direto ao modelo, a transcrição no PC | o dono escolhe o modelo, e o agente diz com número o que é alcançável da meta |
 | **V2** ✅ 2026-12-12 | **O cérebro no PC e a casa visível** (D85). O turno enxuto da voz (texto de sistema curto, raciocínio mínimo, streaming), as ferramentas da casa (ver os estados; ligar, desligar, ajustar: só a lista fechada), o atalho local, a fala começando na 1ª frase, o "confirma?" dos aparelhos marcados, a memória e o gasto em segundo plano | pelo botão, ao vivo: "liga a luz de natal" e "ficou algo ligado?" dentro da meta medida |
 | **V3** | **"Hey Viking" abre a conversa.** O firmware grava ao acordar, acha o fim da fala e manda; um sinal de que ouviu. Gravar a placa só com o "vai" | ao vivo: 10 pedidos seguidos sem o botão, com o tempo de cada um |
+| **T1** (D90) | **Os lembretes no Tasker.** O cérebro do PC e o painel falam direto com o Tasker (o organizador do dono no Windows) pelo MCP dele, perfil `viking`: lê tudo, escreve só lembretes. Feita intercalada com a V3 | pela voz, no banco real: criar, mudar, desfazer, "o que eu tenho hoje?" e as recusas; o painel mostra o Hoje do Tasker |
+| **V3b** | **Ouvir enquanto o dono fala:** o áudio em fluxo da placa para a ponte, a transcrição em paralelo | a casa perto de ~1 s, medida contra a V3 |
 | **V4** | **Mais aparelhos.** A tomada e os módulos NovaDigital no HA (sem a nuvem do fabricante, se der); a NEEWER RGB62 na bancada com uma ESP32 e o ESPHome; brilho e cor; a lista e o "confirmar antes" no painel. Os módulos MINI vão na caixa do interruptor: a instalação elétrica é do dono | cada aparelho responde pela voz e pelo painel |
 | **V5** | **Cenas por uma frase:** "modo gravação", "vou dormir"; criar uma cena falando; a lista no painel | ao vivo |
 | **V6** | **Bom-dia e avisos:** o bom-dia falado (a agenda, os lembretes, o tempo, o que ficou ligado); o aviso com som curto e painel; "o que foi?" | ao vivo, por um dia |
@@ -191,6 +194,80 @@ chave da configuração da ponte, até o C6 provar o novo.
 **Decisões técnicas do agente (declaradas):** "congelar" é o cérebro novo nascer com uma lista curta de
 ferramentas (a casa, a agenda, os lembretes, a busca, a hora, a memória); os chats antigos e as réguas que
 prendem as listas deles não mudam. A conta do gasto sai do caminho: confere uma vez por fala e soma no fim.
+
+### V3 — "Hey Viking" abre a conversa (aberta em 2026-12-12; D89) e T1 — os lembretes no Tasker (aberta em 2026-12-12; D90), intercaladas
+
+**Entrega.**
+- **V3:** ao vivo, 10 pedidos seguidos só com "Hey Viking", com o tempo de cada um no log da ponte.
+- **T1:** pela voz, no banco real do Tasker:
+  - "me lembra de ligar pro contador amanhã às 10" aparece no Tasker;
+  - "muda pra 11" e "desfaz isso" funcionam;
+  - "o que eu tenho hoje?" lê o Hoje;
+  - um lembrete no projeto pausado e o cartão do quadro são recusados, com a frase do Tasker;
+  - o painel mostra o Hoje do Tasker e conclui por ele.
+
+**Não faz:**
+- o áudio em fluxo (→ a V3b, no roteiro);
+- o registro das quase-ativações (a H2r, estacionada);
+- a fila da nuvem da spec do Tasker (o dono escolheu "direto do PC");
+- mexer nos chats do Gemini, na nuvem, no IAM ou no Scheduler.
+
+**Respostas do dono (2026-12-12):**
+
+| Pergunta | Resposta |
+|---|---|
+| Tasker: a fila da spec ou direto | direto do PC |
+| A ordem | intercalar |
+| O sinal de "ouvi" | um bipe curto pelos monitores, mais o LED |
+| O áudio em fluxo | uma V3b, depois |
+| O teto com música | 15 s (o botão segue com 30 s) |
+| Os lembretes abertos no Firestore | concluir todos, sem migrar (no ao vivo, com a contagem mostrada antes) |
+| O e-mail de lembrete da nuvem | fica ligado |
+| O painel | lê o Hoje do Tasker; a limpeza automática dos atrasados sai |
+
+**Medido na abertura (2026-12-12 16:18Z):** a sonda pelo SDK `mcp` do Viking (2.3.0, igual ao do Tasker),
+com `TASKER_DADOS` numa pasta temporária do Windows e `WSLENV=TASKER_DADOS/p`, deu os seguintes números:
+- subir e `initialize` em 1,81 s;
+- o `tools/list` em 4 ms, com as 12 ferramentas da spec;
+- o `criar_lembrete` em 136 ms, e o `hoje` mostrou o lembrete;
+- uma ferramenta fora do perfil voltou "Unknown tool".
+
+O banco nasceu na pasta temporária, não no do dono.
+
+**Decisões técnicas do agente (declaradas; o detalhe no plano):**
+- **A gravação.** Ela começa no bloco em que a palavra dispara, com ~0,3 s de pré-gravação. O `POST /acordou`
+  sai numa tarefa à parte, porque o aperto do TLS levaria centenas de ms e o DMA guarda só ~90 ms.
+- **O fim da fala** se decide na placa, pela energia:
+  - o limiar é relativo ao ruído medido antes da palavra;
+  - os números saem das gravações das coletas;
+  - eles se ajustam pela USB (`VKC1`, na NVS), sem gravar a placa de novo;
+  - o bipe não conta como fala.
+- **A placa não escuta** enquanto o `/estado` diz "pensando", e espera mais 2 s depois.
+- **A rota `/acordou`.** O token vem primeiro, depois o interruptor do HA, o bipe e o log das ativações
+  (`~/.local/state/viking-casa/ativacoes.jsonl`, 600: a hora, a probabilidade, o desfecho e os tempos; nunca o
+  áudio nem o texto). Ela não segura a vez.
+- **O Tasker** se abre por `src/lifeos/tasker/`, com o SDK `mcp` numa thread própria. As 12 ferramentas que o
+  Haiku vê estão escritas no nosso código. Um teste de contrato as compara com o `tools/list` real, e a partida
+  confere de novo: se divergir, o Tasker fica fora, com uma linha alta no log.
+- **O formato é fechado antes da chamada.** O erro do Tasker vai ao modelo como veio. O que se lê dele vai no
+  bloco de não confiável.
+- **Cada escrita passa por `registro.acao`.** Na dúvida, o modelo chama `ultimas_acoes` em vez de repetir.
+- **O caminho do `python.exe` do Tasker** sai do `%USERPROFILE%` do Windows na partida (`VIKING_TASKER_PYTHON`
+  o troca). Nada de `C:\Users\…` no repo.
+- **Sem plano B com o PC desligado:** o cérebro e o Tasker moram no PC (D85).
+
+| C | Faz | ✅ Fecha quando |
+|---|---|---|
+| C0 | a sonda do Tasker; estas seções, a D89 e a D90, a barra | a saída da sonda; commit, push, CI pelo SHA |
+| C1 | V3 na ponte: `POST /acordou` (o token, o interruptor, o bipe, o log das ativações) e a origem "palavra"/"botão" no `/falar` e no log de tempos | testes (o token antes de tudo, o desligado sem bipe, o log sem texto); mutações "casa:" |
+| C2 | V3 no firmware, só compilar: a pré-gravação, o fim da fala, o teto de 15 s, o `/acordou` à parte, sem escuta em "pensando" + 2 s, o `VKC1` dos tempos; `scripts/medir_silencio.py` com os números das gravações | `pio run` sem erro; os números com data aqui; `tests/test_firmware_voz.py` |
+| T1a | `tasker/contrato.py` e `tasker/sessao.py`; o contrato contra o servidor real com `TASKER_DADOS` (pulado sem o `python.exe`) | o contrato verde localmente; o formato fechado recusando sem chamar |
+| T1b | as 12 ferramentas no cérebro, a linha no texto de sistema fixo, o registro, a montagem na ponte | testes com um Tasker falso com os textos reais da spec |
+| T1c | o painel: o Hoje do Tasker, concluir pelo `acoes.py`, a limpeza fora | testes do painel; o demo na 8771 |
+| T1d | ponta a ponta pelo WSL com banco temporário (criar, `hoje`, concluir, repetir, adiar, desfazer, pausado, "Unknown tool") | a saída local |
+| C3 ⏸ | gravar a placa, com o "vai" do dono | o serial: acordou → gravando → fim por silêncio → `/falar` 202; o bipe ouvido |
+| C4 | a revisão em duas passadas, as mutações "casa:" e "tasker:", os portões, os docs | suíte, `ruff`, `mypy`, `gitleaks`, `uv lock --check`, CI pelo SHA |
+| C5 ⏸ | ao vivo: os 10 pedidos pela palavra; o roteiro do Tasker no banco real; os lembretes do Firestore concluídos | os tempos no log; o dono confere; o Firestore de N para 0 |
 
 **O que fica do roteiro antigo:** a H3 (o Viking mandando no HA) virou a V2; a H2m3 (a palavra abre a
 conversa) virou a V3; a voz rápida ("Depois da W2") virou a V1 e a V2; a P3 (a esfera ligada à voz) e o que

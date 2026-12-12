@@ -7,18 +7,20 @@
 > **Como contar:** uma sessão só está "fechada" quando funcionou na máquina do dono (o Mac até
 > 2026-12-03, o PC desde então), não quando o código foi enviado. Se parte dela ainda não foi testada lá, ela conta como parcial.
 
-**Última atualização: 2026-12-12 (o Viking mudou de rumo: assistente de casa e do dia a dia).**
+**Última atualização: 2026-12-12 (a V3 e a T1 abertas; o roteiro novo passou de 8 para 10 sessões: entraram a T1, o Tasker, e a V3b, o ouvir enquanto você fala).**
 
 **O roteiro novo (desde 2026-12-12):**
 
-`████████░░░░░░░░░░░░ 3 de 8 sessões fechadas`
+`██████░░░░░░░░░░░░░░ 3 de 10 sessões fechadas`
 
 | Sessão | O que você ganha | Estado |
 |---|---|---|
 | V0 | o rumo novo escrito e decidido | ✅ 2026-12-12 |
 | V1 | os números: quanto cada etapa da voz demora, e os modelos lado a lado para você escolher | ✅ 2026-12-12 (você escolheu o Claude Haiku) |
 | V2 | o Viking enxerga a casa e responde rápido, pelo botão | ✅ 2026-12-12 |
-| V3 | "Hey Viking" abre a conversa, sem botão | a próxima |
+| V3 | "Hey Viking" abre a conversa, sem botão (um bipe diz que ouviu) | em curso |
+| T1 | os lembretes no Tasker: "me lembra de…" pela voz cai no Tasker, e o painel mostra o Hoje dele | em curso, junto com a V3 |
+| V3b | ele começa a entender enquanto você ainda fala (a casa perto de 1 segundo) | na fila |
 | V4 | as NEEWER, a tomada e os módulos NovaDigital na casa | na fila |
 | V5 | cenas por uma frase ("modo gravação") | na fila |
 | V6 | o bom-dia falado e os avisos | na fila |

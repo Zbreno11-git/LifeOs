@@ -5,7 +5,27 @@
 > sessão fecha, o que era narrativa vai para o diário, lição para `docs/erros.md`, decisão para
 > `docs/decisoes.md`, e este bloco passa a apontar para a próxima sessão.
 
-## ▶️ RETOMAR AQUI — 2026-12-12, 16:04Z (pelo `date -u`) — antes de um compact; V0, V1 e V2 fechadas; a próxima é **planejar e implementar a V3**
+## ▶️ RETOMAR AQUI — 2026-12-12, 16:25Z (pelo `date -u`) — a V3 e a T1 abertas, intercaladas (D89, D90)
+
+**Em que sessão estamos:** a V3 ("Hey Viking" abre a conversa) e a T1 (os lembretes no Tasker), intercaladas
+(`sessoes.md`, "### V3 … e T1"; o plano com as decisões técnicas está lá). Ordem: C0 → C1 → C2 → (o "vai" do C3;
+enquanto espera: T1a → T1b → T1c → T1d) → C3 → C4 → C5.
+
+| C | Estado |
+|---|---|
+| C0 (a sonda, os docs, D89/D90, a barra 3 de 10) | ✅ 2026-12-12 |
+| C1 (`/acordou` na ponte) | ⬜ a próxima |
+| C2 (o firmware, só compilar) | ⬜ |
+| T1a–T1d (o Tasker) | ⬜ |
+| C3 ⏸ (gravar a placa: o "vai") · C4 (revisão e portões) · C5 ⏸ (ao vivo) | ⬜ |
+
+**O Tasker (regras do dono):** o repo dele (`/mnt/c/Users/<dono>/tasker`) é só leitura (sem `uv`/`pip`/`git`
+lá, sem abrir o `tasker.db`); todo teste com `TASKER_DADOS` numa pasta em `/mnt/c/Users/<dono>/AppData/Local/Temp/`
+e `WSLENV=TASKER_DADOS/p`; o banco real só no C5, com o dono; nenhuma recusa contornada. A spec é a
+`docs/integracoes/viking.md` do repo do Tasker (uma cópia do dono, `viking.md`, está não rastreada na raiz: não
+commitar, nem o `viking-prompt-wsl.md`).
+
+## (atendido) RETOMAR AQUI — 2026-12-12, 16:04Z (pelo `date -u`) — antes de um compact; V0, V1 e V2 fechadas; a próxima é **planejar e implementar a V3**
 
 **Em que sessão estamos:** o roteiro novo, V0 a V7 (`sessoes.md`, "O roteiro novo"; D84 a D88). V0, V1 e V2
 fechadas em 2026-12-12, a V2 com o dono ("perfeito - bem mais rápido e sem quebra"). As 22 proteções da V2 estão
