@@ -234,6 +234,28 @@ com `TASKER_DADOS` numa pasta temporária do Windows e `WSLENV=TASKER_DADOS/p`, 
 
 O banco nasceu na pasta temporária, não no do dono.
 
+**Medido para o fim da fala (2026-12-12, C2).** O `scripts/medir_silencio.py` mediu o RMS de blocos de 32 ms nas
+gravações das coletas (`~/viking-wakeword/`, fora do repo):
+
+| O quê | Resultado |
+|---|---|
+| Estúdio quieto | p20 78, p50 120 |
+| Com música | p20 250, p50 420, p90 816 |
+| Fala, picos | coleta 1: p5 1150, p50 2415; coleta 2: p5 1419 |
+| Fundo nos primeiros 320 ms das tomadas | coleta 1: p50 96; coleta 2: p50 509 |
+| Pausas entre sons | p90 de 832 ms com o limiar a 3× o fundo, e de 800 ms a 4× |
+
+Os números que a placa usa até o ajuste pelo ouvido:
+- o limiar é 3× o p20 dos últimos 48 blocos, com mínimo de 150;
+- a fala começa com 300 ms acima do limiar (o bipe tem 150 ms);
+- a gravação para com 800 ms de silêncio;
+- se ninguém falou em 5 s, desiste;
+- o teto é de 15 s.
+
+Os quatro se trocam pela USB com `VKC1 FIM <silêncio> <ninguém> <fala> <fator×10>`. Com a resposta tocada, a
+placa fica 1 s surda e mais 1 s esquentando a escuta. A compilação (`pio run -e xiao_s3 -j 4`) passou, com RAM
+em 27,0% e flash em 41,0%.
+
 **Decisões técnicas do agente (declaradas; o detalhe no plano):**
 - **A gravação.** Ela começa no bloco em que a palavra dispara, com ~0,3 s de pré-gravação. O `POST /acordou`
   sai numa tarefa à parte, porque o aperto do TLS levaria centenas de ms e o DMA guarda só ~90 ms.

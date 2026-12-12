@@ -32,3 +32,20 @@ def test_a_gravacao_mais_longa_do_firmware_cabe_no_motor_e_na_ponte():
 
 def test_o_aviso_do_fim_da_gravacao_vem_antes_do_fim():
     assert 0 < _constante("AVISO_S") < _constante("MAX_GRAVACAO_S")
+
+
+def test_a_fala_aberta_pela_palavra_tem_o_teto_do_dono_e_cabe_na_ponte():
+    """V3 (D89): com música o silêncio não chega, e o dono escolheu 15 s; o botão segue com 30."""
+    segundos = _constante("MAX_PALAVRA_S")
+    assert segundos == 15
+    assert segundos <= _constante("MAX_GRAVACAO_S")
+    assert CABECALHO_WAV + _constante("TAXA") * segundos * 2 <= servidor.MAX_WAV
+
+
+def test_o_bipe_de_ouvi_sozinho_nao_conta_como_fala():
+    """O microfone ouve o bipe da ponte: a fala só começa com mais som do que ele (e folga)."""
+    from lifeos.casa import palavra
+
+    assert _constante("FIM_FALA_MS") >= 2 * palavra.BIPE_S * 1000
+    assert _constante("FIM_NINGUEM_MS") > _constante("FIM_FALA_MS")
+    assert 0 < _constante("FIM_SILENCIO_MS") < _constante("FIM_NINGUEM_MS")
