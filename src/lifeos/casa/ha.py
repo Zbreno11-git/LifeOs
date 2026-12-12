@@ -4,7 +4,8 @@
   cada pedido. Desligado, o HA fora, ou uma resposta estranha: **fechado** (nada sai para a nuvem).
 - **O agente local** (`conversation.home_assistant`): a frase transcrita vai primeiro a ele, como o
   "Prefer handling commands locally" do próprio HA (desde 2024.12). Se ele reconheceu (fez ou
-  respondeu), a fala é a dele; se não reconheceu (`no_intent_match`), a frase vai ao Viking. O HA
+  respondeu), a fala é a dele; qualquer erro dele (`no_intent_match`, `no_valid_targets`…) manda a
+  frase ao Viking. O HA
   só alcança as entidades que o dono expôs à voz (opt-in do HA).
 
 O token do HA é um "long-lived access token" do perfil do dono, guardado só na pasta da ponte.
@@ -22,9 +23,10 @@ AGENTE_LOCAL = "conversation.home_assistant"
 IDIOMA = "pt-BR"
 # O HA reconheceu o pedido: fez (`action_done`) ou respondeu (`query_answer`).
 RECONHECEU = ("action_done", "query_answer")
-# O HA não entendeu a frase: é do Viking. Qualquer outro erro (ex.: `no_valid_targets`, "não achei
-# a luz da varanda") foi um pedido para o HA, e a fala é a dele.
-NAO_E_DO_HA = "no_intent_match"
+# Qualquer erro do HA vai ao Viking (2026-12-12): antes, um erro que não fosse `no_intent_match` era
+# tratado como pedido da casa, e a fala era a do HA. Medido ao vivo nesse dia: "pode ligar as luzes de
+# Natal para mim?" virou `no_valid_targets` ("não existe dispositivo chamado Natal para mim"), e "o que
+# eu tenho amanhã?" também; as 5 falas do dono pararam no HA e nenhuma chegou ao modelo.
 
 
 @dataclass(frozen=True)
@@ -87,12 +89,7 @@ class HA:
         if not isinstance(corpo, dict):
             return None
         tipo = corpo.get("response_type")
-        codigo = (
-            (corpo.get("data") or {}).get("code") if isinstance(corpo.get("data"), dict) else None
-        )
         fala = ((corpo.get("speech") or {}).get("plain") or {}).get("speech") or ""
         if tipo in RECONHECEU:
             return RespostaDoHA(fala=str(fala) or "Feito.", fez=tipo == "action_done")
-        if tipo == "error" and codigo != NAO_E_DO_HA and fala:
-            return RespostaDoHA(fala=str(fala), fez=False)
         return None

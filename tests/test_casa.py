@@ -669,7 +669,8 @@ def _do_ha(tipo, codigo=None, fala="Ligado"):
         (_do_ha("action_done"), RespostaDoHA("Ligado", fez=True)),
         (_do_ha("query_answer", fala="Está desligada"), RespostaDoHA("Está desligada", fez=False)),
         (_do_ha("error", "no_intent_match", "Não entendi"), None),
-        (_do_ha("error", "no_valid_targets", "Não achei a varanda"), RespostaDoHA("Não achei a varanda", fez=False)),
+        # medido ao vivo em 2026-12-12: "pode ligar as luzes de Natal para mim?" caía aqui
+        (_do_ha("error", "no_valid_targets", "Não existe Natal para mim"), None),
         (_Resposta(500, {}), None),
         (_Resposta(200, {"x": 1}), None),
         (_Resposta(200, None), None),
