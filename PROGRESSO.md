@@ -5,48 +5,84 @@
 > sessão fecha, o que era narrativa vai para o diário, lição para `docs/erros.md`, decisão para
 > `docs/decisoes.md`, e este bloco passa a apontar para a próxima sessão.
 
-## ▶️ RETOMAR AQUI — 2026-12-12, ~15:45Z (pelo `date -u`) — V0, V1 e V2 fechadas com o dono; a próxima é a V3
+## ▶️ RETOMAR AQUI — 2026-12-12, 16:04Z (pelo `date -u`) — antes de um compact; V0, V1 e V2 fechadas; a próxima é **planejar e implementar a V3**
 
-**Em que sessão estamos:** o roteiro novo, V0 a V7 (`sessoes.md`, "O roteiro novo"; D84 a D88). A V2 fechou: o
-Viking novo responde pela voz no PC (Whisper local, Claude Haiku vendo a casa, a fala pelo Windows). O dono:
-"perfeito - bem mais rápido e sem quebra".
+**Em que sessão estamos:** o roteiro novo, V0 a V7 (`sessoes.md`, "O roteiro novo"; D84 a D88). V0, V1 e V2
+fechadas em 2026-12-12, a V2 com o dono ("perfeito - bem mais rápido e sem quebra"). As 22 proteções da V2 estão
+no grupo "casa:" de `scripts/mutacoes.py` (52 de 52 mortas, saída 0, medido às ~16:00Z). **A próxima é a V3 —
+"Hey Viking" abre a conversa.**
 
-**O estado no mundo (medido em 2026-12-12 ~15:40Z):**
-- a ponte na 8765, num `nohup` (cai com o reinício do PC; para subir de novo:
-  `cd ~/LifeOs && source .venv/bin/activate && nohup viking casa >> ~/.local/state/viking-casa/ponte.log 2>&1 &`);
-  ela sobe com o cérebro do PC (`VIKING_CASA_CEREBRO=nuvem` volta ao caminho antigo);
-- a lista do Viking em `~/.config/viking-casa/aparelhos.json` (600): só a tomada de natal,
-  `switch.tomada_pc_socket`;
-- no HA, a integração **Tuya oficial** (a nova) e a Tuya Local antiga, em `setup_retry` desde 2026-12-09 (a
-  tomada está atrás do repetidor Vivo; remover a entrada antiga é decisão do dono);
-- o painel e o túnel ativos; CI `success` no `3a1a45f`.
+**O estado no mundo (medido em 2026-12-12 ~16:05Z):**
+- HEAD = origin/master = `0155d0a`, CI `success`; árvore limpa; sem `.mutacao.lock`; nenhuma execução em
+  background;
+- a ponte na 8765 num `nohup` com o cérebro do PC (para subir de novo:
+  `cd ~/LifeOs && source .venv/bin/activate && nohup viking casa >> ~/.local/state/viking-casa/ponte.log 2>&1 &`;
+  o dono: "sobre a ponte tudo bem por enquanto", então ela não vira unidade `systemd` agora);
+- o painel (8770) e o túnel do HA (8124) ativos; o servidor da placa (4000) parado;
+- a lista do Viking: `~/.config/viking-casa/aparelhos.json` (600), só `switch.tomada_pc_socket` (as luzes de
+  natal, pela integração Tuya oficial). A Tuya Local antiga segue em `setup_retry` no HA;
+- a placa: gravada para falar com o PC (o nome curto), o v1 da palavra de ativação nela; o "Hey Viking" só acende o
+  LED (`firmware/viking-voz/src/main.cpp:580`, "escuta: acordou").
 
-**Próximo passo:** abrir a **V3** ("Hey Viking" abre a conversa) com `software-build`. Ela mexe no firmware: a
-placa só com o "vai" do dono. A meta de ~1 s para a casa pede ouvir **enquanto** o dono fala (o áudio em fluxo
-da placa até a ponte).
+**Próximo passo (concreto):** abrir a V3 com `software-build`: o plano com checkpoints no `sessoes.md` (uma seção
+"### V3" logo depois da "### V2"), e as perguntas de produto ao dono em rodadas, **antes** de mexer no firmware.
+O ponto de partida é o desenho antigo da H2m3 (`sessoes.md`, "### H2m3 — a palavra abre a conversa"), revisto
+para a V2:
+- a placa acorda → grava até o silêncio (o fim da fala sem botão) → `POST /falar` como hoje; um som curto de
+  "ouvi" (no PC, pelo `som_windows`) e o LED;
+- o interruptor do HA conferido antes;
+- a palavra **nunca aprova** (D26, D70); o botão continua; **sem janela de réplica** (D86: só a palavra abre
+  cada fala);
+- o log das ativações (hora, desfecho; sem áudio nem texto);
+- medir o tempo da palavra ao 1º som.
 
-**Dívida da V2 (`sessoes.md`, "Como fechou"):** a ponte não volta sozinha (o dono: "tudo bem por enquanto") (uma unidade `systemd --user`, como o painel); o 1º som de verdade não é medido (o
-Windows toca a frase inteira, e o `fala_inicio` marca só o 1º pedaço que chega).
+A meta de ~1 s para a casa (D86) pede, mais adiante, o áudio **em fluxo enquanto o dono fala**: na V3 ou numa V3b,
+decidir com o dono.
 
-**O que reler:** `CLAUDE.md`, `AGENTS.md` (a linha da `casa/` e as armadilhas do Haiku e do WSLg),
-`sessoes.md` (o bloco "Começar", "O roteiro novo" e a V2), `docs/decisoes.md` (D84 a D88),
-`src/lifeos/casa/{cerebro,ponte,aparelhos,fala,som_windows,ouvir}.py`.
+**Perguntas a levar ao dono na abertura da V3:** quanto silêncio encerra a fala (sair das gravações das coletas,
+não inventar); o som de "ouvi" (curto, qual); o que fazer com música alta (o teto); se o áudio em fluxo entra já
+na V3.
 
-**Conferir antes de confiar:** `git status` limpo e o HEAD no remoto, com o CI pelo SHA; `ss -ltn | grep 8765`;
-`bash scripts/painel_servicos.sh estado`; `ls .mutacao.lock` não existe.
+**A placa (regras):**
+- gravar só com o "vai" do dono, um passo por vez (memória `testes-com-o-dono-no-hardware`);
+- `firmware/viking-voz/BRINGUP.md`, "No PC": `pio run -e xiao_s3 -j 4` (sem o `-j`, falta memória) e
+  `env -u ESPTOOL_CFGFILE` em todo `pio`;
+- o servidor da 4000 roda de um `powershell.exe` chamado do WSL (a tarefa do Agendador morre quando a placa
+  reinicia); um cliente por vez; abrir a porta reinicia a placa;
+- o `segredos.h` nunca se lê (sai do `montar_segredos.sh`).
+
+**O que reler, em ordem:**
+1. `CLAUDE.md` e `AGENTS.md`, sobretudo a linha da `casa/` e as armadilhas do Haiku, do WSLg e do `.local`;
+2. este bloco;
+3. `sessoes.md`: o bloco "Começar", "O roteiro novo" (a V2 e o "Como fechou") e a "### H2m3";
+4. `docs/decisoes.md`: D84 a D88, e D70, D71 e D73 (a placa e a palavra);
+5. a skill `software-build` (o plano e as perguntas) e a `esp32-development`;
+6. `firmware/viking-voz/BRINGUP.md` ("No PC") e `src/main.cpp` (a escuta, o botão, o `/falar` e o `/estado`);
+7. `src/lifeos/casa/{servidor,ponte,som_windows}.py`;
+8. as memórias `testes-com-o-dono-no-hardware` e `viking-rumo-casa-e-dia-a-dia`.
+
+**Conferir antes de confiar:**
+- `git status` limpo e HEAD = origin/master (`0155d0a` ou mais novo), com `gh run list --commit <sha>` em
+  `success`;
+- `ss -ltn | grep 8765` (a ponte de pé; se não, subir com o comando acima, que só pede o "vai" se for mexer em
+  algo do dono);
+- `bash scripts/painel_servicos.sh estado`;
+- `ls .mutacao.lock` não existe;
+- `.venv/bin/python -m pytest -q tests/test_casa_v2.py tests/test_casa_som_windows.py` → 67 passed.
 
 **Não pode ser esquecido:**
-- no Haiku 5.5, depois de uma resposta com raciocínio, **o texto de sistema não pode mudar e o começo da conversa
-  não pode ser cortado** (400; medido contra a API). A hora e os estados vão em cada fala, e a conversa
-  recomeça do zero ao passar do teto;
-- o som do WSLg quebra a fala: no WSL, a ponte toca pelo Windows;
-- a ponte nunca grava o texto da fala; o endereço e o token do HA nunca no repo, no log nem na tela; a placa e o
-  laptop só com o "vai" do dono;
-- os aparelhos do dono ainda fora do HA: 2 NEEWER RGB62 (pedem uma ESP32 com o ESPHome), 1 tomada e 4 módulos
-  MINI da NovaDigital (Smart Life: entram pela integração Tuya oficial, já ligada).
+- no Haiku 5.5, o texto de sistema não muda e o começo da conversa nunca se corta (400; `AGENTS.md`);
+- o som do WSLg quebra a fala: no WSL, toca pelo Windows;
+- a saída do `pytest` nunca passa por um `| tail` antes de um `&& git commit` (`docs/erros.md`, classe 5); o CI
+  de **cada** push pelo SHA (o CI não tem o extra `casa`: um teste que monta a ponte do PC tem de usar
+  `VIKING_CASA_CEREBRO=nuvem`);
+- a ponte nunca grava o texto da fala nem o áudio; o endereço e o token do HA nunca no repo, no log nem na tela;
+- nada de `viking chat`, `gmail`, `financas`, `maos`, `backup`, `prova-*`;
+- os aparelhos fora do HA: 2 NEEWER RGB62 (ESP32 com o ESPHome, V4), 1 tomada e 4 módulos MINI NovaDigital (o dono
+  os põe no Smart Life; a Tuya oficial os traz).
 
-**Depende do dono:** o "vai" para a placa na V3; pôr os aparelhos NovaDigital no Smart Life (a Tuya oficial os
-traz sozinha).
+**Depende do dono:** as respostas de produto da V3; o "vai" para cada gravação da placa; estar no estúdio para
+o teste ao vivo.
 
 ## (estacionado em 2026-12-12, D84) RETOMAR AQUI (W2) — 2026-12-04, 16:46Z (pelo `date -u`) — o dono parou: a W2 do C0 ao C5 feita (menos o mudo ao vivo); a prioridade dele agora é a voz rápida e objetiva
 
