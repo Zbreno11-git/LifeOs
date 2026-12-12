@@ -74,8 +74,11 @@ class Fala:
             raise ErroDoSom(f"a fala não saiu ({type(exc).__name__})") from None
 
     def frases(self, frases: Iterable[str]) -> Iterator[bytes]:
-        """O áudio de cada frase, na ordem; a próxima só é pedida quando a anterior terminou."""
+        """O áudio de cada frase, na ordem; a próxima só é pedida quando a anterior terminou. Um
+        `b""` marca o fim de cada frase (o tocador do Windows toca uma frase por arquivo; o `aplay`
+        e o `paplay` o ignoram)."""
         for texto in frases:
             texto = voz._MARCAS.sub("", texto).strip()
             if voz._TEM_O_QUE_DIZER.search(texto):
                 yield from self.frase(texto[: voz.MAX_FRASE])
+                yield b""

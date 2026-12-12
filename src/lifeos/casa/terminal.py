@@ -345,7 +345,7 @@ def _ponte_do_pc(cfg: config.Config, ha: Any, tocar: Any):
     from lifeos import registro
     from lifeos.assistant.turno import VERSAO_DA_API
     from lifeos.calendar import service as agenda
-    from lifeos.casa import aparelhos
+    from lifeos.casa import aparelhos, som_windows
     from lifeos.casa.cerebro import Cerebro
     from lifeos.casa.fala import Fala
     from lifeos.casa.ouvir import Ouvido
@@ -367,6 +367,11 @@ def _ponte_do_pc(cfg: config.Config, ha: Any, tocar: Any):
         api_key=viking.GEMINI_API_KEY,
         http_options=genai.types.HttpOptions(api_version=VERSAO_DA_API),
     )
+    if som_windows.disponivel(som.em_wsl, shutil.which):
+        # no WSL o som do WSLg quebra a fala (medido com o dono em 2026-12-12): sai pelo Windows
+        tocador = som_windows.TocadorDoWindows()
+        tocador.abrir()
+        tocar = tocador.tocar
     return PonteDoPC(Ouvido(), cerebro, Fala(gemini), ha, tocar)
 
 

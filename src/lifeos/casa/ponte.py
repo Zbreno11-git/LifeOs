@@ -170,7 +170,7 @@ class Ponte:
         só na primeira vez desta fala."""
         inicio = self.cronometro()
         for pedaco in pedacos:
-            if nome not in self.tempos:
+            if nome not in self.tempos and pedaco:
                 self.tempos[nome] = round((self.cronometro() - inicio) * 1000)
             yield pedaco
 
