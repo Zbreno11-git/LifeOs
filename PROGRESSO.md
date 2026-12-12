@@ -26,7 +26,7 @@ nenhuma (`.mutacao.lock` ausente) · execuções em background: nenhuma.
 | C1 (`/acordou` na ponte, `casa/palavra.py`, 44 testes em `tests/test_casa_v3.py`, 12 mutações "casa:" mortas) | ✅ `8c993de` |
 | C2 (o firmware, só compilar: RAM 27,0%, flash 41,0%; os números em `sessoes.md`) | ✅ `6a07ff9`; **não gravado** |
 | T1a (`src/lifeos/tasker/`: `contrato.py`, `sessao.py`, `ferramentas.py`; 54 testes em `tests/test_tasker.py` e `tests/test_tasker_real.py`) | ✅ `966d3d9` |
-| **C3 ⏸→▶ gravar a placa** | ⬜ **a próxima**: o dono deu o "vai" em 2026-12-12 ~18:25Z |
+| C3 (gravar a placa, com o dono na bancada) | ✅ gravada às 18:54Z (abaixo); conserto do fim da fala no firmware |
 | T1b (as 12 no cérebro, a sessão aberta na partida da ponte) | ⬜ depois do C3 (ou enquanto a placa espera o dono) |
 | T1c (o painel lê o Hoje do Tasker) · T1d (ponta a ponta: já coberta em boa parte pelo `test_tasker_real.py`) | ⬜ |
 | C4 (revisão, mutações "casa:" e "tasker:", docs, `AGENTS.md`) · C5 ⏸ (ao vivo) | ⬜ |
@@ -76,6 +76,18 @@ nenhuma (`.mutacao.lock` ausente) · execuções em background: nenhuma.
 - abrir + `hoje`: 1,07 a 1,77 s (10 de 10); fechar: ~0,16 s;
 - com pouca memória no WSL (o VS Code antigo ficou de pé depois de reiniciar a janela: ~550 MB), o interop caiu
   inteiro e a suíte levou 33 min; o dono reiniciou o WSL, e a ponte subiu de novo pelo `nohup`.
+
+**Medido no C3 (2026-12-12, com o dono na bancada; o servidor da 4000 ficou de pé, por um `powershell.exe`):**
+- boot antes: a V2, `ponte: saude -> ok`, escuta com o modelo `e3b2b546`; gravar levou 143 s (4 × "Hash of data verified");
+- 1º teste (18:47Z): a palavra disparou duas vezes (0,984 e 0,992). Na 1ª, **a gravação fechou antes do bipe**: o
+  1º aviso levou 3,48 s (o TLS frio da placa, ~2,3 s, mais o bipe frio da ponte, 1,2 s), um som de 544 ms logo depois
+  da palavra contou como fala, e 800 ms de silêncio fecharam; o dono falou depois do bipe, para nada. Na 2ª, ok
+  (aviso 914 ms, gravação 5,02 s, total 5,7 s);
+- o conserto: o silêncio e o "ninguém falou" só contam depois que o aviso volta `ouvindo` (a ponte responde depois
+  de tocar o bipe); gravado às 18:54Z (89 s);
+- 2º teste (18:55Z): esperou o bipe e uma pausa → gravação 3,81 s, total 5,28 s; falou direto → 2,02 s, total
+  4,95 s (ouvir 912, pensar 621, começar a falar 1.351 ms). As duas entendidas (o dono). Heap 210.620 estável;
+- para o C4: o 1º bipe depois de ligar é lento (o TLS frio da placa e o 1º bipe da ponte).
 
 **Dívida:** `tests/test_motor.py::test_fumaca_dos_vencidos_so_conta` falhou 1 vez numa suíte inteira e passou
 sozinho e na suíte seguinte (cria com `datetime.now()` e conta logo depois: corrida de relógio, de antes da V3).

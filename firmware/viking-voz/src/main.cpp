@@ -767,7 +767,8 @@ const char *nomeDoFim(Fim f) {
 // Grava a fala que a palavra abriu: a pré-gravação, depois bloco a bloco até o silêncio depois da
 // fala, ninguém falar, o teto, ou a ponte responder que não (desligado, ocupado, erro). A fala só
 // "começa" com `falaMs` de som acima do limiar (o bipe sozinho não chega lá); a pré-gravação (a
-// própria palavra) não conta. Devolve as amostras.
+// própria palavra) não conta, e o silêncio e o "ninguém falou" só contam depois do bipe. Devolve
+// as amostras.
 uint32_t gravarPalavra(float limiar, Fim &fim) {
   uint32_t n = 0;
   for (int i = 0; i < preCheios; i++) {  // do mais velho ao mais novo
@@ -778,6 +779,11 @@ uint32_t gravarPalavra(float limiar, Fim &fim) {
   uint32_t somMs = 0, silencioMs = 0, desdeMs = 0, saturadas = 0;
   int curtas = 0;
   bool falando = false;
+  // O dono espera o bipe para falar: o silêncio que encerra e o "ninguém falou" só contam depois
+  // que o aviso voltou `ouvindo` (a ponte responde depois de tocar o bipe). Medido no C3
+  // (2026-12-12): o 1º aviso levou 3,5 s, e um som de 0,5 s logo depois da palavra mais 800 ms de
+  // silêncio fecharam a gravação antes do bipe; o pedido, dito depois dele, se perdeu.
+  bool bipeTocou = false;
   fim = Fim::Teto;
   while (n + BLOCO <= MAX_PALAVRA_AMOSTRAS) {
     size_t lidos = i2s.readBytes((char *)bloco, sizeof(bloco));
@@ -793,12 +799,18 @@ uint32_t gravarPalavra(float limiar, Fim &fim) {
     converter(bloco, BLOCO, gravacao + n, saturadas);
     float rms = rmsDe(gravacao + n, BLOCO);
     n += BLOCO;
+    int aviso = avisoEstado;
+    if (!bipeTocou && aviso == AvisoOuvindo) {
+      bipeTocou = true;
+      desdeMs = 0;  // o "ninguém falou" conta do bipe
+      silencioMs = 0;
+    }
     desdeMs += BLOCO_MS;
     if (rms > limiar) {
       somMs += BLOCO_MS;
       silencioMs = 0;
       if (somMs >= fimDaFala.falaMs) falando = true;
-    } else if (falando) {
+    } else if (falando && bipeTocou) {
       silencioMs += BLOCO_MS;
     }
     if (falando && silencioMs >= fimDaFala.silencioMs) {
@@ -809,7 +821,6 @@ uint32_t gravarPalavra(float limiar, Fim &fim) {
       fim = Fim::Ninguem;
       break;
     }
-    int aviso = avisoEstado;
     if (aviso != AvisoEsperando && aviso != AvisoOuvindo) {
       fim = Fim::Aviso;
       break;
