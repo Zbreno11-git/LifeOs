@@ -135,9 +135,38 @@ A 1ª entrega que o dono pediu é V1 + V2 + V3. Cada sessão abre com o plano de
   já chamando a ferramenta, 2,15 s; o Whisper local no PC (`faster-whisper`, CPU, int8) 0,35 s no `base`
   (errou 2 de 4) e 1,2 s no `small` (acertou 4 de 4). Os WAVs de teste são o TTS reamostrado, não a voz
   do dono.
+- **A escolha do dono (D88):** o Haiku 5.5 como cérebro; ouvir pelo Whisper local agora, e em fluxo na V3.
 - **Conta para a casa, sem a nuvem no meio:** ouvir ~1,2 s (local) + o modelo ~0,5 s + o HA ~0,1 s → ~1,8 s;
   a meta de 1 s pede ouvir **enquanto** o dono fala (o áudio em fluxo da placa, na V3).
 
+
+### V2 — o cérebro no PC e a casa visível (aberta em 2026-12-12; D85, D88)
+
+A ponte da 8765 deixa de mandar a fala à nuvem: ouve no PC, pensa no Haiku, age no HA e fala pelo TTS do
+Gemini em fluxo. A nuvem segue com os lembretes e a memória; o caminho antigo fica no código, atrás de uma
+chave da configuração da ponte, até o C6 provar o novo.
+
+**Decisões técnicas do agente (declaradas):**
+- **Sem o agente de conversa do HA no caminho.** Ele casava só a frase exata e custava uma ida a mais; o atalho
+  local ("liga"/"desliga"/"acende"/"apaga" + o nome de um aparelho da lista) cobre o óbvio, e o resto vai ao
+  Haiku. O interruptor `input_boolean.viking_voz` continua sendo conferido antes de tudo.
+- **A lista fechada mora na pasta da ponte** (`~/.config/viking-casa/`, 700/600): o id do HA, o nome falado, o
+  cômodo e o "confirmar antes". O modelo só alcança o que está nela; a escrita no HA mora num lugar só da
+  ponte, com uma régua que lê o código, e cada ação passa pelo registro de ações (origem "voz").
+- **A agenda só lida** (`calendar/service` sem login, como o painel); os lembretes e a memória entram depois
+  (pedem uma rota nova no motor e um deploy).
+- **O gasto do Haiku tem teto local** (por dia, no PC): o teto da nuvem não vê essas chamadas.
+- **Dependências novas só no extra `casa`:** `anthropic`, e `faster-whisper` só no Linux (o lock ainda serve o
+  Mac Intel).
+
+| C | Faz | ✅ Checkpoint |
+|---|---|---|
+| C1 | a casa visível: a lista na configuração da ponte, os estados (só os da lista) e `agir` (ligar, desligar, brilho; nunca o interruptor da voz), pelo registro | testes com o HA de dublê; uma régua: só esse módulo chama `/api/services` em `casa/`; mutações "casa:" mortas |
+| C2 | ouvir no PC: o Whisper carregado uma vez na partida, o WAV como array | o teste com um modelo de dublê; o tempo medido num WAV real |
+| C3 | o cérebro: o turno do Haiku com as ferramentas da casa e da agenda, o texto em fluxo cortado em frases, o atalho local, a conversa de 5 min, o teto do dia | testes com um cliente de dublê: a ferramenta certa, a lista fechada, o atalho sem modelo, o teto que recusa |
+| C4 | falar em fluxo e a ponte nova: a 1ª frase vai ao TTS enquanto o modelo segue; os tempos por etapa | a ordem das frases; o 1º áudio antes do fim do modelo; os tempos no log |
+| C5 | o "confirmar antes", a revisão em duas passadas, os portões, os docs | suíte, `ruff`, `mypy`, `gitleaks`, `uv lock --check`, CI pelo SHA |
+| C6 | ao vivo com o dono, pelo botão: "liga as luzes de natal", "ficou alguma coisa ligada?", "o que eu tenho amanhã?" | os tempos de cada fala no log, dentro da conta da V1 |
 
 **Decisões técnicas do agente (declaradas):** "congelar" é o cérebro novo nascer com uma lista curta de
 ferramentas (a casa, a agenda, os lembretes, a busca, a hora, a memória); os chats antigos e as réguas que
