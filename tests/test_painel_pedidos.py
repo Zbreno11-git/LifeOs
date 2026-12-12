@@ -62,7 +62,7 @@ def _fonte(**kw):
     padrao = {
         "fuso": FUSO,
         "eventos_do_dia": lambda dia: [],
-        "pendentes": list,
+        "hoje": None,
         "carregar": _sem_config,
         "http": None,
         "pedidos_abertos": real.pedidos_do_mcp,
@@ -244,7 +244,7 @@ def reais(pedidos, monkeypatch):
     from lifeos.painel import acoes
 
     monkeypatch.setattr(calendario_service, "get_calendar_service_sem_login", lambda: object())
-    return acoes.de_verdade()
+    return acoes.de_verdade(None)
 
 
 def _abertos_agora():
@@ -333,7 +333,7 @@ def test_um_tipo_novo_do_mcp_nao_cai_no_reagendar(acao):
     feitas = acoes.Reais(
         carregar=_sem_config,
         http=None,
-        concluir_na_nuvem=lambda i: pytest.fail("concluiu"),
+        tasker=SimpleNamespace(executar=lambda *a: pytest.fail("concluiu")),
         registrar=lambda *a: pytest.fail("registrou"),
         pedidos_abertos=lambda: [novo],
         agenda_pronta=lambda: True,
@@ -380,7 +380,7 @@ def test_um_id_fora_do_formato_e_recusado_antes_de_ler_os_pedidos(acao, ident):
     feitas = acoes.Reais(
         carregar=_sem_config,
         http=None,
-        concluir_na_nuvem=lambda i: pytest.fail("concluiu"),
+        tasker=SimpleNamespace(executar=lambda *a: pytest.fail("concluiu")),
         registrar=lambda *a: pytest.fail("registrou"),
         pedidos_abertos=lambda: pytest.fail("leu os pedidos com um id estranho"),
     )

@@ -112,26 +112,29 @@ def test_agenda_detalhe_lista_tudo_no_fuso_do_dono():
 @pytest.mark.parametrize(
     ("lembretes", "linha", "apoio", "alerta"),
     [
-        ([], "0 hoje · 0 tarefas", "nada vence hoje", False),
-        ([Lembrete("Filtro", None)], "0 hoje · 1 tarefa", "nada vence hoje", False),
+        ([], "0 hoje · 0 nos próximos 7 dias", "nada vence hoje", False),
         (
-            [Lembrete("Pilhas", em(3)), Lembrete("Contas", em(1)), Lembrete("Filtro", None)],
-            "2 hoje · 1 tarefa",
-            "o próximo vence às 15:26",
+            [Lembrete("Casaco", "proximos_7_dias"), Lembrete("Manual", "este_mes")],
+            "0 hoje · 1 nos próximos 7 dias",
+            "nada vence hoje",
             False,
         ),
-        # amanhã não é hoje
-        ([Lembrete("Casaco", em(24))], "0 hoje · 0 tarefas", "nada vence hoje", False),
+        (
+            [Lembrete("Contas", "hoje"), Lembrete("Filtro", "hoje_sem_hora")],
+            "2 hoje · 0 nos próximos 7 dias",
+            "o próximo: Contas",
+            False,
+        ),
         # atrasado aparece alto, e não conta como "hoje"
         (
-            [Lembrete("Condomínio", em(-1)), Lembrete("Pilhas", em(3))],
-            "1 hoje · 0 tarefas",
+            [Lembrete("Condomínio", "atrasado"), Lembrete("Pilhas", "hoje")],
+            "1 hoje · 0 nos próximos 7 dias",
             "1 atrasado",
             True,
         ),
         (
-            [Lembrete("A", em(-1)), Lembrete("B", em(-30))],
-            "0 hoje · 0 tarefas",
+            [Lembrete("A", "atrasado"), Lembrete("B", "atrasado")],
+            "0 hoje · 0 nos próximos 7 dias",
             "2 atrasados",
             True,
         ),
@@ -142,19 +145,19 @@ def test_lembretes(lembretes, linha, apoio, alerta):
     assert (r.linha, r.apoio, r.alerta) == (linha, apoio, alerta)
 
 
-def test_lembretes_detalhe_atrasados_primeiro_e_tarefas_no_fim():
+def test_lembretes_detalhe_na_ordem_do_tasker_com_o_que_ele_escreveu():
     lembretes = [
-        Lembrete("Filtro", None),
-        Lembrete("Casaco", em(48)),
-        Lembrete("Pilhas", em(3)),
-        Lembrete("Condomínio", em(-1)),
+        Lembrete("Condomínio", "atrasado", "ontem 9h · Rotina", id="a"),
+        Lembrete("Pilhas", "hoje", "hoje 18h · Rotina", id="b"),
+        Lembrete("Filtro", "hoje_sem_hora", "hoje · Rotina"),
+        Lembrete("Casaco", "proximos_7_dias", "seg 14/12 10h · Rotina"),
     ]
     r = resumo(estado.resumir(leitura(lembretes=lembretes), AGORA), "lembretes")
-    assert [(i.texto, i.apoio, i.alerta) for i in r.itens] == [
-        ("Condomínio", "atrasado, era hoje às 13:26", True),
-        ("Pilhas", "hoje às 17:26", False),
-        ("Casaco", "4/12 às 14:26", False),
-        ("Filtro", "tarefa", False),
+    assert [(i.texto, i.apoio, i.alerta, i.id) for i in r.itens] == [
+        ("Condomínio", "atrasado · ontem 9h · Rotina", True, "a"),
+        ("Pilhas", "hoje 18h · Rotina", False, "b"),
+        ("Filtro", "hoje · Rotina", False, ""),
+        ("Casaco", "seg 14/12 10h · Rotina", False, ""),
     ]
 
 
@@ -285,7 +288,7 @@ def test_demo_monta_um_dia_plausivel_em_volta_de_agora():
     linhas = {r.chave: (r.linha, r.apoio, r.alerta) for r in painel.resumos}
     assert linhas == {
         "agenda": ("16:30 Dentista", "daqui a 2 h 04", False),
-        "lembretes": ("1 hoje · 2 tarefas", "1 atrasado", True),
+        "lembretes": ("2 hoje · 1 nos próximos 7 dias", "1 atrasado", True),
         "casa": ("2 aparelhos ligados", "1 sem resposta", True),
         "aparelho": ("Estúdio ligado", "Wi-Fi ok", False),
     }

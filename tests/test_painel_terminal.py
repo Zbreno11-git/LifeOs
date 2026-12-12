@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import stat
 from datetime import date
+from types import SimpleNamespace
 
 import pytest
 
@@ -222,7 +223,7 @@ class Fonte:
         return self._ou("agenda", [Compromisso("Consulta SECRETA", None)])  # type: ignore[arg-type]
 
     def lembretes(self):
-        return self._ou("lembretes", [Lembrete("Tarefa SECRETA", None)] * 2)
+        return self._ou("lembretes", [Lembrete("Tarefa SECRETA", "hoje")] * 2)
 
     def casa(self):
         return self._ou("casa", [Dispositivo("Luz SECRETA", True)])
@@ -289,8 +290,16 @@ def test_sem_opcao_o_comando_serve_a_fonte_de_verdade_com_cache_e_sem_a_etiqueta
     monkeypatch.setattr(
         servidor, "servir", lambda fonte, relogio, **kw: visto.update(fonte=fonte, **kw)
     )
+    from lifeos.painel import real
+
+    fechadas = []
+    # a do Tasker: uma só, dividida entre a leitura e o concluir (T1c), e fechada no fim
+    sessao = SimpleNamespace(fechar=lambda: None)
+    monkeypatch.setattr(real, "sessao_do_tasker", lambda: sessao)
+    monkeypatch.setattr("atexit.register", fechadas.append)
     assert _viking(monkeypatch, "--porta", "8799") == 0
-    assert isinstance(visto["fonte"], ComCache) and isinstance(visto["fonte"]._fonte._fonte, Real)
+    assert isinstance(visto["fonte"], ComCache) and isinstance(visto["fonte"]._fonte, Real)
+    assert visto["acoes"]._tasker.sessao is sessao and fechadas == [sessao.fechar]
     assert (visto["demo"], visto["porta"]) == (False, 8799)
 
 
@@ -302,7 +311,8 @@ def test_com_demo_o_comando_nao_monta_a_fonte_de_verdade(monkeypatch):
     monkeypatch.setattr(
         servidor, "servir", lambda fonte, relogio, **kw: visto.update(fonte=fonte, **kw)
     )
-    monkeypatch.setattr(real, "de_verdade", lambda fuso: pytest.fail("o --demo tocou no real"))
+    monkeypatch.setattr(real, "de_verdade", lambda *a: pytest.fail("o --demo tocou no real"))
+    monkeypatch.setattr(real, "sessao_do_tasker", lambda: pytest.fail("o --demo abriu o Tasker"))
     assert _viking(monkeypatch, "--demo") == 0
     assert isinstance(visto["fonte"], Demo) and visto["demo"] is True
 
@@ -322,17 +332,18 @@ def test_preparar_fora_de_um_terminal_interativo_recusa_antes_de_perguntar(monke
 
 
 def test_conferir_num_pc_sem_segredo_diz_as_quatro_fora_e_sai_com_1(monkeypatch, capsys, tmp_path):
-    """O comando inteiro, com a fonte de verdade montada: sem token da agenda, sem a nuvem no
-    `.env` e sem a pasta do painel, cada fonte diz o seu motivo e nenhuma rede é tocada."""
+    """O comando inteiro, com a fonte de verdade montada: sem token da agenda, sem o Tasker e sem a
+    pasta do painel, cada fonte diz o seu motivo e nenhuma rede é tocada."""
     from lifeos.calendar import service
+    from lifeos.painel import real
 
     monkeypatch.setenv("VIKING_PAINEL_PASTA", str(tmp_path / "sem-pasta"))
-    monkeypatch.setattr("lifeos.config.NUVEM_URL", "")
+    monkeypatch.setattr(real, "sessao_do_tasker", lambda: None)
     monkeypatch.setattr(service, "get_calendar_service_sem_login", lambda: None)
     assert _viking(monkeypatch, "--conferir") == 1
     assert capsys.readouterr().out.splitlines() == [
         "agenda: FORA (falta o login da agenda neste PC)",
-        "lembretes: FORA (falta configurar a nuvem neste PC)",
+        "lembretes: FORA (o Tasker não está neste computador)",
         "casa: FORA (falta configurar: viking painel --preparar)",
         "aparelho: FORA (falta configurar: viking painel --preparar)",
         "pedidos: ok (0 esperando aprovação)",  # o viking.db do teste, sem pedido

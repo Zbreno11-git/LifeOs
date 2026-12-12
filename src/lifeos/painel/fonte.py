@@ -2,7 +2,7 @@
 
 Uma `Fonte` responde seis perguntas: a agenda do dia, os lembretes abertos, os aparelhos da casa, o
 aparelho do estúdio, o estado da voz e, desde a D83, os pedidos de aprovação que esperam o dono. Há duas: a de demonstração (`demo.py`, a P1) e a de verdade
-(`real.py`, a P2: a nuvem, a agenda, o HA e a ponte), atrás deste mesmo `Protocol`.
+(`real.py`, a P2: a agenda, o HA e a ponte; os lembretes, desde a T1c, do Tasker), atrás deste mesmo `Protocol`.
 
 Uma fonte que não consegue responder levanta `FonteFora` com um motivo curto para o dono; o painel
 mostra a seção como "fora do ar", alto, e nunca como uma lista vazia (`estado.ler`).
@@ -33,11 +33,18 @@ class Compromisso:
     dia_inteiro: bool = False
 
 
+# As seções do Hoje do Tasker, na ordem dele (T1c, D90; `lifeos.tasker.hoje.SECOES`).
+SECOES_DO_HOJE = ("atrasado", "hoje", "hoje_sem_hora", "proximos_7_dias", "este_mes")
+
+
 @dataclass(frozen=True)
 class Lembrete:
+    """Um item do Hoje do Tasker (desde a T1c, D90; antes, um lembrete do motor com prazo)."""
+
     titulo: str
-    prazo: datetime | None  # com fuso; None é uma tarefa (D77: tarefa = lembrete sem prazo)
-    id: str = ""  # o id do lembrete, para o botão de concluir (D81); vazio: sem botão
+    secao: str  # uma de SECOES_DO_HOJE
+    quando: str = ""  # como o Tasker escreveu ("hoje 23h · Rotina")
+    id: str = ""  # o id do cartão, para o botão de concluir (D81); vazio: sem botão
 
 
 @dataclass(frozen=True)

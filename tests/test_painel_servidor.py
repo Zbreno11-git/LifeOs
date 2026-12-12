@@ -51,7 +51,7 @@ class Maliciosa(Demo):
         return [Compromisso(INJECAO, AGORA.replace(hour=16))]
 
     def lembretes(self):
-        return [Lembrete(INJECAO, None)]
+        return [Lembrete(INJECAO, "hoje")]
 
     def casa(self):
         return [Dispositivo(INJECAO, True)]
@@ -213,7 +213,7 @@ def test_demo_avisa_que_os_dados_sao_de_demonstracao():
 def test_a_pagina_mostra_o_dia_da_demonstracao():
     html = cliente().get("/").text
     assert "16:30 Dentista" in html
-    assert "1 hoje · 2 tarefas" in html
+    assert "2 hoje · 1 nos próximos 7 dias" in html
     assert 'data-chave="casa" data-alerta' in html
     assert (
         '<button type="button" class="switch" role="switch" data-estado="ligado" '

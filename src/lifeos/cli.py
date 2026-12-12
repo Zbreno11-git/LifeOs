@@ -603,7 +603,9 @@ def _painel(args) -> int:
     if args.conferir:
         from lifeos.painel import terminal
 
-        return terminal.conferir(real.de_verdade(config.TIMEZONE), relogio().date(), print)
+        return terminal.conferir(
+            real.de_verdade(config.TIMEZONE, real.sessao_do_tasker()), relogio().date(), print
+        )
 
     from lifeos.painel import servidor
 
@@ -613,12 +615,16 @@ def _painel(args) -> int:
         demonstracao = Demo(relogio)
         servidor.servir(demonstracao, relogio, demo=True, porta=args.porta, acoes=demonstracao)
         return 0
+    import atexit
+
     from lifeos.painel import acoes
     from lifeos.painel.cache import ComCache
 
-    de_verdade = acoes.de_verdade()
-    lida = acoes.ComLimpeza(real.de_verdade(config.TIMEZONE), de_verdade, relogio)
-    fonte = ComCache(lida, real.voz_de)
+    sessao = real.sessao_do_tasker()  # uma só: a leitura do Hoje e o concluir (T1c, D90)
+    if sessao is not None:
+        atexit.register(sessao.fechar)
+    de_verdade = acoes.de_verdade(sessao)
+    fonte = ComCache(real.de_verdade(config.TIMEZONE, sessao), real.voz_de)
     servidor.servir(fonte, relogio, demo=False, porta=args.porta, acoes=de_verdade)
     return 0
 

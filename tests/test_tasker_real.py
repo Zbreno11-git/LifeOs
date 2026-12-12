@@ -207,3 +207,30 @@ def test_cartao_do_quadro_e_do_dono(tasker: Tasker, quadro: str):
     r = tasker.executar("concluir_lembrete", {"cartao_id": quadro})
     assert "erro" in r and "projeto" in r["erro"]
     assert "Entregar MVP" in _ok(tasker.executar("buscar_no_tasker", {"texto": "entregar"}))
+
+
+def test_o_painel_le_o_hoje_de_verdade_e_conclui_pelo_tasker(
+    tasker: Tasker, sessao: Sessao, quadro
+):
+    """T1c: o leitor do painel contra a saída real do `hoje` (a forma não é a que eu imaginei), e o
+    concluir do painel pela mesma sessão. O cartão do quadro é do dono: a recusa vem do Tasker."""
+    from zoneinfo import ZoneInfo
+
+    from lifeos.painel import acoes, real
+    from lifeos.painel.acoes import AcaoRecusada
+
+    criado = _ok(tasker.executar("criar_lembrete", {"titulo": "Comprar pão", "quando": "hoje 23h"}))
+    cartao = _id(criado)
+    lidos = real.de_verdade(ZoneInfo("America/Sao_Paulo"), sessao).lembretes()
+    meu = next(lem for lem in lidos if lem.id == cartao)
+    assert (meu.titulo, meu.secao) == ("Comprar pão", "hoje")
+    assert meu.quando.startswith("hoje 23h")
+    assert any(lem.id == quadro and lem.titulo == "Entregar MVP" for lem in lidos)
+    painel = acoes.de_verdade(sessao)
+    painel.concluir(cartao)
+    assert cartao not in {lem.id for lem in real.de_verdade(ZoneInfo("UTC"), sessao).lembretes()}
+    concluiu = registro.recentes(limite=1)[0]
+    assert (concluiu.operacao, concluiu.origem) == ("tasker.concluir_lembrete", "painel")
+    with pytest.raises(AcaoRecusada) as erro:
+        painel.concluir(quadro)
+    assert "projeto" in str(erro.value)

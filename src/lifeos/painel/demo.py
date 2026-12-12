@@ -26,12 +26,13 @@ from lifeos.painel.fonte import (
 )
 
 PASSO_DA_VOZ_S = 8.0
+# Como o Hoje do Tasker (T1c, D90): o título, a seção e o resto da linha dele.
 _LEMBRETES = {
-    "demo-1": "Pagar o condomínio",
-    "demo-2": "Comprar pilhas",
-    "demo-3": "Levar o casaco à costureira",
-    "demo-4": "Trocar o filtro da água",
-    "demo-5": "Ler o manual da Scarlett",
+    "demo-1": ("Pagar o condomínio", "atrasado", "ontem 9h · Rotina"),
+    "demo-2": ("Comprar pilhas", "hoje", "hoje 18h · Rotina"),
+    "demo-4": ("Trocar o filtro da água", "hoje_sem_hora", "hoje · Rotina"),
+    "demo-3": ("Levar o casaco à costureira", "proximos_7_dias", "seg 14/12 10h · Rotina"),
+    "demo-5": ("Ler o manual da Scarlett", "este_mes", "dia 28 · Rotina"),
 }
 _NOMES = {
     "light.natal": "Luzes de Natal",
@@ -104,16 +105,9 @@ class Demo:
         ]
 
     def lembretes(self) -> list[Lembrete]:
-        agora = self._relogio()
-        hora = agora.replace(minute=0, second=0, microsecond=0)
-        prazos = {
-            "demo-1": hora - timedelta(hours=1),
-            "demo-2": hora + timedelta(hours=5),
-            "demo-3": hora + timedelta(days=2),
-        }
         return [
-            Lembrete(titulo, prazos.get(ident), id=ident)
-            for ident, titulo in _LEMBRETES.items()
+            Lembrete(titulo, secao, quando, id=ident)
+            for ident, (titulo, secao, quando) in _LEMBRETES.items()
             if ident not in self._concluidos
         ]
 

@@ -4517,7 +4517,7 @@ MUTACOES = [
         "src/lifeos/painel/real.py",
         "        eventos_do_dia=lambda dia: agenda.por_data(dia, sem_login=True),\n",
         "        eventos_do_dia=lambda dia: agenda.por_data(dia),\n",
-        "tests/test_painel_real.py::test_de_verdade_liga_a_agenda_sem_login_e_o_get_dos_lembretes",
+        "tests/test_painel_real.py::test_de_verdade_liga_a_agenda_sem_login_e_o_hoje_do_tasker",
     ),
     Mutacao(
         "painel: o por_data sem login abre o login mesmo assim",
@@ -4534,10 +4534,10 @@ MUTACOES = [
         "tests/test_painel_real.py::test_agenda_fora_tem_motivo_fixo_e_o_erro_cru_nao_vaza",
     ),
     Mutacao(
-        "painel: o log dos lembretes fora leva o erro cru",
+        "painel: o log do Hoje do Tasker fora leva o erro cru",
         "src/lifeos/painel/real.py",
-        '            log.error("painel: os lembretes falharam: %s", type(exc).__name__)\n',
-        '            log.error("painel: os lembretes falharam: %s", exc)\n',
+        '            log.error("painel: o Hoje do Tasker falhou: %s", type(exc).__name__)\n',
+        '            log.error("painel: o Hoje do Tasker falhou: %s", exc)\n',
         "tests/test_painel_real.py::test_lembretes_fora_tem_motivo_fixo_e_o_erro_cru_nao_vaza",
     ),
     Mutacao(
@@ -4595,21 +4595,7 @@ MUTACOES = [
         "src/lifeos/painel/acoes.py",
         "if not isinstance(ident, str) or not _UUID.fullmatch(ident):",
         "if not isinstance(ident, str):",
-        "tests/test_painel_acoes.py::test_concluir_com_id_que_nao_e_uuid_nao_chega_a_nuvem",
-    ),
-    Mutacao(
-        "painel: a limpeza conclui qualquer atrasado",
-        "src/lifeos/painel/acoes.py",
-        "corte = self._relogio() - timedelta(days=DIAS_DA_LIMPEZA)",
-        "corte = self._relogio()",
-        "tests/test_painel_acoes.py::test_a_limpeza_conclui_so_o_atrasado_ha_mais_de_7_dias_e_nunca_uma_tarefa",
-    ),
-    Mutacao(
-        "painel: a limpeza tira da lista o que não concluiu",
-        "src/lifeos/painel/acoes.py",
-        "                    continue  # segue na lista",
-        "                    pass  # segue na lista",
-        "tests/test_painel_acoes.py::test_a_limpeza_que_falha_deixa_o_lembrete_na_lista_e_o_ja_fechado_sai",
+        "tests/test_painel_acoes.py::test_concluir_com_id_que_nao_e_uuid_nao_chega_ao_tasker",
     ),
     Mutacao(
         "painel: a ação não confere a Origin",

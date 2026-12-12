@@ -1,19 +1,19 @@
-"""O que o painel faz (D81, a 1ª parte da P4): ligar e desligar um aparelho da lista, concluir um
-lembrete, e a limpeza dos atrasados há mais de 7 dias.
+"""O que o painel faz (D81, a 1ª parte da P4): ligar e desligar um aparelho da lista, e concluir um
+lembrete (desde a T1c, D90, pelo Tasker; a limpeza automática dos atrasados saiu).
 
 As réguas:
 - o HA só recebe um `POST` de serviço para um id **da lista fechada** (nunca o interruptor da voz),
   conferido antes da rede, sem seguir redirecionamento, e o erro cru nunca vaza;
 - as rotas de ação recusam, antes de tudo, um pedido que não veio da página deste painel (a
   `Origin`, o JSON, a ficha do processo), e um `Host` de fora;
-- a limpeza nunca conclui uma tarefa nem um atrasado de menos de 7 dias, e o que falha continua.
+- concluir só chega ao Tasker com um UUID, e a recusa dele aparece como ele a escreveu.
 """
 
 from __future__ import annotations
 
 import logging
 from contextlib import contextmanager
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -21,7 +21,7 @@ import pytest
 from starlette.testclient import TestClient
 
 from lifeos.painel import acoes, config, servidor
-from lifeos.painel.acoes import AcaoRecusada, ComLimpeza, Reais
+from lifeos.painel.acoes import AcaoRecusada, Reais
 from lifeos.painel.cache import ComCache
 from lifeos.painel.demo import Demo
 from lifeos.painel.fonte import Lembrete
@@ -81,16 +81,23 @@ class Registro:
         linha[2] = "feita"
 
 
-def reais(http=None, *, nuvem=None, carregar=cfg, registro=None) -> Reais:
-    def concluir_na_nuvem(ident):
-        if isinstance(nuvem, Exception):
-            raise nuvem
-        return nuvem(ident) if nuvem else object()
+class TaskerFalso:
+    """A fachada `lifeos.tasker.ferramentas.Tasker`: anota a chamada e devolve o resultado dado."""
 
+    def __init__(self, resultado=None):
+        self.chamadas = []
+        self.resultado = resultado or {"ok": True, "dados": "Concluído."}
+
+    def executar(self, nome, argumentos):
+        self.chamadas.append((nome, argumentos))
+        return self.resultado
+
+
+def reais(http=None, *, tasker=None, carregar=cfg, registro=None) -> Reais:
     return Reais(
         carregar=carregar,
         http=http or Http(),
-        concluir_na_nuvem=concluir_na_nuvem,
+        tasker=tasker or TaskerFalso(),
         registrar=registro or Registro(),
     )
 
@@ -170,48 +177,43 @@ def test_acionar_sem_a_pasta_do_painel_diz_o_comando(falha):
 # --- concluir --------------------------------------------------------------------------------------
 
 
-def test_concluir_chama_a_nuvem_com_o_id():
-    visto = []
-    reais(nuvem=lambda ident: visto.append(ident) or object()).concluir(UUID)
-    assert visto == [UUID]
+def test_concluir_chama_o_tasker_com_o_id():
+    tasker = TaskerFalso()
+    reais(tasker=tasker).concluir(UUID)
+    assert tasker.chamadas == [("concluir_lembrete", {"cartao_id": UUID})]
 
 
 @pytest.mark.parametrize("ident", ["", "1", "demo-1", UUID + "0", UUID.upper(), f"{UUID}/x", None])
-def test_concluir_com_id_que_nao_e_uuid_nao_chega_a_nuvem(ident):
-    visto = []
+def test_concluir_com_id_que_nao_e_uuid_nao_chega_ao_tasker(ident):
+    tasker = TaskerFalso()
     with pytest.raises(AcaoRecusada, match=acoes.LEMBRETE_ESTRANHO):
-        reais(nuvem=lambda i: visto.append(i)).concluir(ident)
-    assert visto == []
+        reais(tasker=tasker).concluir(ident)
+    assert tasker.chamadas == []
 
 
-def test_concluir_com_a_nuvem_fora_ou_o_lembrete_ja_fechado(caplog):
-    falha = RuntimeError("a nuvem respondeu HTTP 500: projeto-secreto-123")
-    with caplog.at_level(logging.DEBUG), pytest.raises(AcaoRecusada) as erro:
-        reais(nuvem=falha).concluir(UUID)
-    assert str(erro.value) == acoes.NUVEM_FORA and "projeto-secreto-123" not in caplog.text
-    with pytest.raises(AcaoRecusada, match=acoes.LEMBRETE_JA_FECHADO):
-        reais(nuvem=lambda ident: None).concluir(UUID)
+def test_a_recusa_do_tasker_aparece_como_ele_a_escreveu():
+    recusa = "'Entregar MVP' é um cartão do projeto Awen; quem mexe nele é o dono."
+    with pytest.raises(AcaoRecusada) as erro:
+        reais(tasker=TaskerFalso({"erro": recusa})).concluir(UUID)
+    assert str(erro.value) == recusa and not erro.value.incerta
 
 
-# --- a limpeza -------------------------------------------------------------------------------------
-
-
-class Abertos(Demo):
-    def __init__(self, lembretes):
-        super().__init__(lambda: AGORA)
-        self._abertos = lembretes
-
-    def lembretes(self):
-        return list(self._abertos)
+def test_o_tasker_que_caiu_no_meio_e_incerto():
+    caiu = {"erro": "o Tasker não respondeu", "incerta": True, "diga": "x"}
+    with pytest.raises(AcaoRecusada) as erro:
+        reais(tasker=TaskerFalso(caiu)).concluir(UUID)
+    assert str(erro.value) == acoes.TASKER_INCERTO and erro.value.incerta
 
 
 class Anota:
+    """Um `Acoes` que anota: a guarda das rotas não deixa nada chegar aqui."""
+
     def __init__(self, falha=None):
         self.concluidos = []
         self.falha = falha or {}
 
     def acionar(self, ident, ligar):
-        raise AssertionError("a limpeza não aciona nada")
+        raise AssertionError("acionou um aparelho que a guarda devia ter barrado")
 
     def concluir(self, ident):
         self.concluidos.append(ident)
@@ -223,53 +225,6 @@ class Anota:
 
     def recusar(self, ident):
         raise AssertionError("recusou um pedido que a guarda devia ter barrado")
-
-
-def test_a_limpeza_conclui_so_o_atrasado_ha_mais_de_7_dias_e_nunca_uma_tarefa():
-    sete = timedelta(days=acoes.DIAS_DA_LIMPEZA)
-    abertos = [
-        Lembrete("velho", AGORA - sete - timedelta(seconds=1), id="velho"),
-        Lembrete("no limite", AGORA - sete, id="limite"),
-        Lembrete("atrasado de ontem", AGORA - timedelta(days=1), id="ontem"),
-        Lembrete("de amanhã", AGORA + timedelta(days=1), id="amanha"),
-        Lembrete("tarefa antiga", None, id="tarefa"),
-        Lembrete("velho sem id", AGORA - timedelta(days=90)),
-    ]
-    anota = Anota()
-    lidos = ComLimpeza(Abertos(abertos), anota, lambda: AGORA).lembretes()
-    assert anota.concluidos == ["velho"]
-    assert [lem.titulo for lem in lidos] == [
-        "no limite",
-        "atrasado de ontem",
-        "de amanhã",
-        "tarefa antiga",
-        "velho sem id",
-    ]
-
-
-def test_a_limpeza_que_falha_deixa_o_lembrete_na_lista_e_o_ja_fechado_sai():
-    velho = AGORA - timedelta(days=30)
-    abertos = [Lembrete(n, velho, id=n) for n in ("a", "b", "c")]
-    anota = Anota({"a": acoes.NUVEM_FORA, "b": acoes.LEMBRETE_JA_FECHADO})
-    lidos = ComLimpeza(Abertos(abertos), anota, lambda: AGORA).lembretes()
-    assert anota.concluidos == ["a", "b", "c"] and [lem.id for lem in lidos] == ["a"]
-
-
-def test_a_limpeza_tem_teto_por_leitura_e_roda_dentro_do_cache():
-    velho = AGORA - timedelta(days=30)
-    abertos = [Lembrete(str(n), velho, id=str(n)) for n in range(acoes.MAX_POR_LIMPEZA + 5)]
-    anota = Anota()
-    fonte = ComCache(ComLimpeza(Abertos(abertos), anota, lambda: AGORA), lambda a: "pronto")
-    assert len(fonte.lembretes()) == 5 and len(fonte.lembretes()) == 5
-    assert len(anota.concluidos) == acoes.MAX_POR_LIMPEZA  # a 2ª leitura veio do cache
-
-
-def test_as_outras_secoes_passam_direto_pela_limpeza():
-    limpa = ComLimpeza(Demo(lambda: AGORA), Anota(), lambda: AGORA)
-    demo = Demo(lambda: AGORA)
-    assert limpa.agenda(AGORA.date()) == demo.agenda(AGORA.date())
-    assert limpa.casa() == demo.casa() and limpa.aparelho() == demo.aparelho()
-    assert limpa.voz() in ("pronto", "ouvindo", "pensando", "falando", "erro", "desligado")
 
 
 # --- as rotas de ação: a guarda ----------------------------------------------------------------------
@@ -422,29 +377,51 @@ def test_o_id_de_uma_fonte_vai_escapado_para_o_botao():
 
     class Maliciosa(Demo):
         def lembretes(self):
-            return [Lembrete("x", None, id=injecao)]
+            return [Lembrete("x", "hoje", id=injecao)]
 
     html = tela.faixa(estado.resumir(estado.ler(Maliciosa(lambda: AGORA), AGORA.date()), AGORA))
     assert "<script>" not in html and "&quot;&gt;&lt;script&gt;" in html
 
 
-def test_de_verdade_liga_o_concluir_da_nuvem_e_o_registro_com_a_origem_painel(monkeypatch):
-    from lifeos import registro
-    from lifeos.nuvem import cliente
+class SessaoFalsa:
+    def __init__(self):
+        self.chamadas = []
 
-    visto = []
-    monkeypatch.setattr(cliente, "concluir_lembrete", lambda ident: visto.append(ident) or object())
+    def chamar(self, nome, argumentos):
+        from lifeos.tasker.sessao import Resposta
+
+        self.chamadas.append((nome, argumentos))
+        return Resposta("Concluído: Ligar pro contador (ação a1)", False)
+
+
+def test_de_verdade_liga_o_concluir_do_tasker_e_o_registro_com_a_origem_painel(monkeypatch):
+    from lifeos import registro
+
     monkeypatch.setattr(config, "carregar", cfg)
     http = Http()
     monkeypatch.setattr("requests.post", http.post)
-    reais_ = acoes.de_verdade()
+    sessao = SessaoFalsa()
+    reais_ = acoes.de_verdade(sessao)
     reais_.concluir(UUID)
     reais_.acionar("light.sala", False)
-    assert visto == [UUID] and len(http.pedidos) == 1
-    (feita,) = registro.recentes()
-    assert (feita.operacao, feita.origem, feita.estado) == (
+    assert sessao.chamadas == [("concluir_lembrete", {"cartao_id": UUID})]
+    assert len(http.pedidos) == 1
+    acionou, concluiu = registro.recentes()
+    assert (concluiu.operacao, concluiu.origem, concluiu.estado) == (
+        "tasker.concluir_lembrete",
+        "painel",
+        registro.FEITA,
+    )
+    assert (acionou.operacao, acionou.origem, acionou.estado) == (
         "casa.acionar",
         "painel",
         registro.FEITA,
     )
-    assert MARCA not in feita.parametros
+    assert MARCA not in acionou.parametros
+
+
+def test_de_verdade_sem_tasker_neste_pc_diz_isso():
+    from lifeos.tasker.ferramentas import SEM_TASKER
+
+    with pytest.raises(AcaoRecusada, match=SEM_TASKER):
+        acoes.de_verdade(None).concluir(UUID)

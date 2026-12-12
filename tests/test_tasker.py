@@ -399,3 +399,82 @@ def test_a_escrita_que_nao_abriu_nao_e_incerta():
     t, _ = _tasker([TaskerFora("o Tasker não abriu")])
     assert t.executar("pular_hoje", {"cartao_id": "c1"}) == {"erro": "o Tasker não abriu"}
     assert _ultima().estado == FALHOU
+
+
+# --- o Hoje para o painel (T1c) ----------------------------------------------------------------------
+
+U1 = "92866189-101f-488a-a2ef-dd59bb392dbf"
+U2 = "017081cd-0313-4fcf-b396-010a23c0ce1a"
+U3 = "53a2ba71-bc87-43f9-a578-5498e47c0ee6"
+# a forma medida com o Tasker de verdade e um banco de teste (2026-12-12)
+HOJE_MEDIDO = f"""Hoje é sábado, 12/12/2026.
+
+HOJE
+- Ligar pro contador · hoje 23h · Rotina [{U1}]
+
+HOJE, SEM HORA
+- Ver o forno · hoje · Rotina [{U2}]
+
+PRÓXIMOS 7 DIAS
+- Entregar MVP · amanhã 15h · Awen [{U3}]
+
+ENTREGUE ESTA SEMANA
+- Já feito · ontem · Rotina [{U1}]"""
+
+
+def test_o_hoje_se_le_em_secoes_na_ordem_e_sem_o_entregue():
+    from lifeos.tasker.hoje import Item, ler
+
+    assert ler(HOJE_MEDIDO) == [
+        Item("Ligar pro contador", "hoje", "hoje 23h · Rotina", U1),
+        Item("Ver o forno", "hoje_sem_hora", "hoje · Rotina", U2),
+        Item("Entregar MVP", "proximos_7_dias", "amanhã 15h · Awen", U3),
+    ]
+
+
+def test_o_hoje_vazio_e_uma_lista_vazia():
+    from lifeos.tasker.hoje import NADA, ler
+
+    assert ler(f"Hoje é domingo, 13/12/2026.\n{NADA}") == []
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "",
+        "Bom dia.\nHOJE\n- X [" + U1 + "]",  # sem o cabeçalho
+        "Hoje é sábado, 12/12/2026.\n- X [" + U1 + "]",  # um item antes de uma seção
+        "Hoje é sábado, 12/12/2026.\nAMANHÃ\n- X [" + U1 + "]",  # uma seção nova
+        "Hoje é sábado, 12/12/2026.\nHOJE\n- X [c1]",  # um id que não é o do Tasker
+        "Hoje é sábado, 12/12/2026.\nHOJE\n* X [" + U1 + "]",  # outro marcador
+        "Hoje é sábado, 12/12/2026.\nHOJE\n- X [" + U1 + "]\nNada com data para hoje nem para"
+        " os próximos 7 dias.",  # o "nada" no meio
+    ],
+)
+def test_o_hoje_diferente_erra_alto_sem_dizer_o_conteudo(texto):
+    from lifeos.tasker.hoje import FormatoEstranho, ler
+
+    with pytest.raises(FormatoEstranho) as erro:
+        ler(texto)
+    assert "X" not in str(erro.value)
+
+
+def test_o_hoje_do_tasker_repete_a_leitura_que_caiu_no_meio():
+    from lifeos.tasker.hoje import do_tasker
+
+    s = _SessaoFalsa(
+        [TaskerFora("o Tasker não respondeu", incerta=True), Resposta(HOJE_MEDIDO, False)]
+    )
+    assert len(do_tasker(s)) == 3
+    assert s.chamadas == [("hoje", {})] * 2
+
+
+def test_o_hoje_que_nao_abriu_nao_repete_e_o_erro_do_tasker_nao_vira_lista():
+    from lifeos.tasker.hoje import do_tasker
+
+    s = _SessaoFalsa([TaskerFora("o Tasker não abriu")])
+    with pytest.raises(TaskerFora):
+        do_tasker(s)
+    assert len(s.chamadas) == 1
+    with pytest.raises(TaskerFora):
+        do_tasker(_SessaoFalsa([Resposta("algo deu errado", True)]))

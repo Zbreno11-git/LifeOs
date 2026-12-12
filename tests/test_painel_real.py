@@ -30,7 +30,8 @@ from lifeos.painel.fonte import (
     Lembrete,
 )
 from lifeos.painel.real import Real
-from lifeos.reminders.models import Reminder
+from lifeos.tasker import contrato
+from lifeos.tasker.hoje import FormatoEstranho, Item
 
 RAIZ = Path(__file__).resolve().parents[1]
 PACOTE = RAIZ / "src" / "lifeos" / "painel"
@@ -94,7 +95,7 @@ class Http:
         return [url for url, _ in self.pedidos]
 
 
-def fonte(http=None, *, eventos=(), pendentes=(), carregar=None, nuvem=True) -> Real:
+def fonte(http=None, *, eventos=(), hoje=(), carregar=None) -> Real:
     def lista(valor):
         def pergunta(*_args):
             if isinstance(valor, Exception):
@@ -106,10 +107,9 @@ def fonte(http=None, *, eventos=(), pendentes=(), carregar=None, nuvem=True) -> 
     return Real(
         fuso=SP,
         eventos_do_dia=lista(eventos),
-        pendentes=lista(pendentes),
+        hoje=lista(hoje) if hoje is not None else None,  # None: sem Tasker neste PC
         carregar=carregar or cfg,
         http=http or Http(),
-        nuvem_configurada=lambda: nuvem,
     )
 
 
@@ -205,32 +205,37 @@ def test_por_data_sem_login_lista_com_o_token_salvo(calendario, monkeypatch):
 # --- os lembretes --------------------------------------------------------------------------------
 
 
-def test_lembretes_com_prazo_e_tarefas_sem_prazo():
-    prazo = datetime(2026, 12, 2, 20, 0, tzinfo=UTC)
-    abertos = [
-        Reminder(id="a", type="reminder", title="Pagar o condomínio", due_at=prazo),
-        Reminder(id="b", type="note", title="Trocar o filtro", due_at=None),
+UUID = "92866189-101f-488a-a2ef-dd59bb392dbf"
+
+
+def test_lembretes_sao_o_hoje_do_tasker_limpo_de_controles():
+    itens = [
+        Item("Pagar a luz\x1b[31m", "atrasado", "sex 11/12 9h · Rotina", UUID),
+        Item("Trocar o filtro", "hoje_sem_hora", "hoje · Rotina", UUID),
     ]
-    assert fonte(pendentes=abertos).lembretes() == [
-        Lembrete("Pagar o condomínio", prazo, id="a"),
-        Lembrete("Trocar o filtro", None, id="b"),
+    assert fonte(hoje=itens).lembretes() == [
+        Lembrete("Pagar a luz[31m", "atrasado", "sex 11/12 9h · Rotina", id=UUID),
+        Lembrete("Trocar o filtro", "hoje_sem_hora", "hoje · Rotina", id=UUID),
     ]
 
 
-def test_lembretes_sem_a_nuvem_configurada_nem_tentam():
-    chamou = []
-    f = fonte(nuvem=False)
-    f._pendentes = lambda: chamou.append(1) or []
+def test_lembretes_sem_tasker_neste_pc_dizem_isso():
     with pytest.raises(FonteFora) as erro:
-        f.lembretes()
-    assert str(erro.value) == real.NUVEM_SEM_CONFIG and chamou == []
+        fonte(hoje=None).lembretes()
+    assert str(erro.value) == real.TASKER_AUSENTE
 
 
-def test_lembretes_fora_tem_motivo_fixo_e_o_erro_cru_nao_vaza(caplog):
-    falha = RuntimeError("a nuvem respondeu HTTP 500: projeto-secreto-123")
+@pytest.mark.parametrize(
+    ("falha", "motivo"),
+    [
+        (RuntimeError("o processo caiu: projeto-secreto-123"), real.TASKER_FORA),
+        (FormatoEstranho("a linha 3"), real.TASKER_ESTRANHO),
+    ],
+)
+def test_lembretes_fora_tem_motivo_fixo_e_o_erro_cru_nao_vaza(caplog, falha, motivo):
     with caplog.at_level(logging.DEBUG), pytest.raises(FonteFora) as erro:
-        fonte(pendentes=falha).lembretes()
-    assert str(erro.value) == real.NUVEM_FORA
+        fonte(hoje=falha).lembretes()
+    assert str(erro.value) == motivo
     assert "projeto-secreto-123" not in caplog.text
 
 
@@ -445,10 +450,10 @@ def test_num_pc_sem_segredo_as_quatro_secoes_aparecem_fora_do_ar_cada_uma_com_o_
     def sem_pasta():
         raise config.SemConfig("falta o arquivo")
 
-    html = _pagina(fonte(eventos=SemLogin("x"), nuvem=False, carregar=sem_pasta))
+    html = _pagina(fonte(eventos=SemLogin("x"), hoje=None, carregar=sem_pasta))
     assert html.count("Fora do ar") == 4
     assert html.count("data-alerta") == 4
-    for motivo in (real.AGENDA_SEM_LOGIN, real.NUVEM_SEM_CONFIG, real.FALTA_PREPARAR):
+    for motivo in (real.AGENDA_SEM_LOGIN, real.TASKER_AUSENTE, real.FALTA_PREPARAR):
         assert motivo in html
     assert "demonstração" not in html
     assert 'data-voz="desligado"' in html and "Sem sinal da voz" in html
@@ -459,7 +464,7 @@ def test_com_tudo_respondendo_a_pagina_mostra_os_dados_e_nenhum_segredo(caplog):
     f = fonte(
         http,
         eventos=[Evento("1", "Dentista", "2026-12-02T16:00:00-03:00", None)],
-        pendentes=[Reminder(id="a", type="reminder", title="Comprar pilhas", due_at=None)],
+        hoje=[Item("Comprar pilhas", "hoje", "hoje 18h · Rotina", UUID)],
     )
     with caplog.at_level(logging.DEBUG):
         html = _pagina(f)
@@ -488,6 +493,12 @@ PROIBIDOS = {
     "consumir",  # gastar um código de aprovação (D83: só o recusar do `acoes.py`)
     "turno_de_chat",
     "disponiveis",  # a lista inteira do HA: só o `terminal.py` (o `--preparar`)
+    "executar",  # a fachada do Tasker (T1c): escrever nele é só do `acoes.py`
+}
+# As escritas do Tasker (T1c, D90), pelo nome que o modelo vê e pelo do Tasker: um texto destes no
+# código de um módulo do painel é uma chamada que escreve.
+ESCRITAS_DO_TASKER = {
+    nome for chave, f in contrato.FERRAMENTAS.items() if f.escreve for nome in (chave, f.no_tasker)
 }
 
 
@@ -502,12 +513,14 @@ def _usos(arquivo: Path) -> set[str]:
             usos.add(no.id)
         elif isinstance(no, ast.alias) and no.name.rsplit(".", 1)[-1] in PROIBIDOS:
             usos.add(no.name.rsplit(".", 1)[-1])
+        elif isinstance(no, ast.Constant) and no.value in ESCRITAS_DO_TASKER:
+            usos.add(str(no.value))
     return usos
 
 
 # O que o `acoes.py` pode usar: o `post` do HA e concluir um lembrete (D81); executar um pedido do
 # MCP aprovado e gastar o código de um recusado (D83). Nada mais.
-DO_ACOES = {"post", "concluir", "concluir_lembrete", "executar_aprovado", "consumir"}
+DO_ACOES = {"post", "concluir", "concluir_lembrete", "executar", "executar_aprovado", "consumir"}
 
 
 def test_no_pacote_do_painel_so_o_acoes_escreve_e_so_as_duas_coisas():
@@ -529,7 +542,7 @@ def test_no_pacote_do_painel_so_o_acoes_escreve_e_so_as_duas_coisas():
             livres = DO_ACOES
         elif arquivo.name in ("servidor.py", "demo.py"):
             livres = {"concluir"}  # o método do protocolo `Acoes`, nunca o da nuvem
-        achados = _usos(arquivo) & ((ESCRITAS | PROIBIDOS) - livres)
+        achados = _usos(arquivo) & ((ESCRITAS | PROIBIDOS | ESCRITAS_DO_TASKER) - livres)
         assert not achados, f"{arquivo.name} usa {sorted(achados)}"
 
 
@@ -538,24 +551,38 @@ def test_a_regua_de_escrita_pega_o_que_procura(tmp_path):
     ruim = tmp_path / "ruim.py"
     ruim.write_text(
         "from lifeos.reminders.service import concluir\n"
-        "def f(http, ha):\n    http.post('x')\n    return ha.disponiveis()\n"
+        "def f(http, ha, tasker, sessao):\n    http.post('x')\n"
+        "    tasker.executar('adiar_lembrete', {})\n    sessao.chamar('criar_lembrete', {})\n"
+        "    return ha.disponiveis()\n"
     )
-    assert _usos(ruim) & (ESCRITAS | PROIBIDOS) == {"post", "concluir", "disponiveis"}
+    assert _usos(ruim) & (ESCRITAS | PROIBIDOS | ESCRITAS_DO_TASKER) == {
+        "post",
+        "concluir",
+        "disponiveis",
+        "executar",
+        "adiar_lembrete",
+        "criar_lembrete",
+    }
 
 
-def test_de_verdade_liga_a_agenda_sem_login_e_o_get_dos_lembretes(monkeypatch):
-    """A fábrica usa o caminho que não abre o login e a leitura dos lembretes da nuvem."""
+def test_de_verdade_liga_a_agenda_sem_login_e_o_hoje_do_tasker(monkeypatch):
+    """A fábrica usa o caminho que não abre o login e o `hoje` da sessão do Tasker."""
     from lifeos.calendar import service
-    from lifeos.nuvem import cliente
+    from lifeos.tasker.sessao import Resposta
 
     visto = {}
     monkeypatch.setattr(service, "por_data", lambda dia, **kw: visto.update(dia=dia, **kw) or [])
-    monkeypatch.setattr(cliente, "lembretes_pendentes", lambda: visto.update(lembretes=True) or [])
-    monkeypatch.setattr("lifeos.config.NUVEM_URL", "https://motor.exemplo")
-    monkeypatch.setattr("lifeos.config.NUVEM_PROJETO", "p")
-    f = real.de_verdade(SP)
-    assert f.agenda(date(2026, 12, 2)) == [] and f.lembretes() == []
-    assert visto == {"dia": "2026-12-02", "sem_login": True, "lembretes": True}
-    monkeypatch.setattr("lifeos.config.NUVEM_URL", "")
-    with pytest.raises(FonteFora, match=real.NUVEM_SEM_CONFIG):
-        f.lembretes()
+
+    class Sessao:
+        def chamar(self, nome, argumentos):
+            visto.update(tasker=(nome, argumentos))
+            return Resposta(
+                f"Hoje é sábado, 12/12/2026.\nHOJE\n- Pilhas · hoje 18h [{UUID}]", False
+            )
+
+    f = real.de_verdade(SP, Sessao())
+    assert f.agenda(date(2026, 12, 2)) == []
+    assert f.lembretes() == [Lembrete("Pilhas", "hoje", "hoje 18h", id=UUID)]
+    assert visto == {"dia": "2026-12-02", "sem_login": True, "tasker": ("hoje", {})}
+    with pytest.raises(FonteFora, match=real.TASKER_AUSENTE):
+        real.de_verdade(SP, None).lembretes()

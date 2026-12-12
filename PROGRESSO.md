@@ -28,7 +28,8 @@ nenhuma (`.mutacao.lock` ausente) · execuções em background: nenhuma.
 | T1a (`src/lifeos/tasker/`: `contrato.py`, `sessao.py`, `ferramentas.py`; 54 testes em `tests/test_tasker.py` e `tests/test_tasker_real.py`) | ✅ `966d3d9` |
 | C3 (gravar a placa, com o dono na bancada) | ✅ gravada às 18:54Z (abaixo); conserto do fim da fala no firmware |
 | T1b (as 12 no cérebro depois de `casa_agir`/`agenda`, a linha no texto de sistema, `MAX_VOLTAS` 6, `Sessao.abrir` na partida numa thread; 15 testes em `tests/test_casa_tasker.py`; suíte 3733 passed às 18:59Z) | ✅ commit deste passo. ⚠️ **A ponte de pé (subida às ~18:20Z) ainda roda o código do C1.** Reiniciá-la carrega o T1b, e a voz passa a escrever no **Tasker real** do dono: só no C5, com ele junto |
-| T1c (o painel lê o Hoje do Tasker) · T1d (ponta a ponta: já coberta em boa parte pelo `test_tasker_real.py`) | ⬜ |
+| T1c (o painel lê o Hoje do Tasker por `lifeos/tasker/hoje.py`, conclui pela fachada com a origem "painel"; a `ComLimpeza` saiu; a régua de escrita pega as escritas do Tasker por nome; o demo na 8771 conferido pelo `painel_conferir.py`, 0 problemas; o `systemd --user` abre o Tasker: 1,48 s; suíte 3743 passed, "painel:" 64 de 64 mortas, às 19:16Z) | ✅ commit deste passo. ⚠️ **O serviço do painel (8770) ainda roda o código de antes.** Se ele reiniciar (um reinício do WSL o sobe sozinho pelo `systemd`), passa a **ler o Tasker real** do dono e a concluir lá pelo clique: avisar o dono, e o reinício de propósito só no C5 |
+| T1d (ponta a ponta) | coberta pelo `tests/test_tasker_real.py` (banco temporário: criar, `hoje`, mudar, concluir, repetir, adiar, desfazer, pausado, cartão do quadro, "Unknown tool" e, desde a T1c, o painel lendo e concluindo) |
 | C4 (revisão, mutações "casa:" e "tasker:", docs, `AGENTS.md`) · C5 ⏸ (ao vivo) | ⬜ |
 
 **Próximo passo exato (C3, com o "vai" do dono, um passo por vez, esperando o dono em cada um):**
@@ -88,6 +89,12 @@ nenhuma (`.mutacao.lock` ausente) · execuções em background: nenhuma.
 - 2º teste (18:55Z): esperou o bipe e uma pausa → gravação 3,81 s, total 5,28 s; falou direto → 2,02 s, total
   4,95 s (ouvir 912, pensar 621, começar a falar 1.351 ms). As duas entendidas (o dono). Heap 210.620 estável;
 - para o C4: o 1º bipe depois de ligar é lento (o TLS frio da placa e o 1º bipe da ponte).
+- **disparos falsos com a V3** (o dono, 2026-12-12 ~19:05Z): às 19:01:59Z (0,952) e 19:02:18Z (0,996) a placa
+  abriu conversa sem ninguém falar, e o Viking respondeu em voz alta. Um disparo verdadeiro do dono deu 0,952
+  (18:56:09Z): nenhum limiar separa. Fora da janela surda (3,6 s depois do fim da resposta): não foi a voz do
+  próprio Viking. **Decisão do dono: deixar como está** e contar os disparos falsos pelo `ativacoes.jsonl`; o
+  interruptor do HA quando quiser silêncio; ensinar a placa (a H2r, os falsos como negativos) entra no roteiro
+  depois da V3.
 
 **Dívida:** `tests/test_motor.py::test_fumaca_dos_vencidos_so_conta` falhou 1 vez numa suíte inteira e passou
 sozinho e na suíte seguinte (cria com `datetime.now()` e conta logo depois: corrida de relógio, de antes da V3).

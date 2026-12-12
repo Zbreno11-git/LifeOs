@@ -2,8 +2,8 @@
 
 - **A agenda:** `calendar.service.por_data(dia, sem_login=True)`, com o token da agenda deste PC. O
   painel nunca abre o login do Google (um pedido da página ficaria pendurado).
-- **Os lembretes e as tarefas:** `nuvem.cliente.lembretes_pendentes()`, o `GET /lembretes` do motor
-  (o que o `viking lembretes --nuvem` usa). Tarefa = lembrete sem prazo (D77).
+- **Os lembretes (desde a T1c, D90):** o Hoje do Tasker do dono, pelo `hoje` do perfil `viking`
+  (`lifeos.tasker.hoje`), direto deste PC. Antes, o `GET /lembretes` do motor.
 - **A casa:** o HA, só os aparelhos da lista fechada do `painel.json` (`ha.py`).
 - **O aparelho:** a ponte de casa responde (`GET /saude` **sem token**: qualquer resposta HTTP, o 401
   inclusive, prova que ela está de pé; o painel não guarda o token do aparelho) e o interruptor da
@@ -50,8 +50,9 @@ NOME_DO_APARELHO = "Estúdio"
 AGENDA_SEM_LOGIN = "falta o login da agenda neste PC"
 AGENDA_FORA = "a agenda não respondeu"
 AGENDA_ESTRANHA = "a agenda respondeu num formato inesperado"
-NUVEM_SEM_CONFIG = "falta configurar a nuvem neste PC"
-NUVEM_FORA = "a nuvem não respondeu"
+TASKER_AUSENTE = "o Tasker não está neste computador"
+TASKER_FORA = "o Tasker não respondeu"
+TASKER_ESTRANHO = "o Tasker respondeu num formato inesperado"
 FALTA_PREPARAR = "falta configurar: viking painel --preparar"
 PASTA_RECUSADA = "a pasta do painel foi recusada: viking painel --conferir"
 FALTA_A_PONTE = "falta o endereço da ponte: viking painel --preparar"
@@ -132,18 +133,16 @@ class Real:
         *,
         fuso: tzinfo,
         eventos_do_dia: Callable[[str], list[Any]],
-        pendentes: Callable[[], list[Any]],
+        hoje: Callable[[], list[Any]] | None,
         carregar: Callable[[], Config],
         http: Any,
-        nuvem_configurada: Callable[[], bool] = lambda: True,
         pedidos_abertos: Callable[[], list[Any]] = list,
     ):
         self._fuso = fuso
         self._eventos_do_dia = eventos_do_dia
-        self._pendentes = pendentes
+        self._hoje = hoje  # None: não há Tasker neste PC
         self._carregar = carregar
         self._http = http
-        self._nuvem_configurada = nuvem_configurada
         self._pedidos_abertos = pedidos_abertos
 
     # --- a agenda --------------------------------------------------------------------------------
@@ -163,14 +162,23 @@ class Real:
     # --- os lembretes ----------------------------------------------------------------------------
 
     def lembretes(self) -> list[Lembrete]:
-        if not self._nuvem_configurada():
-            raise FonteFora(NUVEM_SEM_CONFIG)
+        from lifeos.browser._redacao import limpar_controles
+        from lifeos.tasker.hoje import FormatoEstranho
+
+        if self._hoje is None:
+            raise FonteFora(TASKER_AUSENTE)
         try:
-            abertos = self._pendentes()
-        except Exception as exc:  # noqa: BLE001 - idem: só a classe vai ao log
-            log.error("painel: os lembretes falharam: %s", type(exc).__name__)
-            raise FonteFora(NUVEM_FORA) from None
-        return [Lembrete(str(r.title), r.due_at, id=str(r.id or "")) for r in abertos]
+            itens = self._hoje()
+        except FormatoEstranho as exc:  # o texto diz só a linha (o número), nunca o conteúdo
+            log.error("painel: o Hoje do Tasker veio estranho: %s", exc)
+            raise FonteFora(TASKER_ESTRANHO) from None
+        except Exception as exc:  # noqa: BLE001 - o processo, o interop: só a classe vai ao log
+            log.error("painel: o Hoje do Tasker falhou: %s", type(exc).__name__)
+            raise FonteFora(TASKER_FORA) from None
+        return [
+            Lembrete(limpar_controles(i.titulo), i.secao, limpar_controles(i.quando), id=i.id)
+            for i in itens
+        ]
 
     # --- a casa e o aparelho ---------------------------------------------------------------------
 
@@ -251,20 +259,27 @@ def pedidos_do_mcp() -> list[Any]:
     ]
 
 
-def de_verdade(fuso: tzinfo) -> Real:
+def sessao_do_tasker() -> Any:
+    """A sessão com o Tasker deste PC (aberta na primeira leitura), ou None se ele não está aqui. Uma
+    só por processo: a leitura (`Real`) e o concluir (`acoes.py`) a dividem."""
+    from lifeos.tasker.sessao import Sessao, python_do_tasker
+
+    python = python_do_tasker()
+    return Sessao(python) if python is not None else None
+
+
+def de_verdade(fuso: tzinfo, sessao: Any) -> Real:
     """A fonte ligada às coisas de verdade deste PC. Importa aqui o que o `--demo` não precisa."""
     import requests
 
-    from lifeos import config
     from lifeos.calendar import service as agenda
-    from lifeos.nuvem import cliente
+    from lifeos.tasker import hoje
 
     return Real(
         fuso=fuso,
         eventos_do_dia=lambda dia: agenda.por_data(dia, sem_login=True),
-        pendentes=cliente.lembretes_pendentes,
+        hoje=(lambda: hoje.do_tasker(sessao)) if sessao is not None else None,
         carregar=pasta_do_painel.carregar,
         http=requests,
-        nuvem_configurada=lambda: bool(config.NUVEM_URL and config.NUVEM_PROJETO),
         pedidos_abertos=pedidos_do_mcp,
     )

@@ -33,7 +33,7 @@ class Contada:
 
     def lembretes(self):
         self._passo("lembretes")
-        return [Lembrete("x", None)]
+        return [Lembrete("x", "hoje")]
 
     def casa(self):
         self._passo("casa")
@@ -111,7 +111,7 @@ def test_a_falha_e_guardada_por_pouco_tempo_e_depois_tenta_de_novo(montado):
     assert fonte.chamadas == ["lembretes"]  # a fonte fora do ar não é martelada
     relogio.t += cache.PRAZO_DA_FALHA_S
     fonte.falhar = None
-    assert com_cache.lembretes() == [Lembrete("x", None)]
+    assert com_cache.lembretes() == [Lembrete("x", "hoje")]
     assert fonte.chamadas == ["lembretes", "lembretes"]
     assert cache.PRAZO_DA_FALHA_S < min(cache.PRAZOS_S.values())
 
@@ -122,7 +122,7 @@ def test_uma_secao_fora_nao_segura_as_outras(montado):
     with pytest.raises(FonteFora):
         com_cache.casa()
     fonte.falhar = None
-    assert com_cache.lembretes() == [Lembrete("x", None)]
+    assert com_cache.lembretes() == [Lembrete("x", "hoje")]
 
 
 def test_outro_dia_pergunta_de_novo_e_o_de_ontem_nao_fica_guardado(montado):
@@ -147,7 +147,7 @@ def test_dois_pedidos_juntos_fazem_uma_leitura_so():
             self.chamadas.append("lembretes")
             dentro.set()
             assert soltar.wait(5)
-            return [Lembrete("x", None)]
+            return [Lembrete("x", "hoje")]
 
     fonte = Lenta()
     com_cache = ComCache(fonte, voz_de, Relogio())
@@ -168,5 +168,5 @@ def test_dois_pedidos_juntos_fazem_uma_leitura_so():
     for t in threads:
         t.join(5)
         assert not t.is_alive()
-    assert respostas == [[Lembrete("x", None)]] * 4
+    assert respostas == [[Lembrete("x", "hoje")]] * 4
     assert fonte.chamadas == ["lembretes"]

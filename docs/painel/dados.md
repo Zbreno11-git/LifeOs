@@ -11,7 +11,7 @@ leem (uma régua lê o código: `tests/test_painel_real.py`).
 | Seção | Fonte | Guardado por | Quando falha, a tela diz |
 |---|---|---|---|
 | Agenda | o Google Calendar, com o token da agenda deste PC (`calendar.service.por_data(dia, sem_login=True)`) | 5 min | "falta o login da agenda neste PC" ou "a agenda não respondeu" |
-| Lembretes | o `GET /lembretes` do motor da nuvem (o mesmo do `viking lembretes --nuvem`); lembrete sem prazo é tarefa | 2 min | "falta configurar a nuvem neste PC" ou "a nuvem não respondeu" |
+| Lembretes | desde a T1c (D90), o `hoje` do Tasker do dono, direto deste PC (`lifeos.tasker.hoje`: as seções e os itens na ordem dele; o que foi entregue na semana não entra). Antes, o `GET /lembretes` do motor | 2 min | "o Tasker não está neste computador", "o Tasker não respondeu" ou "o Tasker respondeu num formato inesperado" |
 | Casa | o Home Assistant: só as luzes e tomadas que o dono marcou, uma por pedido | 30 s | "falta configurar: viking painel --preparar", ou o motivo do HA |
 | Aparelho | a ponte de casa (`GET /saude`, sem token) e o interruptor `input_boolean.viking_voz` do HA | 30 s | "falta o endereço da ponte…", ou "sem resposta do interruptor da voz" |
 | Esfera (a voz) | sai do Aparelho já lido: "Pronto" com a ponte de pé e o interruptor ligado, "Desligado" quando não | — | "Sem sinal da voz" |
@@ -45,7 +45,7 @@ A lista inteira de luzes e tomadas do HA é lida **só** no `viking painel --pre
 | No painel | O que acontece | O que protege |
 |---|---|---|
 | Clicar no interruptor de um aparelho da Casa | liga ou desliga na hora, sem confirmar (escolha do dono) | só um id da lista do `painel.json`, **nunca** o interruptor da voz (é do Aparelho); conferido antes da rede; o HA demorou mais de 5 s → "não sei se o aparelho mudou"; cada clique vai ao registro de ações (`viking registro`, origem `painel`) |
-| O botão de concluir de um lembrete | o lembrete some, e o "Desfazer" fica 5 s na tela antes de o pedido sair | só um id no formato UUID; o mesmo `POST /lembretes/concluir` do motor que o `viking lembretes` usa |
+| O botão de concluir de um lembrete | o lembrete some, e o "Desfazer" fica 5 s na tela antes de o pedido sair | só um id no formato UUID; desde a T1c, o `concluir_lembrete` do Tasker pela fachada da voz (o registro de ações com a origem "painel"); a recusa do Tasker (um cartão do quadro) aparece como ele a escreveu |
 | Nada (sozinho) | um lembrete atrasado há mais de 7 dias é concluído e sai da lista | nunca uma tarefa (sem prazo); até 20 por leitura; o que falhar continua na lista |
 | "Aprovar" num pedido (D83) | o pedido some e o "Desfazer" fica 5 s; depois o painel executa pelo mesmo `executar_aprovado` do `viking aprovar` (gasta o código uma vez, relê o evento e recusa se ele mudou), com a origem `mcp` no registro | o **código nunca sai do processo do painel**: a página só conhece o id da proposta, e o código é achado na hora entre os abertos; um id fora da lista (ou de uma proposta do chat) é recusado antes de tocar no código; sem o login da agenda neste PC, nada é feito; o Google falhou depois de enviar → "não sei se o evento mudou" |
 | "Recusar" num pedido | fecha **só** aquele pedido, na hora, e o registra como recusado | o mesmo id conferido; os outros pedidos continuam abertos |

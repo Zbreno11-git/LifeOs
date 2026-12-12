@@ -1,14 +1,14 @@
 """O que o painel **faz** (D81 e D83, a P4): o único módulo de `painel/` que escreve.
 
-Cinco ações, todas do dono:
+Quatro ações, todas do dono:
 - **ligar ou desligar um aparelho da Casa:** `POST /api/services/homeassistant/turn_on|turn_off` no
   HA, **só** para um id da lista fechada do `painel.json` (nunca o interruptor da voz, que é do
   Aparelho), um por pedido, sem seguir redirecionamento. O token é o do dono (D79) e vale como
   administrador: a lista fechada é a proteção, e ela é conferida **antes** da rede;
-- **concluir um lembrete:** o `POST /lembretes/concluir` do motor, o mesmo do `viking lembretes`;
-- **a limpeza:** um lembrete atrasado há mais de `DIAS_DA_LIMPEZA` dias é concluído sozinho
-  (`ComLimpeza`, entre a fonte e o cache). Uma tarefa (sem prazo) nunca; no máximo
-  `MAX_POR_LIMPEZA` por leitura; o que falhar continua na lista;
+- **concluir um lembrete (desde a T1c, D90):** o `concluir_lembrete` do Tasker do dono, pela mesma
+  fachada da voz (`lifeos.tasker.ferramentas`: o formato fechado antes, o registro de ações com a
+  origem "painel"). A recusa do Tasker (um cartão do quadro, que é do dono) aparece como ele a
+  escreveu. A limpeza automática dos atrasados (`ComLimpeza`, D81) saiu com a T1c (o dono, D90);
 - **aprovar um pedido do MCP (D83):** o mesmo `calendar.service.executar_aprovado` do `viking
   aprovar` (gasta o código uma vez, relê o evento e recusa se ele mudou). O código é lido aqui, na
   hora, entre as propostas abertas, pelo id que a página mandou: **nunca vai à página**. Antes, a
@@ -17,12 +17,11 @@ Cinco ações, todas do dono:
   aquele pedido: os outros continuam abertos.
 
 Quem chama é só o servidor do painel, num pedido que passou pela guarda dele (o clique do dono na
-página local), e a limpeza. **O modelo não alcança nada daqui:** não é tool, e nenhum texto de fonte
+página local). **O modelo não alcança nada daqui:** não é tool, e nenhum texto de fonte
 decide uma ação (o id vem da página, e é conferido contra a lista ou o formato).
 
 Cada falha vira `AcaoRecusada` com um **texto fixo**: o endereço, o token e o erro cru nunca vão à
-tela nem ao log. Ligar e desligar passam pelo registro de ações (`registro.acao`); concluir é
-registrado pelo motor.
+tela nem ao log. Ligar, desligar e concluir passam pelo registro de ações (`registro.acao`).
 
 Pode ter `from __future__ import annotations`: nada daqui é tool do Gemini.
 """
@@ -33,27 +32,15 @@ import logging
 import re
 from collections.abc import Callable
 from contextlib import AbstractContextManager
-from datetime import date, datetime, timedelta
 from typing import Any, Protocol
 
 from lifeos.painel import config as pasta_do_painel
 from lifeos.painel.config import Config, id_valido
-from lifeos.painel.fonte import (
-    PEDIDO_APAGAR,
-    PEDIDO_REAGENDAR,
-    Aparelho,
-    Compromisso,
-    Dispositivo,
-    Fonte,
-    Lembrete,
-    Pedido,
-)
+from lifeos.painel.fonte import PEDIDO_APAGAR, PEDIDO_REAGENDAR
 
 log = logging.getLogger("viking.painel")
 
 PRAZO_S = 5.0
-DIAS_DA_LIMPEZA = 7
-MAX_POR_LIMPEZA = 20
 _UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 
 FORA_DA_LISTA = "esse aparelho não está na lista do painel"
@@ -62,9 +49,8 @@ HA_NAO_RESPONDEU = "o Home Assistant não respondeu; não sei se o aparelho mudo
 HA_RECUSOU = "o Home Assistant recusou o token do painel"
 HA_NAO_FEZ = "o Home Assistant não aceitou o comando"
 _ID_PEDIDO = re.compile(r"[0-9]{1,24}")  # o id de uma proposta: SQLite (inteiro) ou `time_ns`
-LEMBRETE_JA_FECHADO = "esse lembrete já não estava aberto"
-NUVEM_FORA = "a nuvem não respondeu; o lembrete continua aberto"
 LEMBRETE_ESTRANHO = "não reconheci esse lembrete"
+TASKER_INCERTO = "o Tasker não respondeu; não sei se concluiu (veja: viking registro)"
 PEDIDO_ESTRANHO = "não reconheci esse pedido"
 PEDIDO_FECHADO = "esse pedido já não está aberto (venceu, ou já foi decidido)"
 PEDIDOS_FORA = "os pedidos não abriram; nada foi feito"
@@ -118,7 +104,7 @@ class Reais:
         *,
         carregar: Callable[[], Config],
         http: Any,
-        concluir_na_nuvem: Callable[[str], Any],
+        tasker: Any,
         registrar: Callable[[str, dict[str, Any]], AbstractContextManager[Any]],
         pedidos_abertos: Callable[[], list[Any]] = list,
         agenda_pronta: Callable[[], bool] = lambda: False,
@@ -127,7 +113,7 @@ class Reais:
     ):
         self._carregar = carregar
         self._http = http
-        self._concluir_na_nuvem = concluir_na_nuvem
+        self._tasker = tasker  # a fachada `lifeos.tasker.ferramentas.Tasker` (sem sessão: ela diz)
         self._registrar = registrar
         self._pedidos_abertos = pedidos_abertos
         self._agenda_pronta = agenda_pronta
@@ -163,13 +149,13 @@ class Reais:
     def concluir(self, ident: str) -> None:
         if not isinstance(ident, str) or not _UUID.fullmatch(ident):
             raise AcaoRecusada(LEMBRETE_ESTRANHO)
-        try:
-            feito = self._concluir_na_nuvem(ident)
-        except Exception as exc:  # noqa: BLE001 - o erro cru da nuvem traz o projeto: só a classe
-            log.error("painel: concluir o lembrete falhou: %s", type(exc).__name__)
-            raise AcaoRecusada(NUVEM_FORA) from None
-        if feito is None:
-            raise AcaoRecusada(LEMBRETE_JA_FECHADO)
+        resultado = self._tasker.executar("concluir_lembrete", {"cartao_id": ident})
+        if "erro" not in resultado:
+            return
+        if resultado.get("incerta"):
+            raise AcaoRecusada(TASKER_INCERTO, incerta=True)
+        # a frase do Tasker (a recusa dele) ou um texto fixo da fachada ("o Tasker não abriu")
+        raise AcaoRecusada(str(resultado["erro"]))
 
     def _aberto(self, ident: str) -> Any:
         """A proposta aberta com este id, relida agora (com o código, que fica só aqui)."""
@@ -216,56 +202,16 @@ class Reais:
             raise AcaoRecusada(NAO_RECUSOU) from None
 
 
-class ComLimpeza:
-    """Uma `Fonte` que, ao ler os lembretes, conclui os atrasados há mais de `DIAS_DA_LIMPEZA`
-    dias e não os mostra. Fica **dentro** do cache: roda no máximo uma vez por prazo dos lembretes."""
-
-    def __init__(self, fonte: Fonte, acoes: Acoes, relogio: Callable[[], datetime]):
-        self._fonte = fonte
-        self._acoes = acoes
-        self._relogio = relogio
-
-    def agenda(self, dia: date) -> list[Compromisso]:
-        return self._fonte.agenda(dia)
-
-    def casa(self) -> list[Dispositivo]:
-        return self._fonte.casa()
-
-    def aparelho(self) -> Aparelho:
-        return self._fonte.aparelho()
-
-    def voz(self) -> str:
-        return self._fonte.voz()
-
-    def pedidos(self) -> list[Pedido]:
-        return self._fonte.pedidos()
-
-    def lembretes(self) -> list[Lembrete]:
-        abertos = self._fonte.lembretes()
-        corte = self._relogio() - timedelta(days=DIAS_DA_LIMPEZA)
-        velhos = [lem for lem in abertos if lem.id and lem.prazo is not None and lem.prazo < corte]
-        saiu: set[str] = set()
-        for lem in velhos[:MAX_POR_LIMPEZA]:
-            try:
-                self._acoes.concluir(lem.id)
-            except AcaoRecusada as exc:
-                if str(exc) != LEMBRETE_JA_FECHADO:
-                    continue  # segue na lista, e a próxima leitura tenta de novo
-            saiu.add(lem.id)
-        if saiu:
-            log.warning("painel: a limpeza concluiu %d lembrete(s) atrasado(s)", len(saiu))
-        return [lem for lem in abertos if lem.id not in saiu]
-
-
-def de_verdade() -> Reais:
+def de_verdade(sessao: Any) -> Reais:
     """As ações ligadas às coisas de verdade deste PC. Aprovar chama o executor do `viking aprovar`
-    **daqui** (a régua de `tests/test_mcp_aprovacao.py` lê quem o chama, D83)."""
+    **daqui** (a régua de `tests/test_mcp_aprovacao.py` lê quem o chama, D83). `sessao`: a do Tasker,
+    a mesma da leitura (`real.sessao_do_tasker`), ou None."""
     import requests
 
     from lifeos import confirmacao, registro
     from lifeos.calendar import service as calendario_service
-    from lifeos.nuvem import cliente
     from lifeos.painel.real import pedidos_do_mcp
+    from lifeos.tasker.ferramentas import Tasker
 
     def registrar(operacao: str, parametros: dict[str, Any]) -> AbstractContextManager[Any]:
         registro.ORIGEM.set("painel")
@@ -286,7 +232,7 @@ def de_verdade() -> Reais:
     return Reais(
         carregar=pasta_do_painel.carregar,
         http=requests,
-        concluir_na_nuvem=cliente.concluir_lembrete,
+        tasker=Tasker(sessao, registrar),
         registrar=registrar,
         pedidos_abertos=pedidos_do_mcp,
         agenda_pronta=lambda: calendario_service.get_calendar_service_sem_login() is not None,

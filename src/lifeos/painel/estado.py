@@ -218,47 +218,38 @@ def _agenda(agenda: list[Compromisso] | Fora, agora: datetime) -> Resumo:
 
 
 def _lembretes(lembretes: list[Lembrete] | Fora, agora: datetime) -> Resumo:
+    """O Hoje do Tasker (T1c, D90), na ordem dele: o que o Tasker escreveu, sem recalcular datas."""
+    del agora  # as seções já vêm do Tasker, no dia dele
     if isinstance(lembretes, Fora):
         return _fora("lembretes", "Lembretes", lembretes)
-    fuso = agora.tzinfo
-    com_prazo = sorted(
-        ((lem, lem.prazo.astimezone(fuso)) for lem in lembretes if lem.prazo is not None),
-        key=lambda par: par[1],
-    )
-    tarefas = [lem for lem in lembretes if lem.prazo is None]
-    atrasados = [p for _, p in com_prazo if p < agora]
-    hoje = [p for _, p in com_prazo if p.date() == agora.date() and p >= agora]
-    linha = f"{len(hoje)} hoje · {_plural(len(tarefas), 'tarefa', 'tarefas')}"
+    atrasados = [lem for lem in lembretes if lem.secao == "atrasado"]
+    hoje = [lem for lem in lembretes if lem.secao in ("hoje", "hoje_sem_hora")]
+    semana = [lem for lem in lembretes if lem.secao == "proximos_7_dias"]
+    linha = f"{len(hoje)} hoje · {len(semana)} nos próximos 7 dias"
     if atrasados:
         apoio = _plural(len(atrasados), "atrasado", "atrasados")
     elif hoje:
-        apoio = f"o próximo vence às {_hhmm(hoje[0])}"
+        apoio = f"o próximo: {hoje[0].titulo}"
     else:
         apoio = "nada vence hoje"
-    itens: list[Item] = []
-    for lem, prazo in com_prazo:
-        if prazo < agora:
-            itens.append(
-                Item(lem.titulo, f"atrasado, era {_quando(prazo, agora)}", alerta=True, id=lem.id)
-            )
-        else:
-            itens.append(Item(lem.titulo, _quando(prazo, agora), id=lem.id))
-    itens.extend(Item(t.titulo, "tarefa", id=t.id) for t in tarefas)
+    itens = tuple(
+        Item(
+            lem.titulo,
+            f"atrasado · {lem.quando}" if lem.secao == "atrasado" else lem.quando,
+            alerta=lem.secao == "atrasado",
+            id=lem.id,
+        )
+        for lem in lembretes
+    )
     return Resumo(
         "lembretes",
         "Lembretes",
         linha,
         apoio,
         alerta=bool(atrasados),
-        itens=tuple(itens),
-        vazio="Nenhum lembrete aberto.",
+        itens=itens,
+        vazio="Nada no Tasker para hoje nem para os próximos dias.",
     )
-
-
-def _quando(instante: datetime, agora: datetime) -> str:
-    if instante.date() == agora.date():
-        return f"hoje às {_hhmm(instante)}"
-    return f"{instante.day}/{instante.month} às {_hhmm(instante)}"
 
 
 def _casa(casa: list[Dispositivo] | Fora) -> Resumo:

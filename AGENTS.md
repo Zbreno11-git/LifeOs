@@ -218,7 +218,7 @@ a auditoria que saiu dele estão em `docs/historico/` (entregues e respondidos; 
     das cinco perguntas), `demo.py` (a fonte inventada da P1) e `estatico/` (a esfera em canvas, o
     CSS só de tokens, a cópia exata de `docs/painel/tokens.css`, e as fontes OFL com sha256).
     Desde a P2 (D79; `docs/painel/dados.md`), os dados de verdade, **só lidos**: `real.py` (a
-    agenda sem nunca abrir o login, os lembretes pelo `GET` do motor, a casa e o aparelho; cada
+    agenda sem nunca abrir o login, os lembretes (desde a T1c, D90) do Hoje do Tasker, a casa e o aparelho; cada
     falha vira um texto fixo, e o endereço, o token e o erro cru nunca vão à tela nem ao log),
     `ha.py` (o HA só por `GET`, um aparelho por pedido, só os da lista do dono; o token vale como
     administrador, e a lista fechada é a proteção), `config.py` (a pasta
@@ -226,8 +226,8 @@ a auditoria que saiu dele estão em `docs/historico/` (entregues e respondidos; 
     falha guardada por 15 s) e `terminal.py` (`--preparar` e `--conferir`). Uma régua lê o código
     de `painel/`: só o `acoes.py` escreve (`tests/test_painel_real.py`). Desde a 1ª parte da P4 (D81) o
     painel **age**, só pelo clique do dono: `acoes.py` liga e desliga um aparelho da lista fechada (nunca o
-    interruptor da voz) e conclui um lembrete, e `ComLimpeza` conclui sozinha um lembrete atrasado há mais
-    de 7 dias; as duas rotas `POST /acao/casa` e `/acao/lembrete` passam pela `_guarda` do `servidor.py`
+    interruptor da voz) e conclui um lembrete (desde a T1c, pelo Tasker; a limpeza automática dos atrasados
+    saiu); as duas rotas `POST /acao/casa` e `/acao/lembrete` passam pela `_guarda` do `servidor.py`
     (a `Origin` do próprio painel, JSON e a ficha do processo). Desde a 2ª parte da P4 (D83), a faixa
     dos pedidos do MCP (`calendario.apagar`/`reagendar`, de `confirmacao.abertas`) em cima dos resumos, e
     `POST /acao/pedido` aprova pelo mesmo `executar_aprovado` do `viking aprovar` ou recusa só aquele: a
