@@ -262,7 +262,8 @@ class _Cronometro:
 def _tempos(caplog):
     linhas = [r.getMessage() for r in caplog.records if r.getMessage().startswith("tempos: ")]
     assert len(linhas) == 1, linhas
-    _, estado, origem, *etapas = linhas[0].split(" ")
+    _, estado, origem, por, *etapas = linhas[0].split(" ")
+    assert por == "botao"
     return estado, origem, {nome: int(ms) for nome, ms in (e.split("=") for e in etapas)}
 
 
@@ -498,8 +499,8 @@ class _PonteFalsa:
         self.resultado = resultado or ponte.Resultado("ok", "viking")
         self.erro, self.segurar, self.chamadas = erro, segurar, []
 
-    def falou(self, wav):
-        self.chamadas.append(("falou", wav))
+    def falou(self, wav, por="botao"):
+        self.chamadas.append(("falou", wav) if por == "botao" else ("falou", wav, por))
         if self.segurar is not None:
             self.segurar.wait(5)
         if self.erro:
@@ -586,7 +587,7 @@ def test_o_erro_da_ponte_vira_estado_e_o_log_so_o_tipo(caplog, erro, estado):
 def test_toda_rota_da_ponte_comeca_pelo_token():
     arvore = ast.parse(Path(servidor.__file__).read_text())
     funcoes = {n.name: n for n in ast.walk(arvore) if isinstance(n, ast.AsyncFunctionDef)}
-    assert len(servidor.ROTAS) == 4
+    assert len(servidor.ROTAS) == 5
     for rota in servidor.ROTAS:
         corpo = funcoes[rota.endpoint.__name__].body
         if isinstance(corpo[0], ast.Expr) and isinstance(corpo[0].value, ast.Constant):

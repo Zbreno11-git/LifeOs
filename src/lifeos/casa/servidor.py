@@ -6,7 +6,11 @@ pedido com o token do aparelho no `Authorization: Bearer`, comparado em tempo co
 encaminha porta, e o túnel que ele tem não deve apontar para cá.
 
 - `GET /saude`: o aparelho confere a ponte (o token e o certificado), sem nada a mais;
-- `POST /falar`: o WAV de uma fala (até `MAX_WAV`); a ponte aceita na hora (202, "pensando") e
+- `POST /acordou`: a palavra de ativação acordou a placa (V3, D89); a ponte confere o interruptor,
+  toca o bipe de "ouvi" e responde `ouvindo`, `desligado`, `ocupado` ou `erro` (a placa só segue
+  gravando com `ouvindo`). O corpo é só a probabilidade e as horas ouvindo (`palavra.ler_aviso`);
+- `POST /falar`: o WAV de uma fala (até `MAX_WAV`), com `?origem=palavra` quando a palavra a abriu
+  (sem ele, é o botão); a ponte aceita na hora (202, "pensando") e
   trabalha numa thread — o turno e a fala podem levar minutos, e o `HTTPClient` do Arduino espera
   no máximo ~65 s (o prazo dele é `uint16_t` em ms: medido na compilação em 2026-11-21);
 - `POST /toque`: os dois toques no botão (a aprovação aberta, se houver), do mesmo jeito;
@@ -25,11 +29,13 @@ import threading
 from typing import Any
 
 from starlette.applications import Starlette
+from starlette.concurrency import run_in_threadpool
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 from starlette.routing import Route
 
-from lifeos.casa.ponte import Ocupada, Ponte, Resultado
+from lifeos.casa import palavra
+from lifeos.casa.ponte import POR, Ocupada, Ponte, Resultado
 
 log = logging.getLogger("viking.casa")
 MAX_WAV = 1024 * 1024  # o mesmo teto do motor (`assistant/voz.MAX_WAV`)
@@ -112,7 +118,23 @@ async def falar(request: Request) -> JSONResponse:
         return JSONResponse({"estado": "erro", "erro": "áudio grande demais"}, 413)
     if not wav:
         return JSONResponse({"estado": "vazio"}, 400)
-    return _comecar(request, "falou", wav)
+    por = {"": "botao", "palavra": "palavra"}.get(request.query_params.get("origem", ""))
+    if por not in POR:
+        return JSONResponse({"estado": "erro", "erro": "origem desconhecida"}, 400)
+    return _comecar(request, "falou", wav, por)
+
+
+async def acordou(request: Request) -> JSONResponse:
+    _conferir(request)
+    declarado = request.headers.get("content-length", "")
+    corpo = (
+        b"" if declarado.isdigit() and int(declarado) > palavra.MAX_AVISO else await request.body()
+    )
+    trabalho: Trabalho = request.app.state.trabalho
+    # o interruptor e o bipe esperam a rede e o som: fora do laço do servidor. Com uma fala em
+    # curso, a vez está tomada e a ponte responde `ocupado` sem tocar nada.
+    desfecho = await run_in_threadpool(trabalho.ponte.acordou, palavra.ler_aviso(corpo))
+    return JSONResponse({"estado": desfecho})
 
 
 async def toque(request: Request) -> JSONResponse:
@@ -133,6 +155,7 @@ async def _recusado(_request: Request, exc: Exception) -> JSONResponse:
 
 ROTAS = [
     Route("/saude", saude, methods=["GET"]),
+    Route("/acordou", acordou, methods=["POST"]),
     Route("/falar", falar, methods=["POST"]),
     Route("/toque", toque, methods=["POST"]),
     Route("/estado", estado, methods=["GET"]),

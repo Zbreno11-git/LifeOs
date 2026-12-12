@@ -510,7 +510,8 @@ def test_a_ponte_do_pc_ouve_pensa_e_fala_e_deixa_os_tempos_sem_texto(caplog):
     assert falados == ["SENTINELA um.", "SENTINELA dois."]
     assert tocados == [b"SENTINELA um.SENTINELA dois."]
     linha = next(r.getMessage() for r in caplog.records if "tempos:" in r.getMessage())
-    etapas = dict(e.split("=") for e in linha.split(" ")[3:])
+    assert linha.split(" ")[3] == "botao"
+    etapas = dict(e.split("=") for e in linha.split(" ")[4:])
     assert {"interruptor", "ouvir", "pensar", "fala_inicio", "fala", "total"} <= set(etapas)
     assert "SENTINELA" not in caplog.text
 

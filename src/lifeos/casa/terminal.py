@@ -28,7 +28,7 @@ from pathlib import Path
 from typing import Any
 
 from lifeos import config as vk_config
-from lifeos.casa import config, som
+from lifeos.casa import config, palavra, som
 
 VALIDADE_DA_CONTA_DIAS = 365  # a rotação da chave da conta (o Google aceita sem limite aqui)
 VALIDADE_DO_TLS_DIAS = 10 * 365  # o certificado fixado no aparelho: trocar = gravar o firmware
@@ -309,7 +309,7 @@ def _montar(cfg: config.Config):  # a ponte, com as dependências de verdade
     ha = HA(cfg.ha_url, cfg.ha_token, cfg.interruptor, requests.Session())
     tocador = som.da_configuracao(cfg.tocador, cfg.saida, cfg.saida_windows)
     if os.getenv("VIKING_CASA_CEREBRO", "pc") == "nuvem":  # o caminho de antes da V2
-        return motor, ha, Ponte(motor, ha, tocador.tocar)
+        return motor, ha, Ponte(motor, ha, tocador.tocar, ativacoes=palavra.Ativacoes.padrao())
     return motor, ha, _ponte_do_pc(cfg, ha, tocador.tocar)
 
 
@@ -372,7 +372,9 @@ def _ponte_do_pc(cfg: config.Config, ha: Any, tocar: Any):
         tocador = som_windows.TocadorDoWindows()
         tocador.abrir()
         tocar = tocador.tocar
-    return PonteDoPC(Ouvido(), cerebro, Fala(gemini), ha, tocar)
+    return PonteDoPC(
+        Ouvido(), cerebro, Fala(gemini), ha, tocar, ativacoes=palavra.Ativacoes.padrao()
+    )
 
 
 def conferir() -> int:

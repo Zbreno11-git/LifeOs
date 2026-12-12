@@ -14,8 +14,13 @@ Um envio ou uma limpeza que pede aprovação volta no campo `aprovacao`: o códi
 aqui por `JANELA_S`, nunca é falado nem mandado ao TTS, e **dois toques** no botão mandam
 `confirma NNNN` como a próxima mensagem desta conversa (a barreira do motor o lê antes do modelo).
 
-Cada fala deixa no log uma linha `tempos:` com o estado, a origem e os milissegundos de cada
-etapa (V1, D86): só nomes fixos e números, nunca o que foi dito nem o que foi respondido.
+Cada fala deixa no log uma linha `tempos:` com o estado, a origem, quem abriu a fala (`palavra` ou
+`botao`) e os milissegundos de cada etapa (V1, D86): só nomes fixos e números, nunca o que foi dito nem
+o que foi respondido.
+
+A palavra de ativação (V3, D89): `acordou` confere o interruptor e toca o bipe de "ouvi"; a fala que ela
+abriu chega depois pelo mesmo `falou`, com `por="palavra"`. As duas coisas vão também ao log das
+ativações (`palavra.Ativacoes`). A palavra nunca aprova: os dois toques são só do botão.
 
 Pode ter `from __future__ import annotations`: nada daqui é tool do Gemini.
 """
@@ -33,11 +38,14 @@ from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
 from typing import Any
 
+from lifeos.casa import palavra
 from lifeos.casa.ha import HA
 from lifeos.casa.remoto import ErroDoMotor, Motor
 from lifeos.casa.som import ErroDoSom
 
 log = logging.getLogger("viking.casa")
+
+POR = ("botao", "palavra")  # quem abriu a fala
 
 INATIVA_S = 5 * 60  # uma conversa por voz que parou por 5 min recomeça do zero
 JANELA_S = 60  # os dois toques valem por 1 min depois de o Viking pedir
@@ -135,8 +143,10 @@ class Ponte:
         tocar: Callable[[Iterable[bytes]], int],
         relogio: Callable[[], float] = time.monotonic,
         cronometro: Callable[[], float] = time.monotonic,
+        ativacoes: palavra.Ativacoes | None = None,
     ):
         self.motor = motor
+        self.ativacoes = ativacoes
         self.ha = ha
         self.tocar = tocar
         self.relogio = relogio
@@ -174,9 +184,14 @@ class Ponte:
                 self.tempos[nome] = round((self.cronometro() - inicio) * 1000)
             yield pedaco
 
-    def _registrar_tempos(self, estado: str, origem: str) -> None:
+    def _registrar_tempos(self, estado: str, origem: str, por: str) -> None:
         etapas = " ".join(f"{nome}={ms}" for nome, ms in self.tempos.items())
-        log.info("tempos: %s %s %s", estado, origem or "-", etapas)
+        log.info("tempos: %s %s %s %s", estado, origem or "-", por, etapas)
+        if por == "palavra" and self.ativacoes is not None:
+            try:
+                self.ativacoes.falou(estado, dict(self.tempos))
+            except OSError as exc:  # o disco que falha não derruba a fala
+                log.error("o log das ativações falhou: %s", type(exc).__name__)
 
     def _dizer(self, fala: str, ocultar: str = "", *, inteiro: bool = False) -> None:
         """Fala pelo motor e toca aqui. O código aberto (`ocultar`) nunca vai ao TTS, nem se o
@@ -222,7 +237,9 @@ class Ponte:
         except (ErroDoMotor, ErroDoSom):
             pass
 
-    def _com_a_vez(self, trabalho: Callable[[], Resultado]) -> Resultado:
+    def _com_a_vez(self, trabalho: Callable[[], Resultado], por: str = "botao") -> Resultado:
+        if por not in POR:
+            raise ValueError("quem abriu a fala está fora da lista")
         if not self._uma_por_vez.acquire(blocking=False):
             raise Ocupada("outra fala ainda está em curso")
         self.tempos = {}
@@ -241,11 +258,40 @@ class Ponte:
             estado, origem = resultado.estado, resultado.origem
             return resultado
         finally:
-            self._registrar_tempos(estado, origem)
+            self._registrar_tempos(estado, origem, por)
             self._uma_por_vez.release()
 
-    def falou(self, wav: bytes) -> Resultado:
-        """Uma fala do aparelho (o WAV do botão)."""
+    def acordou(self, aviso: palavra.Aviso) -> str:
+        """A palavra acordou a placa: `ouvindo` (o interruptor ligado e o bipe tocado), `desligado`,
+        `ocupado` (uma fala em curso; nada toca) ou `erro` (o bipe não saiu: a placa não grava). Não
+        segura a vez depois de responder: o `/falar` que vem depois confere tudo de novo."""
+        ms: int | None = None
+        if not self._uma_por_vez.acquire(blocking=False):
+            desfecho = "ocupado"
+        else:
+            try:
+                inicio = self.cronometro()
+                if not self.ha.ligado().ligado:
+                    desfecho = "desligado"
+                else:
+                    try:
+                        self.tocar([palavra.bipe()])
+                        desfecho = "ouvindo"
+                    except ErroDoSom:
+                        desfecho = "erro"
+                ms = round((self.cronometro() - inicio) * 1000)
+            finally:
+                self._uma_por_vez.release()
+        log.info("acordou: %s %s", desfecho, ms if ms is not None else "-")
+        if self.ativacoes is not None:
+            try:
+                self.ativacoes.acordou(aviso, desfecho, ms)
+            except OSError as exc:  # o disco que falha não cala a placa
+                log.error("o log das ativações falhou: %s", type(exc).__name__)
+        return desfecho
+
+    def falou(self, wav: bytes, por: str = "botao") -> Resultado:
+        """Uma fala do aparelho (o WAV do botão ou o que a palavra abriu)."""
 
         def trabalho() -> Resultado:
             with self._etapa("ouvir"):
@@ -262,7 +308,7 @@ class Ponte:
             self.conversa.codigo = ""  # uma fala nova fecha a aprovação aberta
             return self._turno(texto)
 
-        return self._com_a_vez(trabalho)
+        return self._com_a_vez(trabalho, por)
 
     def tocou_duas_vezes(self) -> Resultado:
         """Os dois toques: aprova a proposta aberta desta conversa, se ainda estiver na janela."""
@@ -295,13 +341,14 @@ class PonteDoPC(Ponte):
         tocar: Callable[[Iterable[bytes]], int],
         relogio: Callable[[], float] = time.monotonic,
         cronometro: Callable[[], float] = time.monotonic,
+        ativacoes: palavra.Ativacoes | None = None,
     ):
-        super().__init__(None, ha, tocar, relogio, cronometro)  # type: ignore[arg-type]
+        super().__init__(None, ha, tocar, relogio, cronometro, ativacoes)  # type: ignore[arg-type]
         self.ouvido = ouvido
         self.cerebro = cerebro
         self.fala = fala
 
-    def falou(self, wav: bytes) -> Resultado:
+    def falou(self, wav: bytes, por: str = "botao") -> Resultado:
         def trabalho() -> Resultado:
             with self._etapa("ouvir"):
                 texto = self.ouvido.ouvir(wav).strip()
@@ -317,7 +364,7 @@ class PonteDoPC(Ponte):
                     audio.parar()
             return Resultado("erro" if self.cerebro.falhou else "ok", "viking")
 
-        return self._com_a_vez(trabalho)
+        return self._com_a_vez(trabalho, por)
 
     def tocou_duas_vezes(self) -> Resultado:
         return self._com_a_vez(lambda: Resultado("nada"))
