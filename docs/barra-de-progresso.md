@@ -7,7 +7,24 @@
 > **Como contar:** uma sessão só está "fechada" quando funcionou na máquina do dono (o Mac até
 > 2026-12-03, o PC desde então), não quando o código foi enviado. Se parte dela ainda não foi testada lá, ela conta como parcial.
 
-**Última atualização: 2026-12-04 (o painel do PC com os seus dados de verdade, e ele já liga as coisas: P2).**
+**Última atualização: 2026-12-12 (o Viking mudou de rumo: assistente de casa e do dia a dia).**
+
+**O roteiro novo (desde 2026-12-12):**
+
+`██░░░░░░░░░░░░░░░░░░ 1 de 8 sessões fechadas`
+
+| Sessão | O que você ganha | Estado |
+|---|---|---|
+| V0 | o rumo novo escrito e decidido | ✅ 2026-12-12 |
+| V1 | os números: quanto cada etapa da voz demora, e os modelos lado a lado para você escolher | a próxima |
+| V2 | o Viking enxerga a casa e responde rápido, pelo botão | na fila |
+| V3 | "Hey Viking" abre a conversa, sem botão | na fila |
+| V4 | as NEEWER, a tomada e os módulos NovaDigital na casa | na fila |
+| V5 | cenas por uma frase ("modo gravação") | na fila |
+| V6 | o bom-dia falado e os avisos | na fila |
+| V7 | busca na web e perguntas difíceis pela voz, com a conversa no painel | na fila |
+
+**O roteiro antigo, estacionado em 2026-12-12** (nada se perdeu; nenhuma sessão de lá abre sem você pedir):
 
 `█████████████░░░░░░░ 37 de 58 sessões fechadas`
 
@@ -18,6 +35,28 @@ H1h (o reforço da voz), H3 (o Viking mandando no Home Assistant), P3, P5 e P6 (
 final (o repo privado de novo). O total passou de 36 para 40 em 2026-11-22 (a H1b, a H2 e a H3 já estavam
 no roteiro desde 21/11 e não tinham entrado na conta, e a H1h nasceu no dia); de 40 para 44 no mesmo dia
 (as 4 coletas); e de 44 para 48 em 2026-11-23: a coleta 4 saiu, e entraram H2m1, H2m2, H2m3, H2v1 e H2r. De 48 para 55 em 2026-12-03: as 7 do painel do PC (P0 a P6). De 55 para 58 no mesmo dia, contado na hora: a W1 (criada em 2026-11-30, listada como parcial, mas fora do total), a W1b (os segredos no PC) e a W2 (a voz pelo PC).
+
+## 2026-12-12 — o Viking muda de rumo
+
+**O que você decidiu:**
+- O Viking passa a ser um assistente de **casa e do dia a dia**: rápido, forte de raciocínio, com busca na
+  web e a sua agenda, e ligado à casa. Você fala com ele pela voz e pelo painel do PC.
+- As finanças, o Gmail e o navegador automático ficam **congelados**: o código fica guardado, mas o Viking
+  novo não os usa. Voltam se você pedir.
+- "Hey Viking" vai abrir a conversa, sem botão. As metas: a casa em cerca de 1 segundo, uma pergunta comum
+  em 3, uma busca na web em 6. Eu só prometo esses números depois de medir (a próxima sessão).
+- O Viking vai enxergar a casa: a lista dos seus aparelhos e o estado de cada um. Luzes e tomadas agem na
+  hora; você pode marcar um aparelho para ele perguntar antes.
+- Você escolhe o modelo depois de ver o Gemini e o Claude respondendo às suas frases, lado a lado.
+
+**O que eu achei medindo:** o Viking de hoje não tinha nenhum jeito de mexer na casa nem de saber o estado
+dela; só repassava a frase ao Home Assistant, que entende apenas a frase exata. E cada fala fazia três
+viagens seguidas à nuvem antes de qualquer som.
+
+**Sobre o painel:** aprovar pela tela os pedidos de outros apps ficou pronto e testado só com dados de
+exemplo; o teste com você não aconteceu, e essa parte fica congelada junto com o resto.
+
+**O que falta:** tudo do roteiro novo, a começar pela medição (V1).
 
 ## 2026-12-04 — o painel mostra o seu dia de verdade, e já liga e desliga a casa (P2)
 

@@ -16,6 +16,10 @@ com o freio de clique destrutivo — ver Sessão 4b).
 
 ## ▶️ Começar a próxima sessão por aqui
 
+- **Desde 2026-12-12 o roteiro vigente é o novo, V0 a V7** (D84 a D87; a seção "O roteiro novo — o Viking de
+  casa e do dia a dia", logo abaixo deste bloco). A V0 (a virada nos docs) está feita; **a próxima é a V1 —
+  medir**. Um agente só no clone. **Tudo o que segue neste bloco é o estado de 2026-12-04, estacionado:** não
+  se abre nenhuma sessão de lá sem o dono pedir.
 - **Sessão:** a **W1** (o PC Windows como máquina principal, D74) **fechou em 2026-12-03**: a placa na USB
   do PC, gravada de lá com o v1, um "Hey Viking" a acordou, e os docs ("Quando a sessão roda no PC", no
   `CLAUDE.md`). **O dia de uso da H2v1 correu de 2026-12-03 17:41Z até o dono dormir** (0 ativações sozinho
@@ -79,6 +83,50 @@ com o freio de clique destrutivo — ver Sessão 4b).
 > roteiro das Sessões 8–21, com a **nuvem cedo** (S10–11, antes das features), por decisão do dono
 > ("o meu Mac vai atrasar o dev"); documentos antes do coach, porque o material do NotebookLM dele
 > é o que faz o coach "não ser genérico".
+
+## O roteiro novo — o Viking de casa e do dia a dia (criado em 2026-12-12, D84 a D87)
+
+O dono, em 2026-12-12: o Viking "só está legal", ele nunca o usa. Não é rápido, não entende a casa "como se
+não enxergasse", e começar dá trabalho. O rumo novo: um assistente de **casa + dia a dia**, forte de raciocínio,
+busca na web, conhecimento e agenda, ligado ao Home Assistant, usado **pela voz em casa e pelo painel do PC**.
+As finanças, o Gmail, o navegador automático e o MCP ficam congelados (o código fica; D84).
+
+**Medido na abertura (2026-12-12 12:30Z, lendo o código e os docs):**
+- o modelo não tem nenhuma ferramenta do HA; a fala vai ao reconhecedor de frases do HA (frase exata), e o
+  resto cai no Viking, que responde "não tenho acesso";
+- a fala faz três idas em série à nuvem (transcrever, o turno, falar), nada em streaming; o dono mediu 11 a
+  27 s em falas curtas (2026-12-04), e não existe medição por etapa;
+- o turno leva 27 ferramentas, a busca na memória antes, o extrator depois (com espera) e umas 16 a 20 idas
+  ao Firestore pela conta do teto (contado no código, não medido); o raciocínio do modelo está no padrão;
+- o "Hey Viking" funciona na placa (20 de 21; 0 sozinho em 7,8 h) e só acende o LED;
+- no HA há um aparelho (a tomada das luzes de natal). O dono tem 2 NEEWER RGB62 (pedem uma ESP32 com o
+  ESPHome por Bluetooth; a RGB62 a provar na bancada), 1 tomada NovaDigital e 4 módulos MINI Wi-Fi de 3 canais
+  da NovaDigital (a conferir no app se são da família Tuya).
+
+**As metas (D86), do fim da fala até a luz mudar ou o som começar:** a casa em ~1 s, uma pergunta comum em
+~3 s, a busca em ~6 s. Só se prometem depois da V1.
+
+| S | Faz | ✅ Fecha quando |
+|---|---|---|
+| **V0** ✅ 2026-12-12 | a virada nos docs: D84 a D87, este roteiro, a barra nova, a P4 fechada sem o teste ao vivo, o handoff de um agente só | commit, push, CI pelo SHA |
+| **V1** | **Medir.** (a) a ponte registra o tempo de cada etapa (só o nome da etapa e os milissegundos, nunca o texto) e um script roda frases fixas; (b) a bancada de modelos: as frases do dono em Gemini leve, médio e forte e em Claude Haiku 5.5 e Sonnet 5.5, com o tempo até a 1ª palavra, o total, o custo e a resposta; (c) três jeitos de ouvir: a transcrição de hoje, o áudio direto ao modelo, a transcrição no PC | o dono escolhe o modelo, e o agente diz com número o que é alcançável da meta |
+| **V2** | **O cérebro no PC e a casa visível** (D85). O turno enxuto da voz (texto de sistema curto, raciocínio mínimo, streaming), as ferramentas da casa (ver os estados; ligar, desligar, ajustar: só a lista fechada), o atalho local, a fala começando na 1ª frase, o "confirma?" dos aparelhos marcados, a memória e o gasto em segundo plano | pelo botão, ao vivo: "liga a luz de natal" e "ficou algo ligado?" dentro da meta medida |
+| **V3** | **"Hey Viking" abre a conversa.** O firmware grava ao acordar, acha o fim da fala e manda; um sinal de que ouviu. Gravar a placa só com o "vai" | ao vivo: 10 pedidos seguidos sem o botão, com o tempo de cada um |
+| **V4** | **Mais aparelhos.** A tomada e os módulos NovaDigital no HA (sem a nuvem do fabricante, se der); a NEEWER RGB62 na bancada com uma ESP32 e o ESPHome; brilho e cor; a lista e o "confirmar antes" no painel. Os módulos MINI vão na caixa do interruptor: a instalação elétrica é do dono | cada aparelho responde pela voz e pelo painel |
+| **V5** | **Cenas por uma frase:** "modo gravação", "vou dormir"; criar uma cena falando; a lista no painel | ao vivo |
+| **V6** | **Bom-dia e avisos:** o bom-dia falado (a agenda, os lembretes, o tempo, o que ficou ligado); o aviso com som curto e painel; "o que foi?" | ao vivo, por um dia |
+| **V7** | **Conhecimento:** a busca na web pela voz com as fontes no painel (os termos da busca do Google mandam mostrar as sugestões: conferir antes), o modelo forte quando a pergunta pede, e a conversa escrita no painel | as perguntas do dono dentro da meta |
+
+A 1ª entrega que o dono pediu é V1 + V2 + V3. Cada sessão abre com o plano dela (`software-build`).
+
+**Decisões técnicas do agente (declaradas):** "congelar" é o cérebro novo nascer com uma lista curta de
+ferramentas (a casa, a agenda, os lembretes, a busca, a hora, a memória); os chats antigos e as réguas que
+prendem as listas deles não mudam. A conta do gasto sai do caminho: confere uma vez por fala e soma no fim.
+
+**O que fica do roteiro antigo:** a H3 (o Viking mandando no HA) virou a V2; a H2m3 (a palavra abre a
+conversa) virou a V3; a voz rápida ("Depois da W2") virou a V1 e a V2; a P3 (a esfera ligada à voz) e o que
+restou da W2 (o mudo ao vivo, a ponte voltar sozinha, o laptop) entram nas sessões V que tocarem a ponte. O
+resto (15 a 21, 11b, H1b, H1h, H2c3, H2r, P5, P6) fica estacionado.
 
 ## Sessão 1 — correção, custos e runner (feita em 2026-09-20)
 
@@ -2119,7 +2167,7 @@ no campo da ponte não se apagava (`f8d22a5`: um `-` apaga); o interruptor da vo
 - O `ouvindo` nasce na placa: um aviso curto à ponte ao acordar ou ao apertar o botão (junto da H2m3).
   Uma camada por vez, com o roteiro e o "vai" do dono.
 
-### P4 — agir pela tela (a 1ª parte ✅ feita em 2026-12-04, a pedido do dono, D81; a 2ª aberta em 2026-12-04, D83)
+### P4 — agir pela tela (a 1ª parte ✅ feita em 2026-12-04, a pedido do dono, D81; a 2ª aberta em 2026-12-04, D83, e fechada em 2026-12-12 **sem o teste ao vivo**, por decisão do dono, D84)
 - ✅ **Concluir lembrete; os switches ON/OFF da casa** (o clique é do dono, nunca do modelo; uma lista
   fechada). Feito em `painel/acoes.py`, o único módulo de `painel/` que escreve: o interruptor liga direto
   (sem confirmar), só para os aparelhos da lista menos o da voz; cada lembrete tem um botão de concluir com

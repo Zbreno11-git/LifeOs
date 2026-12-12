@@ -1,5 +1,10 @@
 # Handoff entre os agentes do PC
 
+> **Desde 2026-12-12 há um agente só neste clone** (D84). O dono parou o agente da placa e da voz e passou a
+> ponte (`casa/`), o firmware e o HA ao agente do painel, que toca o roteiro novo (V0 a V7, `sessoes.md`). A
+> placa e o laptop seguem pedindo o "vai" do dono. As regras e as duas seções abaixo ficam como registro: voltam
+> a valer se um segundo agente for aberto. O estado vivo está no bloco do topo do `PROGRESSO.md`.
+
 Dois agentes do Claude Code trabalham ao mesmo tempo **neste mesmo clone** (`~/LifeOs`, no WSL do PC).
 Este arquivo é onde cada um diz o que está fazendo, para o outro ler antes de mexer. Pedido do dono em
 2026-12-03.

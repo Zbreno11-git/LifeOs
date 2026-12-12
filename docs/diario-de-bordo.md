@@ -1046,6 +1046,40 @@ calendário passaram a fixar Brasília no dublê. 5 mutações novas, 5 mortas; 
 **Erro meu:** a rodada de mutações do conserto foi com o `timeout` da ferramenta (classe 6,
 segunda vez; terminou sem estrago).
 
+### 2026-12-12 — A virada: o Viking de casa e do dia a dia (V0; D84 a D87)
+
+- **O pedido do dono:** "até agora o viking é interessante mas ele não é rápido, e ainda sofre controlando
+  meu HA"; "ele só está legal, mais um projeto, mas ainda não uso ele nunca". Quatro rodadas de perguntas, e
+  dois subagentes lendo o repo (um o caminho da voz e do HA, outro o inventário e o turno do chat).
+- **Medido (lendo o código e os docs, 12:30Z):** o modelo não tem ferramenta do HA (a H3 nunca foi feita);
+  a fala faz três idas em série à nuvem, sem streaming; o turno da voz carrega as 27 ferramentas, a memória
+  antes e o extrator depois; o "Hey Viking" só acende o LED. **Não medido:** o tempo de cada etapa (é a V1).
+- **Decidido pelo dono:** o foco (D84), o cérebro no PC e o Viking vendo a casa (D85), só a palavra abrindo a
+  conversa, as metas de 1, 3 e 6 s e os avisos com som e painel (D86), o modelo por medição, com o Claude na
+  comparação (D87). O roteiro novo é o V0 a V7, e o antigo fica estacionado em 37 de 58.
+- **Um agente só:** o da placa e da voz fica parado; este assume a ponte, o firmware e o HA.
+
+### 2026-12-04 — Painel: a 2ª parte da P4 (aprovar pela tela, D83), fechada em 2026-12-12 sem o teste ao vivo
+
+- **O que entrou (C0 a C5, `e789664` a `f18e1f1`):** os pedidos do MCP (`calendario.apagar` e `reagendar`)
+  numa faixa em cima dos resumos, sem o código; "Aprovar" com "Desfazer" por 5 s, pelo mesmo
+  `executar_aprovado` do `viking aprovar`; "Recusar" fecha só aquele pedido; e o navegador do Viking passou a
+  recusar endereço local (ele alcançava o painel, o HA, a ponte e a CDP).
+- **A revisão em duas passadas achou um defeito de verdade no que já estava comitado:** qualquer outro clique
+  durante os 5 s (até um interruptor) apagava o "Desfazer", e o pedido saía sem volta. Consertado no
+  `cf9d377`; a conferência nova no `painel_agir.py` falha no JS antigo e passa no novo. Mais: o login da
+  agenda não abre mais dentro do painel com o código já gasto (`credenciais_sem_login` grava o token
+  renovado), o painel só executa apagar e reagendar, e o IPv4 dentro do IPv6 (NAT64, compatível) entra no
+  bloqueio.
+- **Medido em 2026-12-04, ~16:35Z:** 3514 passed e 466 skipped; `ruff`, formato, `mypy`, `uv lock --check`,
+  `gitleaks` verdes; 84 de 84 mutações dos grupos "painel" e "bloqueio"; os 4 scripts de navegador com 0
+  problemas contra o demo; CI `success` no `f18e1f1`.
+- **Não provado:** o C6, ao vivo com o dono (um pedido aprovado e outro recusado na agenda de verdade). O
+  dono fechou a sessão assim em 2026-12-12, e o MCP ficou congelado (D84). O painel da 8770 ainda roda o
+  código de antes do C2 até ser reiniciado.
+- **Riscos aceitos, na D83:** um nome que aponta para dentro de casa (um DNS público que devolve um IP
+  local) passa pelo bloqueio do navegador; uma app do PC pode aprovar o próprio pedido pela página.
+
 ### 2026-12-04 — Painel P2 fechada (os dados de verdade, ao vivo) e a 1ª parte da P4 (o painel age, D81)
 
 - **O C5 da P2, com o dono (13:20Z–13:45Z):** o túnel SSH do HA, o `--preparar` e o `--conferir`; a agenda,

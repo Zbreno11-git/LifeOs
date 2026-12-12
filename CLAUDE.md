@@ -107,7 +107,8 @@ extensão WSL). A placa e o som ficam do lado do Windows.
   - A pasta `~/.config/viking-casa/` do PC é da ponte: só `stat`, como a do laptop.
 - **O som no WSL:** sai pelo PulseAudio do WSLg (`/mnt/wslg/PulseServer`). O `pulseaudio-utils` (`paplay`,
   `pactl`) foi instalado pelo dono em 2026-12-03; o `aplay` não está instalado.
-- **Dois agentes no mesmo clone**, o do painel e o da placa e da voz, desde 2026-12-03:
+- **Um agente só no clone desde 2026-12-12** (D84; o `handoff.md` diz). Antes, e se um segundo voltar,
+  dois agentes no mesmo clone, o do painel e o da placa e da voz (desde 2026-12-03):
   - o `handoff.md` da raiz diz quem toca o quê;
   - commit só dos próprios arquivos, nomeados um a um;
   - nunca `git add -A`, `stash`, `checkout --` nem `reset --hard`.

@@ -488,6 +488,12 @@ não reescritos). Código funcional em `archive/wristband-fail-test/`.
 
 ## Roadmap
 
+> **Desde 2026-12-12 o roteiro vigente é o V0 a V7 de `sessoes.md` ("O roteiro novo"; D84 a D87):** o Viking
+> como assistente de **casa e do dia a dia**, pela voz em casa e pelo painel do PC, com o cérebro da voz no PC
+> e a casa visível ao modelo por uma lista fechada. As finanças, o Gmail, o navegador automático e o MCP estão
+> **congelados**: o código e os testes ficam, e nada novo se constrói neles sem o dono pedir. O que segue
+> abaixo é o roteiro de antes, estacionado.
+
 > **Desde 2026-09-28 o roteiro vigente, sessão por sessão, é o de `sessoes.md` (Sessões 8–21,
 > D46–D52):** e-mail que sai → fundação de dados → nuvem no GCP com o Mac como "mãos" do navegador
 > → agente geral com busca na web → memória (aprende sozinho só do que o dono escreve) e documentos → coach de

@@ -5,7 +5,49 @@
 > sessão fecha, o que era narrativa vai para o diário, lição para `docs/erros.md`, decisão para
 > `docs/decisoes.md`, e este bloco passa a apontar para a próxima sessão.
 
-## ▶️ RETOMAR AQUI (W2) — 2026-12-04, 16:46Z (pelo `date -u`) — o dono parou: a W2 do C0 ao C5 feita (menos o mudo ao vivo); a prioridade dele agora é a voz rápida e objetiva
+## ▶️ RETOMAR AQUI — 2026-12-12, 13:20Z (pelo `date -u`) — a virada: a V0 feita; o próximo é abrir a V1 (medir)
+
+**Em que sessão estamos:** o **roteiro novo, V0 a V7** (`sessoes.md`, "O roteiro novo — o Viking de casa e do
+dia a dia"; D84 a D87). A V0 (os docs da virada) está feita. O plano aprovado pelo dono está em
+`~/.claude/plans/mensagem-do-mac-referencias-floofy-valley-of-1a675742-8012-4722-9f62-684542de554b.md` (fora
+do repo; o que importa dele está no `sessoes.md`).
+
+**O estado no mundo (medido em 2026-12-12 12:30Z):** `viking-painel` e `viking-ha-tunel` ativos, a 8124
+escuta, a 8770 dá 200 (roda o código de antes do C2 da P4 até ser reiniciada); a pasta do painel 700 e o
+arquivo 600; a 8771 e a 9333 fechadas. **Não conferido neste dia:** a ponte da voz na 8765 (um `nohup`, cai
+com o reinício do PC), a placa e o servidor da 4000.
+
+**Próximo passo:** abrir a **V1** com `software-build` (o plano com checkpoints e as perguntas ao dono).
+O primeiro checkpoint: a ponte (`src/lifeos/casa/ponte.py`) registrar o nome de cada etapa e os
+milissegundos (ouvir, o HA, o turno, a 1ª frase da fala, a fala inteira), **sem o texto**, com testes; depois o
+dono faz 5 falas e a tabela sai do log. Em seguida, a bancada de modelos (um script novo em `scripts/`), que
+só roda com o ok do dono no dia (gasta centavos) e depois de ele pôr a chave da Anthropic no `.env` (dizer a
+ele o nome da variável; nunca ler o valor).
+
+**O que reler:** `CLAUDE.md` e `AGENTS.md`; `sessoes.md` (o bloco "Começar" e "O roteiro novo");
+`docs/decisoes.md` (D84 a D87, e D70, D75, D78, D79, D81, D82, que seguem valendo onde não foram revistas);
+`handoff.md` (o aviso do topo); `src/lifeos/casa/ponte.py`, `casa/ha.py`, `casa/remoto.py`,
+`assistant/voz.py` e `assistant/na_nuvem.py` (o canal "voz"); a skill `software-build`.
+
+**Conferir antes de confiar:** `git status` limpo e o HEAD no remoto, com o CI pelo SHA; `ss -ltn | grep 8765`
+(a ponte está de pé?); `bash scripts/painel_servicos.sh estado`; `ls .mutacao.lock` não existe.
+
+**Não pode ser esquecido:**
+- as respostas do dono de 2026-12-12 estão na D84 a D87: só a voz e o painel; congelar, não apagar; só o
+  "Hey Viking", sem janela de réplica; a casa direta, com "confirmar antes" por aparelho; os avisos com som e
+  painel; a memória depois da resposta; o modelo por medição;
+- a meta de 1 s para a casa **não está prometida**: subir e transcrever leva 1,5 s hoje (2026-11-22);
+- o dono, 2026-12-04: "o raciocínio dele demora muito, e ele é muito enrolado. Preciso que ele seja mais
+  objetivo, como ter uma conversa com você";
+- a ponte nunca grava o texto da fala; a placa e o laptop só com o "vai" do dono; o endereço e o token do HA
+  nunca no repo, no log nem na tela; nenhum `viking chat`, `gmail`, `financas`, `maos`, `backup`, `prova-*`;
+- os aparelhos do dono: 2 NEEWER RGB62, 1 tomada NovaDigital, 4 módulos MINI Wi-Fi de 3 canais da NovaDigital
+  (ele não sabe como funcionam; conferir no app se são Tuya), e a tomada das luzes de natal, já no HA.
+
+**Depende do dono:** as 5 falas da medição; a chave da Anthropic no `.env`; o ok para a bancada gastar; a
+escolha do modelo.
+
+## (estacionado em 2026-12-12, D84) RETOMAR AQUI (W2) — 2026-12-04, 16:46Z (pelo `date -u`) — o dono parou: a W2 do C0 ao C5 feita (menos o mudo ao vivo); a prioridade dele agora é a voz rápida e objetiva
 
 **Em que sessão estamos:** a **W2 — a voz pelo PC** (D78, D82; `sessoes.md`, "Sessão W2", o parágrafo "Estado
 (2026-12-04 16:45Z)"), parada por decisão do dono depois do C5. O plano era o
@@ -189,7 +231,7 @@ O C5 da P2 é do agente do painel.
 - se a leitura morreu antes da hora: a última linha diz até onde contar; reabri-la reinicia a placa (avise
   o dono) e conta como um trecho novo.
 
-## ▶️ RETOMAR AQUI (painel) — 2026-12-04, 16:45Z (13:45 de São Paulo, pelo `date -u`) — antes de um compact; a 2ª parte da P4 (aprovar pela tela, D83) com C0–C4 no remoto e o C5 quase fechado (a revisão feita e consertada); **falta: o diário, o C6 ao vivo com o dono, e só então a barra 37 → 38**
+## (atendido: a P4 fechou em 2026-12-12 sem o C6, D84) RETOMAR AQUI (painel) — 2026-12-04, 16:45Z (13:45 de São Paulo, pelo `date -u`) — antes de um compact; a 2ª parte da P4 (aprovar pela tela, D83) com C0–C4 no remoto e o C5 quase fechado (a revisão feita e consertada); **falta: o diário, o C6 ao vivo com o dono, e só então a barra 37 → 38**
 
 **Em que sessão estamos:** o painel do PC (D77), pelo Claude Code do PC (WSL). A **2ª parte da P4**, aberta às
 15:52Z: o painel lista os pedidos que outra app fez pelo **MCP** (`calendario.apagar`/`reagendar`, os do `viking
