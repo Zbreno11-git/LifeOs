@@ -17,6 +17,8 @@ from typing import Any
 from lifeos.assistant import voz
 from lifeos.casa.som import ErroDoSom
 
+INICIO_BYTES = int(0.3 * voz.TAXA_DE_SAIDA) * 2  # 0,3 s de PCM de 16 bits
+
 
 class Fala:
     def __init__(self, cliente: Any):
@@ -34,7 +36,22 @@ class Fala:
         )
 
     def frase(self, texto: str) -> Iterator[bytes]:
-        """O PCM de uma frase, em pedaços, à medida que chega."""
+        """O PCM de uma frase, em pedaços, à medida que chega. Os primeiros pedaços se juntam até
+        `INICIO_BYTES` antes de ir ao tocador: chegando devagar, o tocador ficava sem som no meio
+        da sílaba (a "quebra na voz" que o dono ouviu em 2026-12-12)."""
+        guardado: bytes | None = b""
+        for pedaco in self._pedacos(texto):
+            if guardado is None:
+                yield pedaco
+                continue
+            guardado += pedaco
+            if len(guardado) >= INICIO_BYTES:
+                yield guardado
+                guardado = None
+        if guardado:
+            yield guardado
+
+    def _pedacos(self, texto: str) -> Iterator[bytes]:
         try:
             fluxo = self.cliente.models.generate_content_stream(
                 model=voz.MODELO_DE_FALAR, contents=texto, config=self.config

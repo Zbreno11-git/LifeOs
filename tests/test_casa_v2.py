@@ -586,3 +586,44 @@ def test_ouvir_recusa_o_que_nao_e_o_wav_do_aparelho_e_o_silencio_nao_chega_ao_mo
 
 def test_aparelho_e_luz_pelo_dominio():
     assert Aparelho("light.a", "a").luz and not Aparelho("switch.a", "a").luz
+
+
+class _Recusa400(Exception):
+    status_code = 400
+    message = "messages.1.content.0: campo X inválido"
+
+
+def test_a_conversa_recusada_pela_api_tenta_de_novo_sem_o_historico(caplog):
+    c, cliente, _, _ = _cerebro(
+        [(["Camberra."], [], "end_turn"), _Recusa400(), (["Paris."], [], "end_turn")]
+    )
+    list(c.responder("capital da Austrália?"))
+    with caplog.at_level("INFO"):
+        assert list(c.responder("e da França?")) == ["Paris."]
+    assert not c.falhou
+    assert len(cliente.pedidos[2]["messages"]) == 1  # a 2ª tentativa foi sem a conversa
+    assert "campo X" in caplog.text
+
+
+def test_a_recusa_sem_historico_nao_repete_e_fala_o_erro():
+    c, cliente, _, _ = _cerebro([_Recusa400(), (["nunca"], [], "end_turn")])
+    assert list(c.responder("oi")) == [cerebro.PENSAR_FORA]
+    assert len(cliente.pedidos) == 1 and c.falhou
+
+
+def test_a_fala_junta_o_comeco_antes_de_tocar():
+    from lifeos.casa import fala as fala_mod
+
+    pequenos = [b"\x00" * 1920] * 10  # 10 pedaços de 40 ms
+
+    class F(fala_mod.Fala):
+        def __init__(self):
+            pass
+
+        def _pedacos(self, texto):
+            yield from pequenos
+
+    saida = list(F().frase("oi"))
+    assert len(saida[0]) >= fala_mod.INICIO_BYTES
+    assert b"".join(saida) == b"".join(pequenos)
+    assert list(F().frase("oi")) == saida
