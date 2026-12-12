@@ -14,22 +14,29 @@ Um envio ou uma limpeza que pede aprovação volta no campo `aprovacao`: o códi
 aqui por `JANELA_S`, nunca é falado nem mandado ao TTS, e **dois toques** no botão mandam
 `confirma NNNN` como a próxima mensagem desta conversa (a barreira do motor o lê antes do modelo).
 
+Cada fala deixa no log uma linha `tempos:` com o estado, a origem e os milissegundos de cada
+etapa (V1, D86): só nomes fixos e números, nunca o que foi dito nem o que foi respondido.
+
 Pode ter `from __future__ import annotations`: nada daqui é tool do Gemini.
 """
 
 from __future__ import annotations
 
+import contextlib
+import logging
 import re
 import secrets
 import threading
 import time
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
 from typing import Any
 
 from lifeos.casa.ha import HA
 from lifeos.casa.remoto import ErroDoMotor, Motor
 from lifeos.casa.som import ErroDoSom
+
+log = logging.getLogger("viking.casa")
 
 INATIVA_S = 5 * 60  # uma conversa por voz que parou por 5 min recomeça do zero
 JANELA_S = 60  # os dois toques valem por 1 min depois de o Viking pedir
@@ -126,11 +133,14 @@ class Ponte:
         ha: HA,
         tocar: Callable[[Iterable[bytes]], int],
         relogio: Callable[[], float] = time.monotonic,
+        cronometro: Callable[[], float] = time.monotonic,
     ):
         self.motor = motor
         self.ha = ha
         self.tocar = tocar
         self.relogio = relogio
+        self.cronometro = cronometro  # só mede as etapas; a conversa usa o `relogio`
+        self.tempos: dict[str, int] = {}
         self.conversa = Conversa()
         self._uma_por_vez = threading.Lock()
 
@@ -141,6 +151,30 @@ class Ponte:
         self.conversa.ultima = agora
         return self.conversa
 
+    @contextlib.contextmanager
+    def _etapa(self, nome: str) -> Iterator[None]:
+        """Soma em `tempos[nome]` os milissegundos do bloco, também quando ele falha."""
+        inicio = self.cronometro()
+        try:
+            yield
+        finally:
+            self.tempos[nome] = self.tempos.get(nome, 0) + round(
+                (self.cronometro() - inicio) * 1000
+            )
+
+    def _marcando_o_primeiro(self, pedacos: Iterable[bytes]) -> Iterator[bytes]:
+        """Os mesmos pedaços; o primeiro que chega marca `fala_inicio` (o pedido da fala até o
+        primeiro áudio), só na primeira fala desta vez."""
+        inicio = self.cronometro()
+        for pedaco in pedacos:
+            if "fala_inicio" not in self.tempos:
+                self.tempos["fala_inicio"] = round((self.cronometro() - inicio) * 1000)
+            yield pedaco
+
+    def _registrar_tempos(self, estado: str, origem: str) -> None:
+        etapas = " ".join(f"{nome}={ms}" for nome, ms in self.tempos.items())
+        log.info("tempos: %s %s %s", estado, origem or "-", etapas)
+
     def _dizer(self, fala: str, ocultar: str = "", *, inteiro: bool = False) -> None:
         """Fala pelo motor e toca aqui. O código aberto (`ocultar`) nunca vai ao TTS, nem se o
         texto o trouxer por engano. Com `inteiro`, nada se corta: o motor recusa (413) o que não
@@ -148,11 +182,14 @@ class Ponte:
         if ocultar:
             fala = re.sub(rf"(?<!\d){re.escape(ocultar)}(?!\d)", "····", fala)
         if fala.strip():
-            self.tocar(self.motor.falar(fala if inteiro else fala[:MAX_FALA], inteiro=inteiro))
+            with self._etapa("fala"):
+                audio = self.motor.falar(fala if inteiro else fala[:MAX_FALA], inteiro=inteiro)
+                self.tocar(self._marcando_o_primeiro(audio))
 
     def _turno(self, mensagem: str) -> Resultado:
         conversa = self._conversa()
-        resposta = self.motor.responder(conversa.pedido(mensagem))
+        with self._etapa("turno"):
+            resposta = self.motor.responder(conversa.pedido(mensagem))
         conversa.absorver(resposta, self.relogio())
         fala = texto_para_falar(resposta)
         if not conversa.codigo:
@@ -185,26 +222,37 @@ class Ponte:
     def _com_a_vez(self, trabalho: Callable[[], Resultado]) -> Resultado:
         if not self._uma_por_vez.acquire(blocking=False):
             raise Ocupada("outra fala ainda está em curso")
+        self.tempos = {}
+        estado, origem = "falhou", ""
         try:
-            interruptor = self.ha.ligado()
-            if not interruptor.ligado:
-                return Resultado("desligado", fala=interruptor.motivo)
-            return trabalho()
-        except (ErroDoMotor, ErroDoSom) as exc:
-            return Resultado("erro", fala=str(exc))
+            with self._etapa("total"):
+                try:
+                    with self._etapa("interruptor"):
+                        interruptor = self.ha.ligado()
+                    if not interruptor.ligado:
+                        resultado = Resultado("desligado", fala=interruptor.motivo)
+                    else:
+                        resultado = trabalho()
+                except (ErroDoMotor, ErroDoSom) as exc:
+                    resultado = Resultado("erro", fala=str(exc))
+            estado, origem = resultado.estado, resultado.origem
+            return resultado
         finally:
+            self._registrar_tempos(estado, origem)
             self._uma_por_vez.release()
 
     def falou(self, wav: bytes) -> Resultado:
         """Uma fala do aparelho (o WAV do botão)."""
 
         def trabalho() -> Resultado:
-            texto = self.motor.ouvir(wav).strip()
+            with self._etapa("ouvir"):
+                texto = self.motor.ouvir(wav).strip()
             if not texto:
                 return Resultado("vazio")
-            do_ha = self.ha.conversar(texto)
-            if do_ha is None and (resto := sem_chamamento(texto)):
-                do_ha = self.ha.conversar(resto)  # "Vicky, acende…" → "acende…"
+            with self._etapa("ha"):
+                do_ha = self.ha.conversar(texto)
+                if do_ha is None and (resto := sem_chamamento(texto)):
+                    do_ha = self.ha.conversar(resto)  # "Vicky, acende…" → "acende…"
             if do_ha is not None:
                 self._dizer(do_ha.fala)
                 return Resultado("ok", "ha", do_ha.fala)

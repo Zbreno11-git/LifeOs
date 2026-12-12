@@ -245,6 +245,112 @@ _PREVIA = (
 )
 
 
+# --- os tempos de cada etapa (V1, D86) -------------------------------------------------------------
+
+
+class _Cronometro:
+    """Cada leitura anda 10 ms: as etapas saem com números certos, sem relógio de verdade."""
+
+    def __init__(self):
+        self.agora = 0.0
+
+    def __call__(self):
+        self.agora += 0.010
+        return self.agora
+
+
+def _tempos(caplog):
+    linhas = [r.getMessage() for r in caplog.records if r.getMessage().startswith("tempos: ")]
+    assert len(linhas) == 1, linhas
+    _, estado, origem, *etapas = linhas[0].split(" ")
+    return estado, origem, {nome: int(ms) for nome, ms in (e.split("=") for e in etapas)}
+
+
+def test_os_tempos_de_uma_fala_do_viking_vao_ao_log_sem_o_texto(caplog):
+    motor = _Motor(ouvido="SENTINELA-OUVIDO", respostas=[_resposta("SENTINELA-RESPOSTA")])
+    p, _ = _ponte(motor, _HA())
+    p.cronometro = _Cronometro()
+    with caplog.at_level("INFO", logger="viking.casa"):
+        assert p.falou(b"wav").estado == "ok"
+    estado, origem, etapas = _tempos(caplog)
+    assert (estado, origem) == ("ok", "viking")
+    assert list(etapas) == ["interruptor", "ouvir", "ha", "turno", "fala_inicio", "fala", "total"]
+    # duas leituras do cronômetro por etapa: 10 ms cada; a fala e o total contêm as de dentro
+    assert etapas["interruptor"] == etapas["ouvir"] == etapas["ha"] == etapas["turno"] == 10
+    assert etapas["fala_inicio"] == 10
+    assert etapas["fala"] == 30
+    assert etapas["total"] == 130
+    assert "SENTINELA" not in caplog.text
+
+
+def test_a_mesma_etapa_duas_vezes_soma_e_o_primeiro_audio_marca_uma_vez_so(caplog):
+    class _EmDois(_Motor):
+        def falar(self, texto, *, inteiro=False):
+            yield b"um"
+            yield b"dois"
+
+    p, tocados = _ponte(_EmDois(respostas=[_resposta()]), _HA())
+    p.cronometro = _Cronometro()
+    with caplog.at_level("INFO", logger="viking.casa"):
+        p.falou(b"wav")
+    _, _, etapas = _tempos(caplog)
+    assert tocados == [b"umdois"]
+    assert etapas["fala_inicio"] == 10  # o segundo pedaço não a remarca
+    assert etapas["fala"] == 30
+
+    p.tempos = {}
+    for _ in range(2):
+        with p._etapa("repetida"):
+            pass
+    assert p.tempos == {"repetida": 20}
+
+
+def test_o_que_o_ha_faz_nao_tem_turno_nos_tempos_e_as_duas_perguntas_somam(caplog):
+    ha = _HA(reconhece={"acende a luz": RespostaDoHA("Acendi.", True)})
+    p, _ = _ponte(_Motor(ouvido="Vicky, acende a luz"), ha)
+    p.cronometro = _Cronometro()
+    with caplog.at_level("INFO", logger="viking.casa"):
+        assert p.falou(b"wav").origem == "ha"
+    estado, origem, etapas = _tempos(caplog)
+    assert (estado, origem) == ("ok", "ha")
+    assert "turno" not in etapas
+    assert ha.ouviu == ["Vicky, acende a luz", "acende a luz"]
+    assert etapas["ha"] == 10  # uma etapa só, com as duas idas dentro
+
+
+def test_desligado_e_o_erro_tambem_deixam_os_tempos(caplog):
+    p, _ = _ponte(_Motor(), _HA(ligado=False))
+    with caplog.at_level("INFO", logger="viking.casa"):
+        assert p.falou(b"wav").estado == "desligado"
+    estado, origem, etapas = _tempos(caplog)
+    assert (estado, origem) == ("desligado", "-")
+    assert list(etapas) == ["interruptor", "total"]
+
+    caplog.clear()
+    motor = _Motor(respostas=[remoto.ErroDoMotor("SENTINELA-ERRO", status=503)])
+    p, _ = _ponte(motor, _HA())
+    with caplog.at_level("INFO", logger="viking.casa"):
+        assert p.falou(b"wav").estado == "erro"
+    estado, _, etapas = _tempos(caplog)
+    assert estado == "erro"
+    assert "turno" in etapas and "fala" not in etapas
+    assert "SENTINELA" not in caplog.text
+
+
+def test_uma_falha_que_nao_e_do_motor_nem_do_som_deixa_os_tempos_e_sobe(caplog):
+    class _Quebra(_Motor):
+        def ouvir(self, _wav):
+            raise ValueError("SENTINELA-QUEBRA")
+
+    p, _ = _ponte(_Quebra(), _HA())
+    with caplog.at_level("INFO", logger="viking.casa"), pytest.raises(ValueError):
+        p.falou(b"wav")
+    estado, _, etapas = _tempos(caplog)
+    assert estado == "falhou" and "ouvir" in etapas and "total" in etapas
+    assert "SENTINELA" not in caplog.text
+    assert p._uma_por_vez.acquire(blocking=False)  # a vez foi devolvida
+
+
 def _com_aprovacao(texto="Li o e-mail; toque duas vezes para enviar."):
     return _resposta(
         texto,

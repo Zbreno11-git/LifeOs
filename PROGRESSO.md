@@ -17,6 +17,12 @@ escuta, a 8770 dá 200 (roda o código de antes do C2 da P4 até ser reiniciada)
 arquivo 600; a 8771 e a 9333 fechadas. **Não conferido neste dia:** a ponte da voz na 8765 (um `nohup`, cai
 com o reinício do PC), a placa e o servidor da 4000.
 
+**Feito da V1 (2026-12-12 ~13:45Z):** a ponte registra uma linha `tempos:` por fala, com o estado, a origem e
+os milissegundos de `interruptor`, `ouvir`, `ha`, `turno`, `fala_inicio` (o pedido da fala até o 1º áudio),
+`fala` e `total`, sem texto (`casa/ponte.py`; 5 testes novos em `tests/test_casa.py`, 3 mutações à mão mortas;
+3519 passed). **Ainda não medido ao vivo:** a ponte da 8765 estava **fora** às 12:30Z (o `ss -ltn` não a
+mostrou) e precisa subir com o código novo, com o "vai" do dono, antes das 5 falas.
+
 **Próximo passo:** abrir a **V1** com `software-build` (o plano com checkpoints e as perguntas ao dono).
 O primeiro checkpoint: a ponte (`src/lifeos/casa/ponte.py`) registrar o nome de cada etapa e os
 milissegundos (ouvir, o HA, o turno, a 1ª frase da fala, a fala inteira), **sem o texto**, com testes; depois o
