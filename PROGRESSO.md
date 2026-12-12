@@ -5,20 +5,68 @@
 > sessão fecha, o que era narrativa vai para o diário, lição para `docs/erros.md`, decisão para
 > `docs/decisoes.md`, e este bloco passa a apontar para a próxima sessão.
 
-## ▶️ RETOMAR AQUI — 2026-12-12, 18:20Z (pelo `date -u`) — a V3 e a T1 abertas, intercaladas (D89, D90); C1, C2 e T1a feitos
+## ▶️ RETOMAR AQUI — 2026-12-12, 18:30Z (pelo `date -u`) — antes de um compact; C1, C2 e T1a fechados; o dono deu o **"vai" do C3**
+
+**Estado do repositório:** árvore limpa (só `viking.md` e `viking-prompt-wsl.md`, do dono, não rastreados: nunca
+commitar) · HEAD = o commit deste bloco (o anterior, `966d3d9`, T1a, CI `success` conferido pelo SHA) · travas:
+nenhuma (`.mutacao.lock` ausente) · execuções em background: nenhuma.
+
+**Estado do mundo (medido às 18:27Z):**
+- o WSL foi reiniciado pelo dono às ~18:16Z (o VS Code antigo tinha ficado de pé e o WSL ficou sem memória);
+- a ponte na 8765 (subida de novo pelo `nohup`, com o código do C1: `/acordou` existe; a placa velha não o chama);
+- o painel (8770) e o túnel do HA (8124) voltaram pelo `systemd --user`;
+- o servidor da placa (4000) **parado**; a placa ainda com o firmware da V2 (o C2 só compilou).
 
 **Em que sessão estamos:** a V3 ("Hey Viking" abre a conversa) e a T1 (os lembretes no Tasker), intercaladas
-(`sessoes.md`, "### V3 … e T1"; o plano com as decisões técnicas está lá). Ordem: C0 → C1 → C2 → (o "vai" do C3;
-enquanto espera: T1a → T1b → T1c → T1d) → C3 → C4 → C5.
+(`sessoes.md`, "### V3 … e T1"; o plano com as decisões técnicas e os números medidos está lá; D89, D90).
 
 | C | Estado |
 |---|---|
-| C0 (a sonda, os docs, D89/D90, a barra 3 de 10) | ✅ 2026-12-12 |
-| C1 (`/acordou` na ponte, `casa/palavra.py`, 44 testes em `tests/test_casa_v3.py`, 12 mutações "casa:" mortas) | ✅ 2026-12-12 |
-| C2 (o firmware, só compilar: RAM 27,0%, flash 41,0%; os números em `sessoes.md`) | ✅ 2026-12-12; **não gravado** |
-| T1a (`src/lifeos/tasker/`: `contrato.py`, `sessao.py`, `ferramentas.py`; `tests/test_tasker.py` e `tests/test_tasker_real.py`, 54 testes, o real com banco temporário) | ✅ 2026-12-12 |
-| T1b–T1d (o cérebro, o painel, a ponta a ponta) | ⬜ a próxima: T1b, as 12 no `cerebro.py` e a sessão aberta na partida da ponte |
-| C3 ⏸ (gravar a placa: o "vai") · C4 (revisão e portões) · C5 ⏸ (ao vivo) | ⬜ |
+| C0 (a sonda, os docs, D89/D90, a barra 3 de 10) | ✅ `f2d21fe` |
+| C1 (`/acordou` na ponte, `casa/palavra.py`, 44 testes em `tests/test_casa_v3.py`, 12 mutações "casa:" mortas) | ✅ `8c993de` |
+| C2 (o firmware, só compilar: RAM 27,0%, flash 41,0%; os números em `sessoes.md`) | ✅ `6a07ff9`; **não gravado** |
+| T1a (`src/lifeos/tasker/`: `contrato.py`, `sessao.py`, `ferramentas.py`; 54 testes em `tests/test_tasker.py` e `tests/test_tasker_real.py`) | ✅ `966d3d9` |
+| **C3 ⏸→▶ gravar a placa** | ⬜ **a próxima**: o dono deu o "vai" em 2026-12-12 ~18:25Z |
+| T1b (as 12 no cérebro, a sessão aberta na partida da ponte) | ⬜ depois do C3 (ou enquanto a placa espera o dono) |
+| T1c (o painel lê o Hoje do Tasker) · T1d (ponta a ponta: já coberta em boa parte pelo `test_tasker_real.py`) | ⬜ |
+| C4 (revisão, mutações "casa:" e "tasker:", docs, `AGENTS.md`) · C5 ⏸ (ao vivo) | ⬜ |
+
+**Próximo passo exato (C3, com o "vai" do dono, um passo por vez, esperando o dono em cada um):**
+1. Dizer ao dono o roteiro antes (memória `testes-com-o-dono-no-hardware`): o que vai acontecer, o que ele confere.
+2. Subir o servidor da 4000 de um `powershell.exe` (`firmware/viking-voz/BRINGUP.md`, "No PC"); conferir pelos
+   processos do Windows (`Get-CimInstance … rfc2217`), nunca com `nc`.
+3. O boot log **antes** de gravar: `env -u ESPTOOL_CFGFILE ~/.platformio/penv/bin/python serial_log.py 25 --reset`
+   (anotar a versão que está nela).
+4. Gravar: `cd ~/LifeOs/firmware/viking-voz && env -u ESPTOOL_CFGFILE ~/.platformio/penv/bin/pio run -e xiao_s3 -t upload -j 4`
+   pelo `127.0.0.1:4000` (o comando exato no `BRINGUP.md`).
+5. O serial depois: esperado o boot, a escuta e, com o dono dizendo "Hey Viking": acordou → o bipe no PC → gravando →
+   "fim: silêncio" → `/falar?origem=palavra` 202 → a resposta. Na ponte: `acordou: ouvindo …` e
+   `tempos: ok … palavra …` no `~/.local/state/viking-casa/ponte.log`; o log das ativações em
+   `~/.local/state/viking-casa/ativacoes.jsonl` (600).
+6. Anotar no serial a linha com piso/limiar/aviso/heap (a memória livre com a 2ª conexão TLS: o risco do plano).
+   Se o fim da fala estiver cedo ou tarde, ajustar pela USB: `VKC1 FIM <silencio_ms> <ninguem_ms> <fala_ms> <fator_x10>`
+   (hoje 800 5000 300 30), sem gravar de novo.
+
+**Reler, nesta ordem:**
+1. `CLAUDE.md` e `AGENTS.md` — as regras do PC (a placa, o `-j 4`, o `env -u ESPTOOL_CFGFILE`, um cliente por vez)
+2. este bloco
+3. `sessoes.md`, "### V3 … e T1" — o plano, as decisões técnicas e os números do fim da fala
+4. a memória `testes-com-o-dono-no-hardware` e a skill `esp32-development`
+5. `firmware/viking-voz/BRINGUP.md`, "No PC" — os comandos da placa
+6. `firmware/viking-voz/src/main.cpp` (`atenderPalavra`, `gravarPalavra`, `tarefaDoAviso`, `tratarFim`) e
+   `src/lifeos/casa/ponte.py` (`acordou`) — o que o serial e o log devem mostrar
+7. para o T1b: `src/lifeos/tasker/ferramentas.py` e `src/lifeos/casa/cerebro.py` (`FERRAMENTAS`, `_executar`,
+   `sistema`), `src/lifeos/casa/terminal.py` (`_ponte_do_pc`)
+
+**Decisões desta conversa (e onde ficaram escritas):**
+- o "vai" do C3 — o dono, 2026-12-12 — neste bloco;
+- os nomes que o modelo vê: os da spec do dono (`ver_hoje`, `buscar_no_tasker`, `desfazer_no_tasker`; o resto
+  igual ao Tasker) — o agente — `src/lifeos/tasker/contrato.py`;
+- a recusa do Tasker perde só o embrulho do SDK ("Error executing tool <nome>: ") — o agente — `sessao.py`;
+- a preparação dos testes reais (projeto pausado, cartão do quadro) pelo perfil `claude` do Tasker, só no banco
+  temporário, como os testes do próprio Tasker — o agente — `tests/test_tasker_real.py`;
+- as respostas do dono da abertura (bipe, 15 s, V3b, Firestore concluído sem migrar, e-mail mantido, painel lê o
+  Tasker, direto do PC) — D89, D90 e `sessoes.md`.
 
 **Medido no T1a (2026-12-12):**
 - a recusa do Tasker chega como `Error executing tool <nome>: <frase>`: a sessão tira só o embrulho;
@@ -32,11 +80,34 @@ enquanto espera: T1a → T1b → T1c → T1d) → C3 → C4 → C5.
 **Dívida:** `tests/test_motor.py::test_fumaca_dos_vencidos_so_conta` falhou 1 vez numa suíte inteira e passou
 sozinho e na suíte seguinte (cria com `datetime.now()` e conta logo depois: corrida de relógio, de antes da V3).
 
+**T1b, o que já está decidido:** as 12 entram como `contrato.para_o_modelo()` depois de `casa_agir` e `agenda`
+em `cerebro.FERRAMENTAS` (ordem fixa: o começo da conversa do Haiku não muda); o `_executar` manda todo nome do
+contrato a `ferramentas.Tasker.executar`; uma linha nova no texto de sistema fixo (os lembretes moram no Tasker; os
+ids nunca se falam; a recusa do Tasker se diz como veio; na dúvida, `ultimas_acoes` antes de repetir; "daqui a X" em
+ISO com o fuso pela linha [agora: …]); `MAX_VOLTAS` (4) talvez pouco para buscar → mudar → falar (medir);
+`casa/terminal.py:_ponte_do_pc` monta `Tasker(Sessao(python_do_tasker()), registrar)` com a origem "voz" e **abre a
+sessão na partida, numa thread** (a voz não paga 1–2 s nem a falha do interop); `python_do_tasker()` None → `Tasker(None, …)`,
+que diz "o Tasker não está neste computador". O painel (T1c) abre a sua própria sessão (outro processo).
+
+**Depende do dono:** estar na bancada para o C3 (ouvir o bipe, falar o "Hey Viking", dizer se o fim da fala cortou).
+
+**Riscos do próximo passo:** gravar a placa não é irreversível (o firmware da V2 está no git, `40641e9`), mas a
+placa reinicia a cada conexão; a 2ª conexão TLS pode faltar memória interna (o serial mostra o heap; plano B: o
+dono espera o bipe para falar). Nenhum gasto além das falas de teste (Haiku e TTS, centavos).
+
+**Antes de confiar neste bloco, confira:**
+- `git status --short` só com os dois arquivos do dono; `git log -1` = o commit deste bloco, igual ao remoto;
+- `gh run list --limit 2 --json headSha,conclusion` → o deste bloco e o `966d3d9` `success`;
+- `ss -ltn` → 8765, 8770 e 8124; `pgrep -af "bin/viking casa"` → uma ponte só;
+- `free -m` → memória disponível acima de ~1 GB (senão, procurar um VS Code antigo de pé: dois `server-main.js`);
+- `ls .mutacao.lock` → ausente.
+
 **O Tasker (regras do dono):** o repo dele (`/mnt/c/Users/<dono>/tasker`) é só leitura (sem `uv`/`pip`/`git`
 lá, sem abrir o `tasker.db`); todo teste com `TASKER_DADOS` numa pasta em `/mnt/c/Users/<dono>/AppData/Local/Temp/`
 e `WSLENV=TASKER_DADOS/p`; o banco real só no C5, com o dono; nenhuma recusa contornada. A spec é a
 `docs/integracoes/viking.md` do repo do Tasker (uma cópia do dono, `viking.md`, está não rastreada na raiz: não
 commitar, nem o `viking-prompt-wsl.md`).
+
 
 ## (atendido) RETOMAR AQUI — 2026-12-12, 16:04Z (pelo `date -u`) — antes de um compact; V0, V1 e V2 fechadas; a próxima é **planejar e implementar a V3**
 
