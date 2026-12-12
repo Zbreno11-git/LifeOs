@@ -19,6 +19,7 @@ import datetime as dt
 import getpass
 import ipaddress
 import json
+import logging
 import os
 import secrets
 import shutil
@@ -30,6 +31,7 @@ from typing import Any
 from lifeos import config as vk_config
 from lifeos.casa import config, palavra, som
 
+log = logging.getLogger("viking.casa")
 VALIDADE_DA_CONTA_DIAS = 365  # a rotação da chave da conta (o Google aceita sem limite aqui)
 VALIDADE_DO_TLS_DIAS = 10 * 365  # o certificado fixado no aparelho: trocar = gravar o firmware
 AVISAR_DIAS = 30  # o `--conferir` avisa antes de a chave da conta vencer (e a voz parar)
@@ -336,6 +338,33 @@ def eventos_falados(eventos: Any, fuso: Any) -> list[dict[str, str]]:
     ]
 
 
+def _tasker(registrar: Any) -> Any:
+    """Os lembretes no Tasker do dono (T1, D90), direto deste PC. A sessão abre já, numa thread: a
+    primeira fala não paga a subida (~1-2 s) nem as tentativas do interop. Sem o Tasker neste PC, as
+    ferramentas dizem isso ao modelo, nunca caladas."""
+    import atexit
+    import threading
+
+    from lifeos.tasker.ferramentas import Tasker
+    from lifeos.tasker.sessao import Sessao, TaskerFora, python_do_tasker
+
+    python = python_do_tasker()
+    if python is None:
+        log.warning("tasker: não achei o Tasker neste PC; os lembretes ficam fora")
+        return Tasker(None, registrar)
+    sessao = Sessao(python)
+
+    def abrir() -> None:
+        try:
+            sessao.abrir()
+        except TaskerFora as exc:  # a próxima chamada tenta de novo
+            log.error("tasker: não abriu na partida: %s", exc)
+
+    threading.Thread(target=abrir, name="tasker-abrir", daemon=True).start()
+    atexit.register(sessao.fechar)
+    return Tasker(sessao, registrar)
+
+
 def _ponte_do_pc(cfg: config.Config, ha: Any, tocar: Any):
     """A V2 (D85, D88): o Whisper, o Haiku e o TTS em fluxo, todos daqui."""
     import anthropic
@@ -362,6 +391,7 @@ def _ponte_do_pc(cfg: config.Config, ha: Any, tocar: Any):
         lambda dia: eventos_falados(
             agenda.por_data(dia.isoformat(), sem_login=True), viking.TIMEZONE
         ),
+        tasker=_tasker(registrar),
     )
     gemini = genai.Client(
         api_key=viking.GEMINI_API_KEY,

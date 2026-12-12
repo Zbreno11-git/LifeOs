@@ -182,6 +182,13 @@ class Sessao:
             except Exception as exc:  # noqa: BLE001 - fechar o que já caiu: só a classe no log
                 log.warning("tasker: fechar falhou: %s", type(exc).__name__)
 
+    def abrir(self) -> None:
+        """Abre já, se fechada (a partida da ponte, numa thread: a 1ª fala não paga a subida nem
+        as tentativas do interop). `TaskerFora` se não abriu; a próxima chamada tenta de novo."""
+        with self._vez:
+            if self._cliente is None:
+                self._abrir()
+
     def fechar(self) -> None:
         with self._vez:
             self._derrubar()

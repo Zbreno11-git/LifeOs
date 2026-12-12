@@ -27,7 +27,7 @@ nenhuma (`.mutacao.lock` ausente) · execuções em background: nenhuma.
 | C2 (o firmware, só compilar: RAM 27,0%, flash 41,0%; os números em `sessoes.md`) | ✅ `6a07ff9`; **não gravado** |
 | T1a (`src/lifeos/tasker/`: `contrato.py`, `sessao.py`, `ferramentas.py`; 54 testes em `tests/test_tasker.py` e `tests/test_tasker_real.py`) | ✅ `966d3d9` |
 | C3 (gravar a placa, com o dono na bancada) | ✅ gravada às 18:54Z (abaixo); conserto do fim da fala no firmware |
-| T1b (as 12 no cérebro, a sessão aberta na partida da ponte) | ⬜ depois do C3 (ou enquanto a placa espera o dono) |
+| T1b (as 12 no cérebro depois de `casa_agir`/`agenda`, a linha no texto de sistema, `MAX_VOLTAS` 6, `Sessao.abrir` na partida numa thread; 15 testes em `tests/test_casa_tasker.py`; suíte 3733 passed às 18:59Z) | ✅ commit deste passo. ⚠️ **A ponte de pé (subida às ~18:20Z) ainda roda o código do C1.** Reiniciá-la carrega o T1b, e a voz passa a escrever no **Tasker real** do dono: só no C5, com ele junto |
 | T1c (o painel lê o Hoje do Tasker) · T1d (ponta a ponta: já coberta em boa parte pelo `test_tasker_real.py`) | ⬜ |
 | C4 (revisão, mutações "casa:" e "tasker:", docs, `AGENTS.md`) · C5 ⏸ (ao vivo) | ⬜ |
 
