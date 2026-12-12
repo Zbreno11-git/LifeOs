@@ -5,7 +5,80 @@
 > sessão fecha, o que era narrativa vai para o diário, lição para `docs/erros.md`, decisão para
 > `docs/decisoes.md`, e este bloco passa a apontar para a próxima sessão.
 
-## ▶️ RETOMAR AQUI — 2026-12-12, 20:35Z (pelo `date -u`) — o C4 fechado; o próximo é o **C5, ao vivo com o dono, um passo por vez**
+## ▶️ RETOMAR AQUI — 2026-12-12, 23:05Z (pelo `date -u`) — antes de um compact, no meio do C5; o próximo é **gravar a placa com o firmware novo (o "vai" do dono já dado) e seguir o C5 até fechar a V3 e a T1**
+
+**Estado do repositório:** HEAD = o commit deste bloco (o anterior, `fb12332`, C4, CI `success` pelo SHA) · árvore
+limpa, menos `viking.md` e `viking-prompt-wsl.md` (do dono, nunca commitar) · sem `.mutacao.lock` · nada em background.
+
+**Estado do mundo (medido às 23:01Z):**
+- **a ponte nova**, PID 60174, subida às 21:24Z por `setsid nohup viking casa >> ~/.local/state/viking-casa/ponte.log`
+  (o log em hora local, −03), com o código do C4: **fala com o Tasker real do dono** (`tasker: aberto`);
+- **o painel** (`viking-painel.service`) reiniciado às ~21:26Z: lê o Hoje real ("0 hoje · 4 nos próximos 7 dias", sem
+  erro) e conclui no Tasker real pelo clique; o túnel do HA na 8124;
+- **o servidor da placa (4000) de pé** (`python.exe` 15008 e 21180, de um `powershell.exe`); nenhum cliente do serial;
+- **a placa com o firmware `8ead965`** (a V3 + o conserto do bipe) e, na NVS, `VKC1 FIM 800 5000 500 30` (o `fala` em
+  500, do teste das 22:52Z). **O firmware novo (D92) está compilado e commitado, NÃO gravado.**
+
+**Em que sessão estamos:** a V3 e a T1 (`sessoes.md`, "### V3 … e T1": a tabela "Feito até o C4" e a linha do C5 com
+tudo o que se mediu hoje). C0–C4 ✅. C5 em curso: os passos 1 (reiniciar) e 2 (os 10 pedidos) feitos; o achado do
+"Hey Viking" sem nada depois virou a D92.
+
+**Próximo passo exato — o dono deu o "vai" para gravar, testar e seguir o C5 ("grava, testa e implementa e segue o
+plano e qualquer coisa ainda em aberto - tem meu vai"):**
+1. **Gravar** (nenhum cliente do serial aberto): `cd ~/LifeOs/firmware/viking-voz && env -u ESPTOOL_CFGFILE
+   ~/.platformio/penv/bin/pio run -e xiao_s3 -t upload -j 4` (1,5 a 2,5 min; esperado 4 × "Hash of data verified").
+2. **Voltar o `fala` a 300 e testar com o dono** (ele fala; eu leio): `env -u ESPTOOL_CFGFILE
+   ~/.platformio/penv/bin/python vkc1.py "FIM 800 5000 300 30" 270` (de `firmware/viking-voz/`; pelo Monitor, uma
+   linha por evento). Esperado: `fim da fala: gravado: … fala=300 ms`. O dono faz, avisado quando a placa voltar:
+   "Hey Viking" + silêncio ×2 → `fim: ninguem falou` e nada na ponte; bipe → "que horas são?"; bipe → "desliga as luzes
+   de natal"; bipe → "sim" (o mais curto: tem de chegar). A linha do serial agora diz `som depois do bipe N ms`.
+   Se o "sim" não passar, descer o `fala` (200) pelo mesmo comando. Anotar os números no `sessoes.md` (linha do C5).
+3. **T1, a spec §7 no banco real**, com o dono falando: "me lembra de ligar pro contador amanhã às 10" → aparece no
+   Tasker; "muda pra 11"; "desfaz isso"; "o que eu tenho hoje?"; as duas recusas (o dono prepara um projeto
+   **pausado** e um **cartão do quadro** no Tasker, ou diz quais existem) ditas como o Tasker escreve. Conferir no
+   `ponte.log` e no registro (`viking registro`, origem "voz").
+4. **O painel:** o lembrete criado pela voz aparece; o dono clica em concluir (o registro com a origem "painel").
+5. **O Firestore:** `viking lembretes --nuvem` (só lista), mostrar a contagem e os títulos ao dono, **esperar o ok
+   explícito dele para aquela lista** (é a regra do plano para o que conclui em massa), concluir cada um pelo
+   `lifeos.reminders.service.concluir` (passa pelo registro e pelo motor, desfazível 30 dias) e conferir de N para 0.
+6. **Fechar a V3 e a T1:** o diário, a barra (V3 e T1 ✅ → 5 de 10), o `sessoes.md` (C5 ✅ com os números; a próxima
+   sessão no bloco "Começar a próxima sessão"), a memória `viking-rumo-casa-e-dia-a-dia` se algo mudou, o
+   `PROGRESSO.md` apontando a próxima; suíte, `ruff`, commit nomeado, push, CI pelo SHA.
+**Em aberto, depois da V3/T1 (não é deste passo):** a H2r (os disparos falsos como negativos, D91), a V3b.
+
+**Reler, nesta ordem:**
+1. `CLAUDE.md` e `AGENTS.md` (as regras do PC; "A placa só conta o silêncio depois do bipe", agora também o começo)
+2. este bloco
+3. `sessoes.md`, "### V3 … e T1" — a tabela "Feito até o C4" e a linha do C5
+4. `docs/decisoes.md` D89, D90, D91 e D92
+5. a memória `testes-com-o-dono-no-hardware` e a skill `esp32-development`; `firmware/viking-voz/BRINGUP.md` "No PC"
+6. `firmware/viking-voz/src/main.cpp` (`gravarPalavra`) e `firmware/viking-voz/vkc1.py`
+
+**Decisões desta conversa (e onde ficaram escritas):**
+- os 10 pedidos e o achado do silêncio — medido com o dono — `sessoes.md` (linha do C5);
+- "fala-se depois do bipe" — **o dono**, ~23:00Z — D92, `AGENTS.md`, `main.cpp`;
+- o "vai" para gravar, testar e seguir o plano — **o dono**, ~23:03Z — este bloco;
+- os 3 achados da revisão que ficam — o agente — `sessoes.md` ("Ficam como estão"; o do `somMs` foi resolvido pela D92).
+
+**Não pode ser esquecido:**
+- a gravação **não apaga a NVS**: o `fala=500` fica até o `vkc1.py "FIM 800 5000 300 30"`;
+- a ponte e o painel já escrevem no **Tasker real**: nada de testes automáticos contra eles; um reinício do WSL os sobe;
+- um cliente por vez na 4000 (gravar, `vkc1.py`, `serial_log.py`); abrir o serial reinicia a placa;
+- o `ponte.log` está em hora local (−03); o `ativacoes.jsonl` em UTC;
+- `pgrep` com colchete; a saída do pytest nunca por um `| tail` antes de um commit.
+
+**Depende do dono:** estar no estúdio e falar os testes; o projeto pausado e o cartão do quadro no Tasker; o ok
+explícito para a lista do Firestore.
+
+**Riscos:** gravar não é irreversível (o `8ead965` está no git). O passo 3 escreve no Tasker real (desfazível pelo
+`desfazer_no_tasker` e pelo registro). O passo 5 conclui lembretes da nuvem (pelo registro, 30 dias). Gasto: falas de
+teste (centavos).
+
+**Antes de confiar neste bloco, confira:** `git status --short` (só os dois do dono); HEAD = `origin/master`, CI do SHA
+`success`; `ss -ltn` com 8765, 8770 e 8124; `pgrep -af "[b]in/viking casa"` → só o 60174; os `python.exe` do `rfc2217`
+(15008, 21180); nenhum cliente do serial (`pgrep -af "[s]erial_log|[v]kc1"`); `free -m` acima de ~1 GB.
+
+## (atendido em parte: o C5 seguiu no bloco de 23:05Z) RETOMAR AQUI — 2026-12-12, 20:35Z (pelo `date -u`) — o C4 fechado; o próximo era o **C5**
 
 **Estado do repositório:** HEAD = o commit do C4 (este bloco) · árvore limpa, menos `viking.md` e `viking-prompt-wsl.md`
 (do dono, nunca commitar) · sem `.mutacao.lock` · nada em background meu.

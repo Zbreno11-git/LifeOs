@@ -795,8 +795,10 @@ leitor não conhece vira "formato inesperado" na tela, nunca uma lista com um it
 **A placa só conta o silêncio depois do bipe.** Medido no C3 da V3 (2026-12-12): o 1º aviso depois de ligar levou
 3,48 s (o TLS frio da placa e o 1º bipe da ponte), um som logo depois da palavra contou como fala, e 800 ms de
 silêncio fecharam a gravação antes de o dono ouvir o bipe. O silêncio e o "ninguém falou" (`gravarPalavra`) só
-contam depois que o `/acordou` volta `ouvindo`, e a ponte só responde depois de tocar o bipe. Isso não se testa em
-Python: um firmware novo se confere na bancada, com o dono.
+contam depois que o `/acordou` volta `ouvindo`, e a ponte só responde depois de tocar o bipe. Desde o C5 (D92), o
+**começo** da fala também: a cauda da palavra e o bipe pelos monitores somavam 256 a 512 ms antes dele, e um "Hey
+Viking" sem nada depois ia ao Viking. Isso não se testa em Python (`tests/test_firmware_voz.py` só lê o código): um
+firmware novo se confere na bancada, com o dono. A gravação não apaga a NVS: o que o `VKC1` gravou sobrevive.
 
 **A placa não acha o PC pelo `.local`.** Medido em 2026-12-04: o `hostByName` do core (o `lwip_getaddrinfo`)
 faz a consulta mDNS **legada**, de uma porta qualquer, e o Windows só responde à que vem da porta 5353 (o

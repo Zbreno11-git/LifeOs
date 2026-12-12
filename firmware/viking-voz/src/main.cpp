@@ -766,9 +766,9 @@ const char *nomeDoFim(Fim f) {
 
 // Grava a fala que a palavra abriu: a pré-gravação, depois bloco a bloco até o silêncio depois da
 // fala, ninguém falar, o teto, ou a ponte responder que não (desligado, ocupado, erro). A fala só
-// "começa" com `falaMs` de som acima do limiar (o bipe sozinho não chega lá); a pré-gravação (a
-// própria palavra) não conta, e o silêncio e o "ninguém falou" só contam depois do bipe. Devolve
-// as amostras.
+// "começa" com `falaMs` de som acima do limiar **depois do bipe**; a pré-gravação (a própria palavra)
+// e o som até o bipe vão no áudio, mas não contam, e o silêncio e o "ninguém falou" também só contam
+// depois dele. Devolve as amostras.
 uint32_t gravarPalavra(float limiar, Fim &fim) {
   uint32_t n = 0;
   for (int i = 0; i < preCheios; i++) {  // do mais velho ao mais novo
@@ -807,10 +807,16 @@ uint32_t gravarPalavra(float limiar, Fim &fim) {
     }
     desdeMs += BLOCO_MS;
     if (rms > limiar) {
-      somMs += BLOCO_MS;
       silencioMs = 0;
-      if (somMs >= fimDaFala.falaMs) falando = true;
-    } else if (falando && bipeTocou) {
+      // Só o som depois do bipe começa a fala. Medido no C5 (2026-12-12): a cauda da palavra e o
+      // bipe pelos monitores somaram 256 a 512 ms antes dele, e um "Hey Viking" sem nada depois foi
+      // ao Viking, que respondeu; uma frase curta dita direto, por cima do bipe, deu 640 a 736 ms, e
+      // uma delas foi entendida errado. O dono escolheu: fala-se depois do bipe.
+      if (bipeTocou) {
+        somMs += BLOCO_MS;
+        if (somMs >= fimDaFala.falaMs) falando = true;
+      }
+    } else if (falando) {
       silencioMs += BLOCO_MS;
     }
     if (falando && silencioMs >= fimDaFala.silencioMs) {
@@ -826,8 +832,8 @@ uint32_t gravarPalavra(float limiar, Fim &fim) {
       break;
     }
   }
-  Serial.printf("palavra: gravado %.2f s (fim: %s; som %lu ms; saturadas %lu)\n", n / (float)TAXA,
-                nomeDoFim(fim), (unsigned long)somMs, (unsigned long)saturadas);
+  Serial.printf("palavra: gravado %.2f s (fim: %s; som depois do bipe %lu ms; saturadas %lu)\n",
+                n / (float)TAXA, nomeDoFim(fim), (unsigned long)somMs, (unsigned long)saturadas);
   return n;
 }
 

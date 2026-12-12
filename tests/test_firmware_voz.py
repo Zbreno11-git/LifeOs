@@ -49,3 +49,13 @@ def test_o_bipe_de_ouvi_sozinho_nao_conta_como_fala():
     assert _constante("FIM_FALA_MS") >= 2 * palavra.BIPE_S * 1000
     assert _constante("FIM_NINGUEM_MS") > _constante("FIM_FALA_MS")
     assert 0 < _constante("FIM_SILENCIO_MS") < _constante("FIM_NINGUEM_MS")
+
+
+def test_so_o_som_depois_do_bipe_comeca_a_fala():
+    """C5 da V3 (2026-12-12): antes do bipe, a cauda da palavra e o bipe somavam 256 a 512 ms, e um
+    "Hey Viking" sem nada depois ia ao Viking. O som só conta dentro do `if (bipeTocou)`, e é o único
+    lugar que soma `somMs` (lido do código: o C++ não roda aqui; a placa se confere na bancada)."""
+    fonte = FIRMWARE.read_text()
+    assert fonte.count("somMs += BLOCO_MS;") == 1
+    bloco = re.search(r"if \(bipeTocou\) \{\n\s*somMs \+= BLOCO_MS;\n\s*if \(somMs >= ", fonte)
+    assert bloco is not None
