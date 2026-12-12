@@ -157,7 +157,8 @@ A 1ª entrega que o dono pediu é V1 + V2 + V3. Cada sessão abre com o plano de
   - o 400 "thinking block is bound to a different conversation" (o texto de sistema não pode mudar, nem o
     começo da conversa);
   - a fala quebrava pelo som do WSLg: agora sai pelo Windows (`casa/som_windows.py`).
-- **Dívida:** as mutações da V2 ainda não estão no `scripts/mutacoes.py` (foram à mão); a ponte segue num
+- **Dívida:** ~~as mutações da V2 fora do `scripts/mutacoes.py`~~ (feito: 22 novas no grupo "casa:", 52 de 52
+  mortas, 2026-12-12); a ponte segue num
   `nohup` (não volta sozinha com o PC); o tempo do 1º som **de verdade** (o Windows toca a frase inteira) não
   é medido.
 

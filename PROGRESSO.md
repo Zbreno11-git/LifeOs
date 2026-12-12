@@ -25,8 +25,7 @@ Viking novo responde pela voz no PC (Whisper local, Claude Haiku vendo a casa, a
 placa só com o "vai" do dono. A meta de ~1 s para a casa pede ouvir **enquanto** o dono fala (o áudio em fluxo
 da placa até a ponte).
 
-**Dívida da V2 (`sessoes.md`, "Como fechou"):** as 8 mutações à mão ainda fora do `scripts/mutacoes.py`; a
-ponte não volta sozinha (uma unidade `systemd --user`, como o painel); o 1º som de verdade não é medido (o
+**Dívida da V2 (`sessoes.md`, "Como fechou"):** a ponte não volta sozinha (o dono: "tudo bem por enquanto") (uma unidade `systemd --user`, como o painel); o 1º som de verdade não é medido (o
 Windows toca a frase inteira, e o `fala_inicio` marca só o 1º pedaço que chega).
 
 **O que reler:** `CLAUDE.md`, `AGENTS.md` (a linha da `casa/` e as armadilhas do Haiku e do WSLg),
