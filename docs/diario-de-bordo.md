@@ -1046,6 +1046,27 @@ calendário passaram a fixar Brasília no dublê. 5 mutações novas, 5 mortas; 
 **Erro meu:** a rodada de mutações do conserto foi com o `timeout` da ferramenta (classe 6,
 segunda vez; terminou sem estrago).
 
+### 2026-12-12 — V3 e T1 até o C4: o "Hey Viking" abre a conversa, e os lembretes moram no Tasker
+
+- **V3 (D89):** a placa grava da palavra até o silêncio (pré-gravação de ~0,3 s, o fim da fala pela energia, teto de
+  15 s), avisa a ponte por `/acordou` numa tarefa à parte, e a ponte toca um bipe pelo Windows e anota a ativação
+  em `ativacoes.jsonl` (sem áudio nem texto). Gravada com o dono (C3): o 1º teste fechou a gravação antes do bipe
+  (o 1º aviso levou 3,48 s); o silêncio passou a contar só depois do `ouvindo`, e o 2º teste deu 4,95 a 5,28 s
+  do fim da fala até a resposta. Dois disparos falsos sem ninguém falar (0,952 e 0,996), com um verdadeiro em
+  0,952: o dono decidiu deixar como está (D91), e a H2r entra depois da V3.
+- **T1 (D90):** `src/lifeos/tasker/` fala com o servidor MCP do Tasker do dono, perfil `viking`, direto do PC: as
+  12 ferramentas escritas no nosso contrato, o formato fechado antes da chamada, a recusa do Tasker como veio,
+  cada escrita no registro, o `incerta` mandando a `ultimas_acoes`. O cérebro da voz tem as 12; o painel lê o
+  Hoje do Tasker e conclui por ele (a limpeza automática saiu). Testes só com `TASKER_DADOS`; o banco real fica
+  para o C5, com o dono.
+- **C4:** a revisão de um subagente Sonnet achou 7 coisas; consertei 4 (a vez da ponte presa por um log que
+  recusa, a última volta do cérebro agindo sem poder contar, o Hoje quebrando num separador unicode, o corpo em
+  pedaços sem teto), cada uma com teste e mutação. Mutações "casa:" e "tasker:" (novo): 101 de 101 mortas.
+- **Medido:** o interop do WSL falha em rajadas (`UtilAcceptVsock: accept4 failed 110`), por isso abrir o Tasker
+  tenta 3 vezes; o `systemd --user` abre o Tasker (1,48 s); a recusa chega embrulhada pelo SDK do servidor.
+- **Ainda não:** a ponte e o painel de pé rodam o código de antes (reiniciá-los liga o Tasker real do dono: só no
+  C5, com ele); os 10 pedidos seguidos pela palavra; o roteiro do Tasker no banco real; os lembretes do Firestore.
+
 ### 2026-12-12 — V1 e V2: o cérebro no PC (Whisper, Haiku, a fala pelo Windows), com o dono
 
 - **V1 (medido):** o modelo não é o gargalo (0,4 a 1,5 s; `scripts/bancada_modelos.py`); ouvir pela nuvem levava

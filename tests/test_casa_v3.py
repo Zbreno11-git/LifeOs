@@ -239,6 +239,34 @@ def test_o_disco_que_falha_no_log_nao_cala_a_placa(tmp_path, caplog):
     assert caplog.text.count("o log das ativações falhou: OSError") == 2
 
 
+def test_o_log_que_recusa_um_valor_nao_prende_a_vez(tmp_path, caplog):
+    """A revisão do C4: um valor fora da lista fechada no log (um defeito nosso) vai alto ao log, e
+    a vez se solta. Presa, toda fala e todo `/acordou` seguintes respondiam "ocupado"."""
+    p, _, _ = _ponte(tmp_path)
+
+    class Recusa(palavra.Ativacoes):
+        def falou(self, estado, tempos):
+            raise ValueError("estado fora da lista")
+
+    p.ativacoes = Recusa(tmp_path / "x")
+    with caplog.at_level("ERROR", logger="viking.casa"):
+        assert p.falou(WAV, por="palavra").estado == "ok"
+    assert "o log das ativações falhou: ValueError" in caplog.text
+    assert p._uma_por_vez.acquire(blocking=False)
+
+
+def test_a_vez_se_solta_mesmo_se_o_log_de_tempos_cair(tmp_path, monkeypatch):
+    p, _, _ = _ponte(tmp_path)
+
+    def cai(*_):
+        raise RuntimeError("log")
+
+    monkeypatch.setattr(p, "_registrar_tempos", cai)
+    with pytest.raises(RuntimeError):
+        p.falou(WAV)
+    assert p._uma_por_vez.acquire(blocking=False)
+
+
 # --- a ponte: a fala aberta pela palavra ---------------------------------------------------------
 
 
@@ -329,6 +357,37 @@ def test_acordou_com_corpo_grande_nem_le_o_corpo():
     corpo = b'{"prob": 990, "x": "' + b"a" * 1000 + b'"}'
     assert cliente.post("/acordou", content=corpo, headers=AUTH).json() == {"estado": "ouvindo"}
     assert falsa.chamadas == [("acordou", palavra.Aviso())]
+
+
+def _em_pedacos(corpo: bytes, tamanho: int = 64):
+    """Um corpo sem `Content-Length` (em pedaços): o teto tem de valer lendo, não só no cabeçalho."""
+    for i in range(0, len(corpo), tamanho):
+        yield corpo[i : i + tamanho]
+
+
+def test_acordou_com_corpo_grande_em_pedacos_para_no_teto():
+    falsa = _PonteFalsa()
+    cliente, _ = _cliente(falsa)
+    corpo = b'{"prob": 990, "x": "' + b"a" * 1000 + b'"}'
+    resposta = cliente.post("/acordou", content=_em_pedacos(corpo), headers=AUTH)
+    assert resposta.json() == {"estado": "ouvindo"}
+    assert falsa.chamadas == [("acordou", palavra.Aviso())]
+
+
+def test_acordou_com_corpo_pequeno_em_pedacos_e_lido():
+    falsa = _PonteFalsa()
+    cliente, _ = _cliente(falsa)
+    resposta = cliente.post("/acordou", content=_em_pedacos(b'{"prob": 990}', 4), headers=AUTH)
+    assert resposta.json() == {"estado": "ouvindo"}
+    assert falsa.chamadas == [("acordou", palavra.Aviso(990, None))]
+
+
+def test_a_fala_grande_demais_em_pedacos_e_recusada_sem_chegar_a_ponte(monkeypatch):
+    monkeypatch.setattr(servidor, "MAX_WAV", len(WAV) - 1)
+    falsa = _PonteFalsa()
+    cliente, _ = _cliente(falsa)
+    resposta = cliente.post("/falar", content=_em_pedacos(WAV), headers=AUTH)
+    assert resposta.status_code == 413 and falsa.chamadas == []
 
 
 @pytest.mark.parametrize(

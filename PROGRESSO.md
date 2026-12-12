@@ -5,7 +5,55 @@
 > sessão fecha, o que era narrativa vai para o diário, lição para `docs/erros.md`, decisão para
 > `docs/decisoes.md`, e este bloco passa a apontar para a próxima sessão.
 
-## ▶️ RETOMAR AQUI — 2026-12-12, 19:52Z (pelo `date -u`) — antes de um compact; C3, T1b e T1c fechados; o próximo é **planejar e fazer o C4**, depois preparar o C5 com o dono
+## ▶️ RETOMAR AQUI — 2026-12-12, 20:35Z (pelo `date -u`) — o C4 fechado; o próximo é o **C5, ao vivo com o dono, um passo por vez**
+
+**Estado do repositório:** HEAD = o commit do C4 (este bloco) · árvore limpa, menos `viking.md` e `viking-prompt-wsl.md`
+(do dono, nunca commitar) · sem `.mutacao.lock` · nada em background meu.
+
+**Estado do mundo (medido às 19:50Z e conferido de novo logo depois do compact, antes do C4):** a ponte (PID 1353, código do **C1**) na 8765; o painel
+(`viking-painel.service`, código de **antes da T1c**) na 8770; o túnel do HA na 8124; o servidor da placa (4000) de pé
+(`python.exe` 15008 e 21180, de um `powershell.exe`), para o `VKC1`; a placa com a V3 + o conserto do bipe (`8ead965`).
+
+**O C4 (feito):** a revisão do Sonnet (7 achados, 4 consertados com teste e mutação; 3 ficam, ditos em `sessoes.md`),
+"casa:" 68 + "tasker:" 33 = 101 de 101 mortas (saída 0), a dívida do `test_motor` consertada, `AGENTS.md` (o
+`tasker/` e duas armadilhas), D91 (os disparos falsos; a H2r depois da V3), o diário, o `sessoes.md`, a barra.
+
+**Próximo passo: o C5, com o dono, um passo por vez, esperando o ok dele em cada um** (memória
+`testes-com-o-dono-no-hardware`: o roteiro antes, a ação dele em negrito, eu confiro nos logs antes de dizer que passou):
+0. **O dono:** estar no estúdio; do lado do Tasker, um projeto **pausado** e um **cartão do quadro** para as duas
+   recusas (ou dizer quais já existem).
+1. Reiniciar a ponte: `kill 1353` (pelo PID) e subir de novo pelo `nohup` (o mesmo comando do bloco de 18:30Z, o log em
+   `~/.local/state/viking-casa/ponte.log`); conferir a 8765, uma ponte só (`[b]in/viking casa`) e `tasker: aberto` no log.
+   Reiniciar o painel: `systemctl --user restart viking-painel`; conferir a 8770 e os lembretes do Hoje real.
+   **Daqui em diante a voz e o painel escrevem no Tasker real do dono.**
+2. V3: 10 pedidos seguidos só pela palavra; os tempos de cada um (`tempos:` no `ponte.log`, o `ativacoes.jsonl`). Se o
+   fim da fala cortar ou demorar: `VKC1 FIM <silêncio> <ninguém> <fala> <fator×10>` (hoje 800 5000 300 30) pela USB.
+   Olhar o caso do `somMs` (a cauda da palavra + o bipe contando como fala; `sessoes.md`, "Ficam como estão").
+3. T1, a spec §7 no banco real: "me lembra de ligar pro contador amanhã às 10" → no Tasker; "muda pra 11"; "desfaz
+   isso"; "o que eu tenho hoje?"; as duas recusas ditas como o Tasker as escreve.
+4. O painel mostra o lembrete criado pela voz, e o clique o conclui (o registro com a origem "painel").
+5. O Firestore: `viking lembretes --nuvem` (só lista), mostrar a contagem e os títulos, **esperar o ok**, e concluir
+   cada um pelo `lifeos.reminders.service.concluir` (passa pelo registro e pelo motor, desfazível por 30 dias);
+   conferir de N para 0 com o mesmo `--nuvem`.
+Fecha a V3 e a T1: o diário, a barra (V3 e T1 ✅, 5 de 10), o `sessoes.md`, e o bloco apontando a próxima sessão.
+
+**Reler, nesta ordem:** `CLAUDE.md`/`AGENTS.md`; este bloco e o de 18:30Z (os comandos da placa e da ponte); o
+`sessoes.md` "### V3 … e T1" (a tabela "Feito até o C4" e "Ficam como estão"); a memória
+`testes-com-o-dono-no-hardware`; `firmware/viking-voz/BRINGUP.md` "No PC" (se o `VKC1` for preciso).
+
+**Não pode ser esquecido:** reiniciar a ponte ou o painel (também um reinício do WSL) liga o Tasker real: só no C5; a
+placa só com o "vai" do dono; nenhuma recusa do Tasker contornada; concluir o Firestore só com o ok; `pgrep` com
+colchete; a saída do pytest nunca por um `| tail` antes de um commit.
+
+**Depende do dono:** tudo do C5 (estar no estúdio, preparar o projeto pausado e o cartão, os oks).
+
+**Riscos:** o C5 escreve no Tasker real (desfazível pelo `desfazer_no_tasker` e pelo registro) e conclui os
+lembretes do Firestore (pelo registro, 30 dias). Gasto: as falas de teste (Haiku e TTS, centavos).
+
+**Antes de confiar neste bloco, confira:** `git status --short` (só os dois do dono); HEAD = `origin/master` e o CI
+do SHA `success`; `ss -ltn` com 8765, 8770, 8124; uma ponte só; os `python.exe` do `rfc2217`; `free -m` acima de ~1 GB.
+
+## (atendido) RETOMAR AQUI — 2026-12-12, 19:52Z (pelo `date -u`) — antes de um compact; C3, T1b e T1c fechados; o próximo era **planejar e fazer o C4**
 
 **Estado do repositório:** árvore limpa (só `viking.md` e `viking-prompt-wsl.md`, do dono, não rastreados: nunca
 commitar) · HEAD = o commit deste bloco (o anterior, `0ae1dde`, T1c, CI `success` conferido pelo SHA às 19:50Z) ·

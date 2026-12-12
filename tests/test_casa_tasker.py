@@ -194,6 +194,19 @@ def test_buscar_mudar_e_desfazer_cabem_nas_voltas_de_uma_fala():
     assert c.historico  # a conversa foi guardada: a fala chegou ao fim dentro das voltas
 
 
+def test_a_ultima_volta_nao_executa_e_o_dono_ouve_que_nao_terminou():
+    """A revisão do C4: com as voltas acabando numa ferramenta pedida, ela não se executa (o modelo não
+    poderia dizer o que fez), e o dono ouve que não terminou, nunca "não entendi" com o lembrete mudado."""
+    roteiros: list[Any] = [
+        ([], [_uso(f"t{i}", "ver_hoje", {})], "tool_use") for i in range(MAX_VOLTAS)
+    ]
+    c, cliente, s = _com_tasker(roteiros, [Resposta(HOJE, False)] * MAX_VOLTAS)
+    assert list(c.responder("o que eu tenho hoje?")) == [cerebro.NAO_TERMINEI]
+    assert len(s.chamadas) == MAX_VOLTAS - 1
+    assert len(cliente.pedidos) == MAX_VOLTAS
+    assert c.historico == []  # uma ferramenta sem resultado não entra na conversa
+
+
 def test_o_id_entre_colchetes_vai_ao_modelo_so_dentro_do_bloco():
     c, cliente, _ = _com_tasker(
         [

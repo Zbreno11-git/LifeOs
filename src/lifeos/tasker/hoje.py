@@ -52,7 +52,9 @@ class Item:
 
 def ler(texto: str) -> list[Item]:
     """Os itens abertos do Hoje, na ordem do Tasker. `FormatoEstranho` se uma linha não se reconhece."""
-    linhas = [linha for linha in texto.splitlines() if linha.strip()]
+    # Só o \n: o `splitlines` quebra também em U+2028, U+0085 e \x0c, e um título de cartão com um
+    # deles derrubaria a seção inteira do painel (a revisão do C4).
+    linhas = [linha.removesuffix("\r") for linha in texto.split("\n") if linha.strip()]
     if not linhas or not _CABECALHO.fullmatch(linhas[0]):
         raise FormatoEstranho("o cabeçalho")
     itens: list[Item] = []

@@ -291,6 +291,28 @@ em 27,0% e flash em 41,0%.
 | C4 | a revisão em duas passadas, as mutações "casa:" e "tasker:", os portões, os docs | suíte, `ruff`, `mypy`, `gitleaks`, `uv lock --check`, CI pelo SHA |
 | C5 ⏸ | ao vivo: os 10 pedidos pela palavra; o roteiro do Tasker no banco real; os lembretes do Firestore concluídos | os tempos no log; o dono confere; o Firestore de N para 0 |
 
+**Feito até o C4 (2026-12-12; os commits no `git log`):**
+
+| C | Estado e o que se mediu |
+|---|---|
+| C0 | ✅ `f2d21fe`: a sonda com as 12 |
+| C1 | ✅ `8c993de`: `/acordou`, `casa/palavra.py`, 44 testes, 12 mutações "casa:" mortas |
+| C2 | ✅ `6a07ff9`: compilado (RAM 27,0%, flash 41,0%) |
+| T1a | ✅ `966d3d9`: `tasker/` com 54 testes; abrir + `hoje` 1,07 a 1,77 s (10 de 10) |
+| C3 | ✅ `8ead965`: a placa gravada (143 s). No 1º teste a gravação fechou antes do bipe (o 1º aviso levou 3,48 s: o TLS frio da placa e o 1º bipe da ponte); o silêncio passou a contar só depois do `ouvindo` e a placa foi gravada de novo (89 s). Com o dono: esperando o bipe, total 5,28 s; falando direto, 4,95 s (ouvir 912, pensar 621, começar a falar 1.351 ms); heap 210.620 estável. Dois disparos falsos (0,952 e 0,996) com um verdadeiro em 0,952: ficam como estão (D91) |
+| T1b | ✅ `106b7ca`: as 12 no cérebro, `MAX_VOLTAS` 6, a sessão aberta na partida; suíte 3733 passed |
+| T1c | ✅ `0ae1dde`: o painel lê o Hoje do Tasker e conclui por ele; a limpeza saiu; o `systemd --user` abre o Tasker (1,48 s); "painel:" 64 de 64 mortas; suíte 3743 passed |
+| T1d | ✅ coberta por `tests/test_tasker_real.py` (banco temporário: criar, `hoje`, mudar, concluir, repetir, adiar, desfazer, pausado, cartão do quadro, "Unknown tool", o painel lendo e concluindo) |
+| C4 | ✅ a revisão em duas passadas (um subagente Sonnet, 7 achados, 4 consertados: a vez da ponte presa se o log das ativações recusasse um valor; a última volta do cérebro escrevendo no Tasker e dizendo "não entendi", agora "não consegui terminar" sem agir; o Hoje quebrando num separador unicode de um título; o corpo em pedaços lido sem teto). Mutações: "casa:" 68 e "tasker:" 33 (grupo novo), 101 de 101 mortas, saída 0. A dívida do `test_motor` (o relógio do WSL2 voltando) consertada |
+| C5 ⏸ | ⬜ ao vivo, com o dono |
+
+**Ficam como estão (a revisão do C4, decidido pelo agente):** um erro de protocolo do Tasker (não o `isError`) vira
+`incerta` (o lado que nunca repete uma escrita); concluir o mesmo lembrete que repete pela voz e pelo painel ao mesmo
+tempo concluiria duas vezes (quem decide é o Tasker); no firmware, o som antes do bipe conta para o começo da fala
+(`somMs`), porque quem fala direto termina antes do bipe — se a cauda da palavra e o bipe somarem 300 ms e o dono
+demorar a falar, a gravação fecha cedo: conferir nos 10 pedidos do C5, e o ajuste é o `VKC1 FIM` (o `bipeTocou` não
+se testa em Python).
+
 **O que fica do roteiro antigo:** a H3 (o Viking mandando no HA) virou a V2; a H2m3 (a palavra abre a
 conversa) virou a V3; a voz rápida ("Depois da W2") virou a V1 e a V2; a P3 (a esfera ligada à voz) e o que
 restou da W2 (o mudo ao vivo, a ponte voltar sozinha, o laptop) entram nas sessões V que tocarem a ponte. O

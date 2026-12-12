@@ -235,6 +235,16 @@ a auditoria que saiu dele estão em `docs/historico/` (entregues e respondidos; 
     abertos na hora; `tests/test_painel_pedidos.py` com um sentinela). O painel não é tool: o modelo não
     alcança nada dali. `scripts/painel_servicos.sh instalar` faz o painel e o túnel SSH do HA (`127.0.0.1:8124`, o
     mesmo da ponte da W2) voltarem sozinhos pelo `systemd --user`
+  - `tasker/` — os lembretes do dono moram no **Tasker**, o organizador dele no Windows (T1, D90): o Viking
+    abre o servidor MCP dele, perfil `viking`, por stdio, direto do PC (o `python.exe` da venv do Tasker pelo
+    interop do WSL). `contrato.py` (as 12 ferramentas que o Haiku vê, escritas aqui com os nomes da spec do dono;
+    o formato fechado antes da chamada; `divergencias` compara com o `tools/list` real na partida),
+    `sessao.py` (o SDK `mcp` num portal do `anyio`, uma chamada por vez; abrir tenta 3 vezes; a chamada que cai
+    no meio é `incerta`; sob o pytest **não abre sem `TASKER_DADOS`**, `SemBancoDeTeste`), `ferramentas.py`
+    (a fachada do cérebro e do painel: leitura no bloco de não confiável, escrita dentro do `registro.acao`, a
+    recusa do Tasker como veio, o `incerta` manda o modelo a `ultimas_acoes`) e `hoje.py` (o texto do `hoje`
+    lido em seções para o painel; uma linha estranha erra alto). **Quem trava é o servidor do Tasker**; o repo
+    dele é só leitura para o agente, e o banco real só se usa com o dono junto
   - `mcp_server/` — servidor MCP próprio do Viking (calendário + lembretes como tools). Apagar e
     reagendar só **pedem**: o dono aprova em `viking aprovar` (D36) ou no painel do PC (D83)
   - `nuvem/` — a nuvem (Sessão 10, D58): `motor.py` é o serviço no Cloud Run (Starlette), fechado
@@ -770,6 +780,23 @@ e engana (`docs/erros.md`, classe 4).
 **O som do WSLg quebra a fala.** Medido com o dono em 2026-12-12: a mesma frase pelo `paplay` do WSL quebrou, e
 pelo `SoundPlayer` do Windows saiu perfeita (o TTS em fluxo chega 4 a 6 vezes mais rápido do que toca). No WSL, a
 ponte toca pelo Windows (`casa/som_windows.py`: um PowerShell de script fixo, uma frase por WAV).
+
+**O Tasker se abre pelo interop do WSL, e o interop falha em rajadas.** Medido em 2026-12-12 (T1a): subir o
+`python.exe` do Windows às vezes não acontece (`UtilAcceptVsock: accept4 failed 110`, ~10 s cada, duas seguidas em
+seis rodadas), e o `cmd.exe` travou 1 vez em 12. Por isso abrir a sessão tenta 3 vezes (subir não chama nenhuma
+ferramenta: repetir é seguro), e o caminho do `python.exe` sai do `/mnt/c/Users/*/tasker/.venv/…` (só com um
+achado), sem abrir processo. Com pouca memória no WSL (um VS Code antigo de pé, dois `server-main.js`), o interop
+cai inteiro: a suíte levou 33 min. O `systemd --user` do painel abre o Tasker (1,48 s). A recusa do Tasker chega
+embrulhada pelo SDK do servidor (`Error executing tool <nome>: <frase>`): `sessao.chamar` tira só o embrulho, e
+a frase segue byte a byte (a spec do dono manda repeti-la). O texto do `hoje` é para gente, e o painel o lê por
+`tasker/hoje.py`: `tests/test_tasker_real.py` lê a saída de verdade com um banco temporário, e uma linha que o
+leitor não conhece vira "formato inesperado" na tela, nunca uma lista com um item a menos.
+
+**A placa só conta o silêncio depois do bipe.** Medido no C3 da V3 (2026-12-12): o 1º aviso depois de ligar levou
+3,48 s (o TLS frio da placa e o 1º bipe da ponte), um som logo depois da palavra contou como fala, e 800 ms de
+silêncio fecharam a gravação antes de o dono ouvir o bipe. O silêncio e o "ninguém falou" (`gravarPalavra`) só
+contam depois que o `/acordou` volta `ouvindo`, e a ponte só responde depois de tocar o bipe. Isso não se testa em
+Python: um firmware novo se confere na bancada, com o dono.
 
 **A placa não acha o PC pelo `.local`.** Medido em 2026-12-04: o `hostByName` do core (o `lwip_getaddrinfo`)
 faz a consulta mDNS **legada**, de uma porta qualquer, e o Windows só responde à que vem da porta 5353 (o

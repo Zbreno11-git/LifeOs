@@ -432,6 +432,17 @@ def test_o_hoje_se_le_em_secoes_na_ordem_e_sem_o_entregue():
     ]
 
 
+def test_um_titulo_com_separador_unicode_nao_derruba_o_hoje():
+    """A revisão do C4: só o \\n separa as linhas (o `splitlines` quebrava em U+2028, U+0085, \\x0c), e
+    o \\r de um fim de linha do Windows sai."""
+    from lifeos.tasker.hoje import ler
+
+    estranhos = "".join(map(chr, (0x2028, 0x85, 0x0C, 0x2029)))
+    texto = f"Hoje é sábado, 12/12/2026.\r\nHOJE\r\n- A{estranhos}B · hoje 9h [{U1}]\r\n"
+    (item,) = ler(texto)
+    assert (item.titulo, item.quando, item.id) == (f"A{estranhos}B", "hoje 9h", U1)
+
+
 def test_o_hoje_vazio_e_uma_lista_vazia():
     from lifeos.tasker.hoje import NADA, ler
 

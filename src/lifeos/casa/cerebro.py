@@ -53,6 +53,9 @@ PENSAR_FORA = "Não consegui pensar agora. Tente de novo em instantes."
 TETO_ESTOURADO = "Cheguei ao limite de gasto de hoje. Volto amanhã."
 CONFIRMADO = "Feito."
 NAO_ENTENDI = "Não entendi. Pode repetir?"
+# As voltas acabaram com uma ferramenta pedida: ela não se executa (o modelo não poderia dizer o que
+# fez), e o que as voltas de antes fizeram está no registro e nas `ultimas_acoes` do Tasker.
+NAO_TERMINEI = "Não consegui terminar. Pergunte o que eu fiz antes de pedir de novo."
 ATALHO_LIGOU = "Pronto, liguei {nome}."
 ATALHO_DESLIGOU = "Pronto, desliguei {nome}."
 
@@ -342,6 +345,7 @@ class Cerebro:
         texto_sistema = sistema(self.casa.lista)
         dito = ""
         guardar = True
+        acabaram = False
         for volta in range(MAX_VOLTAS):
             buffer = ""
             try:
@@ -388,6 +392,12 @@ class Cerebro:
                 break
             if final.stop_reason != "tool_use" or not usos:
                 break
+            if volta == MAX_VOLTAS - 1:
+                # Executada aqui, a escrita aconteceria e o dono ouviria "não entendi" (a revisão
+                # do C4): a última volta não age.
+                log.error("cérebro: as voltas acabaram com %d ferramenta(s) pedida(s)", len(usos))
+                acabaram, guardar = True, False
+                break
             resultados = []
             for uso in usos:
                 args = uso.input if isinstance(uso.input, dict) else {}
@@ -400,9 +410,9 @@ class Cerebro:
                     }
                 )
             mensagens.append({"role": "user", "content": resultados})
-        else:
-            guardar = False  # as voltas acabaram com uma ferramenta por responder
-        if not dito.strip():
+        if acabaram:
+            yield NAO_TERMINEI
+        elif not dito.strip():
             yield NAO_ENTENDI
         if not guardar:
             return

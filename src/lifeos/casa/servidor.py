@@ -103,6 +103,20 @@ def _comecar(request: Request, nome: str, *args: Any) -> JSONResponse:
     return JSONResponse({"estado": Trabalho.PENSANDO}, 202)
 
 
+async def _corpo(request: Request, teto: int) -> bytes | None:
+    """O corpo, ou None se passar do teto. Lido em pedaços e parado no teto: o `Content-Length`
+    declarado recusa antes, mas um corpo em pedaços (sem ele) seria lido inteiro."""
+    declarado = request.headers.get("content-length", "")
+    if declarado.isdigit() and int(declarado) > teto:
+        return None
+    corpo = bytearray()
+    async for pedaco in request.stream():
+        corpo += pedaco
+        if len(corpo) > teto:
+            return None
+    return bytes(corpo)
+
+
 async def saude(request: Request) -> JSONResponse:
     _conferir(request)
     return JSONResponse({"ok": True})
@@ -110,11 +124,8 @@ async def saude(request: Request) -> JSONResponse:
 
 async def falar(request: Request) -> JSONResponse:
     _conferir(request)
-    declarado = request.headers.get("content-length", "")
-    if declarado.isdigit() and int(declarado) > MAX_WAV:
-        return JSONResponse({"estado": "erro", "erro": "áudio grande demais"}, 413)
-    wav = await request.body()
-    if len(wav) > MAX_WAV:
+    wav = await _corpo(request, MAX_WAV)
+    if wav is None:
         return JSONResponse({"estado": "erro", "erro": "áudio grande demais"}, 413)
     if not wav:
         return JSONResponse({"estado": "vazio"}, 400)
@@ -126,10 +137,7 @@ async def falar(request: Request) -> JSONResponse:
 
 async def acordou(request: Request) -> JSONResponse:
     _conferir(request)
-    declarado = request.headers.get("content-length", "")
-    corpo = (
-        b"" if declarado.isdigit() and int(declarado) > palavra.MAX_AVISO else await request.body()
-    )
+    corpo = await _corpo(request, palavra.MAX_AVISO) or b""  # grande demais: aviso vazio
     trabalho: Trabalho = request.app.state.trabalho
     # o interruptor e o bipe esperam a rede e o som: fora do laço do servidor. Com uma fala em
     # curso, a vez está tomada e a ponte responde `ocupado` sem tocar nada.

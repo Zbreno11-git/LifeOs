@@ -9,7 +9,7 @@ conta cai pelo mesmo caminho que cairia no Cloud Run. Nada sai para a rede.
 import ast
 import logging
 import time
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -182,7 +182,10 @@ def test_lembretes_em_utc_e_a_recusa_nao_loga_conteudo(cliente, caplog):
 
 
 def test_fumaca_dos_vencidos_so_conta(cliente):
-    service.criar_lembrete("Pagar luz", quando=datetime.now(UTC).isoformat())
+    # 1 min antes, não "agora": o relógio do WSL2 se acerta em saltos, e um salto para trás entre
+    # criar e contar deixava o lembrete depois do fim da janela (falhou 1 vez em 2026-12-12)
+    vencido = datetime.now(UTC) - timedelta(minutes=1)
+    service.criar_lembrete("Pagar luz", quando=vencido.isoformat())
     resposta = _get(cliente, "/fumaca/vencidos", _token())
     assert resposta.json() == {"vencidos_24h": 1}
 

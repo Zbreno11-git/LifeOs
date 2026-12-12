@@ -190,7 +190,9 @@ class Ponte:
         if por == "palavra" and self.ativacoes is not None:
             try:
                 self.ativacoes.falou(estado, dict(self.tempos))
-            except OSError as exc:  # o disco que falha não derruba a fala
+            # o disco que falha não derruba a fala; um valor fora da lista fechada (`ValueError`) é
+            # defeito nosso, e vai alto ao log sem calar a placa
+            except (OSError, ValueError) as exc:
                 log.error("o log das ativações falhou: %s", type(exc).__name__)
 
     def _dizer(self, fala: str, ocultar: str = "", *, inteiro: bool = False) -> None:
@@ -258,8 +260,12 @@ class Ponte:
             estado, origem = resultado.estado, resultado.origem
             return resultado
         finally:
-            self._registrar_tempos(estado, origem, por)
-            self._uma_por_vez.release()
+            # A vez se solta mesmo se o log falhar: presa, toda fala e todo `/acordou` seguintes
+            # responderiam "ocupado" até reiniciar a ponte (a revisão do C4, 2026-12-12).
+            try:
+                self._registrar_tempos(estado, origem, por)
+            finally:
+                self._uma_por_vez.release()
 
     def acordou(self, aviso: palavra.Aviso) -> str:
         """A palavra acordou a placa: `ouvindo` (o interruptor ligado e o bipe tocado), `desligado`,
