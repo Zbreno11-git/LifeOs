@@ -7,19 +7,19 @@
 > **Como contar:** uma sessão só está "fechada" quando funcionou na máquina do dono (o Mac até
 > 2026-12-03, o PC desde então), não quando o código foi enviado. Se parte dela ainda não foi testada lá, ela conta como parcial.
 
-**Última atualização: 2026-12-12 (a V3 e a T1 prontas no código e conferidas, falta o teste ao vivo com você; o roteiro novo passou de 8 para 10 sessões em 2026-12-12: entraram a T1, o Tasker, e a V3b, o ouvir enquanto você fala).**
+**Última atualização: 2026-12-13 (a V3 e a T1 fechadas com você: o "Hey Viking" abre a conversa e os lembretes moram no seu Tasker).**
 
 **O roteiro novo (desde 2026-12-12):**
 
-`██████░░░░░░░░░░░░░░ 3 de 10 sessões fechadas`
+`██████████░░░░░░░░░░ 5 de 10 sessões fechadas`
 
 | Sessão | O que você ganha | Estado |
 |---|---|---|
 | V0 | o rumo novo escrito e decidido | ✅ 2026-12-12 |
 | V1 | os números: quanto cada etapa da voz demora, e os modelos lado a lado para você escolher | ✅ 2026-12-12 (você escolheu o Claude Haiku) |
 | V2 | o Viking enxerga a casa e responde rápido, pelo botão | ✅ 2026-12-12 |
-| V3 | "Hey Viking" abre a conversa, sem botão (um bipe diz que ouviu) | parcial: a placa já abre a conversa pela palavra (você testou: ~5 s até a resposta); falta a rodada de 10 pedidos seguidos |
-| T1 | os lembretes no Tasker: "me lembra de…" pela voz cai no Tasker, e o painel mostra o Hoje dele | parcial: pronto e testado com um Tasker de teste; falta o roteiro no seu Tasker, com você |
+| V3 | "Hey Viking" abre a conversa, sem botão (um bipe diz que ouviu) | ✅ 2026-12-13: você fala depois do bipe; um "Hey Viking" sem nada depois fica calado; do fim da sua fala ao 1º som, 2 a 3 s |
+| T1 | os lembretes no Tasker: "me lembra de…" pela voz cai no Tasker, e o painel mostra o Hoje dele | ✅ 2026-12-13: criar, mudar, desfazer e ler o Hoje pela voz no seu Tasker; o projeto pausado recusado; o painel concluindo |
 | V3b | ele começa a entender enquanto você ainda fala (a casa perto de 1 segundo) | na fila |
 | V4 | as NEEWER, a tomada e os módulos NovaDigital na casa | na fila |
 | V5 | cenas por uma frase ("modo gravação") | na fila |

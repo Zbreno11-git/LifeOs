@@ -1046,6 +1046,26 @@ calendário passaram a fixar Brasília no dublê. 5 mutações novas, 5 mortas; 
 **Erro meu:** a rodada de mutações do conserto foi com o `timeout` da ferramenta (classe 6,
 segunda vez; terminou sem estrago).
 
+### 2026-12-13 — V3 e T1 fechadas com o dono: fala-se depois do bipe, e os lembretes moram no Tasker
+
+- **O C5 ao vivo.** Os 10 pedidos pela palavra deram todos certo (do fim da fala ao 1º som, mediana ~3,1 s), mas um
+  "Hey Viking" sem nada depois foi ao Viking: a cauda da palavra e o bipe pelos monitores contavam como fala. Com o
+  mínimo de som em 500 ms, um vazio ainda passava e uma frase curta dita por cima do bipe era entendida errado. O dono
+  escolheu **"fala-se depois do bipe"** (D92): a placa só conta o som depois do `ouvindo`. Gravada (95 s), com dois
+  silêncios fechando calados (0 ms), as frases curtas chegando (o "sim" com 608 ms) e do fim da fala ao 1º som em
+  2,2 a 2,6 s. A gravação não apaga a NVS: o `VKC1` de antes sobreviveu.
+- **O Tasker no banco real, pela voz:** criar ("Ligar pro contador", 9 s), "muda pra 11", "desfaz isso", "o que eu
+  tenho hoje?" (lido certo), o projeto pausado recusado pelo servidor, o cartão do quadro recusado pelo modelo (leu
+  que estava arquivado e nem tentou). O painel conclui pelo Tasker (origem "painel" no registro). O Firestore já estava
+  em 0.
+- **O que se aprendeu:** (1) uma notificação do celular pelos monitores logo depois do bipe conta como fala: é ruído
+  de verdade, e o firmware faz o certo; (2) o dono pausa no meio da frase: o silêncio que fecha subiu de 800 para
+  1.200 ms, pelo `VKC1`, na NVS (o padrão do código segue 800); (3) **com o PC desligado e ligado, a voz fica muda**:
+  o painel e o túnel voltam pelo `systemd --user`, a ponte (um `nohup`) não; (4) o painel guarda os lembretes por 2
+  min, e o clique de concluir espera 5 s de "Desfazer": quem testa logo depois vê a lista velha.
+- **Fica para depois:** a ponte voltar sozinha, a H2r (D91), o Aparelho do painel (falta o endereço da ponte) e a
+  V3b, a próxima do roteiro.
+
 ### 2026-12-12 — V3 e T1 até o C4: o "Hey Viking" abre a conversa, e os lembretes moram no Tasker
 
 - **V3 (D89):** a placa grava da palavra até o silêncio (pré-gravação de ~0,3 s, o fim da fala pela energia, teto de

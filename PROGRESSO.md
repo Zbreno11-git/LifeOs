@@ -5,7 +5,38 @@
 > sessão fecha, o que era narrativa vai para o diário, lição para `docs/erros.md`, decisão para
 > `docs/decisoes.md`, e este bloco passa a apontar para a próxima sessão.
 
-## ▶️ RETOMAR AQUI — 2026-12-12, 23:05Z (pelo `date -u`) — antes de um compact, no meio do C5; o próximo é **gravar a placa com o firmware novo (o "vai" do dono já dado) e seguir o C5 até fechar a V3 e a T1**
+## ▶️ RETOMAR AQUI — 2026-12-13, 13:04Z (pelo `date -u`) — **a V3 e a T1 fechadas com o dono**; a próxima é escolher com ele entre a V3b (a ordem do roteiro) e os três pequenos abaixo
+
+**Estado do repositório:** HEAD = o commit deste bloco (a V3 e a T1 fechadas) · árvore limpa, menos `viking.md` e
+`viking-prompt-wsl.md` (do dono, nunca commitar) · sem `.mutacao.lock` · nada em background além do servidor da placa.
+
+**Estado do mundo (medido em 2026-12-13, ~13:05Z):**
+- o PC foi desligado e ligado de manhã (o WSL subiu ~12:34Z, agora com ~6 GB);
+- **a ponte**, PID 4150, subida à mão às 12:37Z (`setsid nohup .venv/bin/viking casa >> ~/.local/state/viking-casa/ponte.log`):
+  **não volta sozinha** quando o PC liga; fala com o Tasker real;
+- o painel e o túnel do HA voltaram sozinhos (`systemd --user`); o painel diz "Aparelho fora do ar" (falta o
+  endereço da ponte na configuração dele: `viking painel --preparar`, com o dono) e "Tomada - Natal sem resposta"
+  (o HA responde; a tomada não, depois do PC desligado);
+- o servidor da placa (4000) de pé, de um `powershell.exe` subido por esta sessão às 12:49Z;
+- **a placa com o firmware da D92** (gravado em 2026-12-12 23:41Z) e, na NVS, `VKC1 FIM 1200 5000 300 30` (o silêncio
+  que fecha em 1.200 ms, pedido do dono; o padrão do código é 800);
+- o Firestore com 0 lembretes pendentes.
+
+**O que fechou:** a V3 e a T1 (`sessoes.md`, "### V3 … e T1", a linha do C5 com todos os números; a barra em 5 de 10;
+o diário de 2026-12-13).
+
+**Próximo passo:** perguntar ao dono o que vem antes da V3b:
+1. a ponte voltar sozinha quando o PC liga (um serviço `systemd --user` como o do painel; o N7 da W2);
+2. o Aparelho do painel (`viking painel --preparar`, ele responde);
+3. a H2r (os disparos falsos como negativos no treino, D91).
+Depois, abrir a V3b com o plano (`software-build`).
+
+**Não pode ser esquecido:** a ponte é um `nohup` (um reinício do PC a derruba); a NVS guarda o `FIM 1200`; o painel
+guarda os lembretes 2 min e o clique de concluir espera 5 s.
+
+---
+
+## (atendido: a V3 e a T1 fecharam em 2026-12-13) RETOMAR AQUI — 2026-12-12, 23:05Z (pelo `date -u`) — no meio do C5
 
 **Estado do repositório:** HEAD = o commit deste bloco (o anterior, `fb12332`, C4, CI `success` pelo SHA) · árvore
 limpa, menos `viking.md` e `viking-prompt-wsl.md` (do dono, nunca commitar) · sem `.mutacao.lock` · nada em background.
