@@ -520,10 +520,11 @@ def mostrar_registro(pacote: bool = False, reg: Any = None) -> int:
     print(f"Clipes guardados: {resumo.clipes} ({_mb(resumo.bytes)}) em {reg.pasta}")
     print(f"Perdidos na fila da placa: {resumo.perdidos}")
     print()
-    print("dia          quase  ativou  clipes  sem clipe  ativações (log)")
+    # "cruzamentos" conta toda passagem do limiar do registro, as ativações inclusive
+    print("dia          cruzamentos  ativou  clipes  sem clipe  ativações (log)")
     for dia, conta in resumo.dias.items():
         print(
-            f"{dia}  {conta.quase:>5}  {conta.ativou:>6}  {conta.clipes:>6}  "
+            f"{dia}  {conta.quase:>11}  {conta.ativou:>6}  {conta.clipes:>6}  "
             f"{conta.sem_clipe:>9}  {resumo.ativacoes.get(dia, 0):>15}"
         )
     if pacote:

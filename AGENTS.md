@@ -205,6 +205,14 @@ a auditoria que saiu dele estão em `docs/historico/` (entregues e respondidos; 
     teto do dia), `aparelhos.py` (a lista fechada em `aparelhos.json` da pasta da ponte; o **único** módulo de
     `casa/` que chama `/api/services`, por `registro.acao`), `fala.py` (o TTS do Gemini em fluxo) e
     `som_windows.py` (no WSL, o som sai pelo Windows). O agente de conversa do HA não está mais no caminho.
+    Desde a H2r (D93), `registro.py`: as quase-ativações. A placa manda um clipe de 3 s a cada vez que a média do
+    modelo passa de 0,5 (`POST /quase`), e o acumulado ouvido a cada 60 s (`POST /ouvindo`). As duas rotas validam o
+    token primeiro e **não tomam a vez** da ponte. A ponte guarda até 200 clipes por dia do dono em
+    `~/viking-wakeword/quase/` (`VIKING_QUASE_DIR`), fora do repo, com o `quase.jsonl` de chaves fechadas. As horas
+    somam por boot em `~/.local/state/viking-casa/ouvindo.json`. Com o "Viking voz" desligado ou o HA fora, nada se
+    escreve e as horas param. `viking casa --registro [--pacote]` resume e empacota para o Colab;
+    `--apagar-registro` é só do dono. A hora do cruzamento é a da **chegada** do pedido menos o `idade_ms` da placa:
+    se fosse tomada depois do corpo, atrasaria 1 a 4 s, como medido no C3.
     O firmware do aparelho mora em `firmware/viking-voz/`
     (desde 2026-11-22; antes no git local do VPS), e se grava do PC desde 2026-12-03 (`BRINGUP.md`,
     "No PC"; antes, do Mac, "No Mac"; a pinagem em `ESQUEMA.md`); o `segredos.h` dele sai do `montar_segredos.sh` (o token e o

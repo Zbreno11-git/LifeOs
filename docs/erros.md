@@ -17,7 +17,7 @@
 | Nº | Classe | Ocorrências | Antídoto em uma linha |
 |---|---|---|---|
 | 1 | Comando para o Mac que não roda como escrito | 12 | cada linha só roda se a anterior deu certo (`&&`, ou `cd … || return`); caminho real `~/Desktop/LifeOs` (medido em 2026-11-21; antes estava anotado `~/LifeOs`), `git pull && git log --oneline -1` antes de tudo, URL com `?` entre aspas, `which python` depois do `source`, sem `#` na linha, `python -m`, nunca imprimir segredo |
-| 2 | Afirmei sem abrir o lugar onde estaria | 33 | *quem mediu isto, quando, com qual comando?* — e `grep`/`git log` antes de afirmar |
+| 2 | Afirmei sem abrir o lugar onde estaria | 34 | *quem mediu isto, quando, com qual comando?* — e `grep`/`git log` antes de afirmar |
 | 3 | Estimei em vez de medir | 15 | medir no mesmo processo; nunca régua de caractere por token; medir a linha antes de quebrar; limite do terceiro lido antes de desenhar; medir o que um campo quer dizer, não só a forma |
 | 4 | Teste que não separava o certo do errado | 36 | desfazer o conserto e ver **o** teste cair; dimensionar a entrada pela diferença, não pelo caso; `or` numa asserção = separar em dois testes; asserção de ausência só nos campos que poderiam carregar o dado |
 | 5 | A ferramenta fez outra coisa do que eu li | 23 | escapes gerados por script; varredura de caracteres de controle antes do commit; conferir a mudança no disco antes de ler um verde |
@@ -338,6 +338,13 @@ existia. O dono mandou a tela com os dois apelidos. O HA 2026 os guarda em `alia
 ficou vazio por compatibilidade. Um `grep` pelo texto no arquivo teria mostrado o campo certo antes.
 O antídoto: para dizer que um dado **não** está num arquivo de terceiro, procurar o valor (o texto),
 não o nome de campo que eu conheço.
+
+**2026-12-13 (H2r, C3) — culpei a fila pela hora atrasada do clipe sem abrir o firmware.** No passo 4, a hora do
+clipe `a0` no log saiu ~1 s depois do cruzamento. Escrevi no PROGRESSO e disse ao dono que o `quandoMs` era a hora da
+fila (31 blocos depois). O `registrarBloco` já guardava o `millis()` do cruzamento (`episodioMs`). O atraso era outro:
+a ponte tomava a hora depois de ler o corpo do clipe, e no passo 6 isso deu 3 a 4 s. O que esta ocorrência tem de
+diferente: o número estava medido certo, e a **causa** é que eu escrevi sem abrir a função. Antídoto: antes de pôr uma
+causa num documento, ler a linha que a produz (`grep quandoMs`).
 
 ### 3. Estimei em vez de medir
 

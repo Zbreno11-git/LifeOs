@@ -5276,6 +5276,20 @@ MUTACOES = [
     ),
     # --- H2r (D93): o registro das quase-ativações (2026-12-13) ---
     Mutacao(
+        "voz: os segundos ouvidos em 32 bits (estouram em 49,7 dias)",
+        "firmware/viking-voz/src/main.cpp",
+        '"{\\"boot\\":%lu,\\"s\\":%lu}", (unsigned long)bootId,\n               (unsigned long)((uint64_t)blocosOuvidos',
+        '"{\\"boot\\":%lu,\\"s\\":%lu}", (unsigned long)bootId,\n               (unsigned long)((uint32_t)blocosOuvidos',
+        "tests/test_firmware_voz.py::test_os_segundos_ouvidos_nao_estouram_em_49_dias",
+    ),
+    Mutacao(
+        "casa: a hora do cruzamento tomada depois de ler o corpo do clipe",
+        "src/lifeos/casa/servidor.py",
+        "    chegou = reg.agora()  # antes do corpo",
+        "    chegou = None  # antes do corpo",
+        "tests/test_casa_registro.py::test_a_hora_do_cruzamento_conta_da_chegada_e_nao_do_fim_do_envio",
+    ),
+    Mutacao(
         "casa: o registro guarda com o interruptor desligado",
         "src/lifeos/casa/registro.py",
         "        if not self._ligado():\n            return DESLIGADO\n",
@@ -5306,8 +5320,8 @@ MUTACOES = [
     Mutacao(
         "casa: a hora do clipe sem a idade na fila da placa",
         "src/lifeos/casa/registro.py",
-        "        hora = self._agora() - timedelta(milliseconds=meta.idade_ms)",
-        "        hora = self._agora()",
+        "        hora = (chegou or self._agora()) - timedelta(milliseconds=meta.idade_ms)",
+        "        hora = chegou or self._agora()",
         "tests/test_casa_registro.py::test_ligado_guarda_o_clipe_e_uma_linha_so_com_a_lista_fechada",
     ),
     Mutacao(
@@ -5404,15 +5418,15 @@ MUTACOES = [
     Mutacao(
         "casa: o /quase toma a vez da ponte",
         "src/lifeos/casa/servidor.py",
-        "        estado = await run_in_threadpool(reg.quase, meta, wav)\n",
-        '        if not request.app.state.trabalho.ponte._uma_por_vez.acquire(blocking=False):\n            return JSONResponse({"estado": "ocupado"}, 429)\n        estado = await run_in_threadpool(reg.quase, meta, wav)\n',
+        "        estado = await run_in_threadpool(reg.quase, meta, wav, chegou)\n",
+        '        if not request.app.state.trabalho.ponte._uma_por_vez.acquire(blocking=False):\n            return JSONResponse({"estado": "ocupado"}, 429)\n        estado = await run_in_threadpool(reg.quase, meta, wav, chegou)\n',
         "tests/test_casa_registro.py::test_com_a_vez_da_ponte_tomada_o_clipe_ainda_se_guarda",
     ),
     Mutacao(
         "casa: o /quase escreve no laço do servidor",
         "src/lifeos/casa/servidor.py",
-        "        estado = await run_in_threadpool(reg.quase, meta, wav)\n",
-        "        estado = reg.quase(meta, wav)\n",
+        "        estado = await run_in_threadpool(reg.quase, meta, wav, chegou)\n",
+        "        estado = reg.quase(meta, wav, chegou)\n",
         "tests/test_casa_registro.py::test_o_disco_lento_nao_segura_o_estado_da_fala",
     ),
     Mutacao(

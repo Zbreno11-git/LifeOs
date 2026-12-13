@@ -7,7 +7,7 @@
 > **Como contar:** uma sessão só está "fechada" quando funcionou na máquina do dono (o Mac até
 > 2026-12-03, o PC desde então), não quando o código foi enviado. Se parte dela ainda não foi testada lá, ela conta como parcial.
 
-**Última atualização: 2026-12-13 (a V3 e a T1 fechadas com você; a H2r aberta).**
+**Última atualização: 2026-12-13 (a V3 e a T1 fechadas com você; a H2r testada na bancada, falta 1 dia de uso).**
 
 **O roteiro novo (desde 2026-12-12):**
 
@@ -22,7 +22,7 @@
 | V2 | o Viking enxerga a casa e responde rápido, pelo botão | ✅ 2026-12-12 |
 | V3 | "Hey Viking" abre a conversa, sem botão (um bipe diz que ouviu) | ✅ 2026-12-13: você fala depois do bipe; um "Hey Viking" sem nada depois fica calado; do fim da sua fala ao 1º som, 2 a 3 s |
 | T1 | os lembretes no Tasker: "me lembra de…" pela voz cai no Tasker, e o painel mostra o Hoje dele | ✅ 2026-12-13: criar, mudar, desfazer e ler o Hoje pela voz no seu Tasker; o projeto pausado recusado; o painel concluindo |
-| H2r | o aparelho guarda 3 segundos de cada "quase Hey Viking" no seu PC, para ensinar o próximo modelo a não acordar sozinho, e conta as horas que passou ouvindo | em curso desde 2026-12-13 (você decidiu: no PC, até você apagar, 200 por dia, o mesmo interruptor "Viking voz") |
+| H2r | o aparelho guarda 3 segundos de cada "quase Hey Viking" no seu PC, para ensinar o próximo modelo a não acordar sozinho, e conta as horas que passou ouvindo | em curso desde 2026-12-13 (você decidiu: no PC, até você apagar, 200 por dia, o mesmo interruptor "Viking voz"). **Testado com você no mesmo dia:** guardou o "Hey King" que quase acordou e os "Ei, Vi…" que acordaram à toa; desligado, nada grava. Falta 1 dia de uso |
 | V3b | ele começa a entender enquanto você ainda fala (a casa perto de 1 segundo) | na fila |
 | V4 | as NEEWER, a tomada e os módulos NovaDigital na casa | na fila |
 | V5 | cenas por uma frase ("modo gravação") | na fila |

@@ -1878,7 +1878,7 @@ pacote ao Drive); mudar o limiar de ativação (D91, até o v2).
 | C0 | a D93, esta seção, a barra (5 de 11), o `PROGRESSO.md` | commit, push, CI pelo SHA |
 | C1 | a ponte: `casa/registro.py`, as rotas `/quase` e `/ouvindo` (o token primeiro, sem tomar a vez), os comandos | testes e mutações "casa:" |
 | C2 | o firmware, só compilar: `T_registro` (`VKC1 REGISTRO`), o anel de 3 s, o episódio, o clipe da ativação, a fila de 8 na PSRAM, a tarefa do registro com o `/ouvindo` a cada 60 s | `pio run -e xiao_s3 -j 4`; `test_firmware_voz.py` |
-| C3 ⏸ "vai" | gravar a placa e reiniciar a ponte; a bancada: silêncio, a palavra, as parecidas, o interruptor, a ponte parada 2 min | os 7 passos com a saída; o heap estável; `voltas_longas=0` |
+| C3 ✅ 2026-12-13 | gravar a placa e reiniciar a ponte; a bancada: silêncio, a palavra, as parecidas, o interruptor, a ponte parada 2 min | os 7 passos com a saída; o heap estável; `voltas_longas=0` — **feito com o dono:** heap ~195,6 K estável, `voltas_longas=0`; "Hey King" 0,823 guardado; "Ei, Vi…" ativou 2× (falsas, guardadas); desligado nada se escreve; a ponte fora, a fila espera e chega; `--registro`: 1 h 06 min, 10 clipes, 0 perdidos |
 | C4 | revisão, mutações, portões, docs | CI pelo SHA |
 | C5 ⏸ um dia | ~24 h de uso | o `--registro` com as horas, os cruzamentos e os clipes |
 

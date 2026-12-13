@@ -248,13 +248,21 @@ class Registro:
 
     # --- os clipes ---------------------------------------------------------------------------
 
-    def quase(self, meta: Quase, wav: bytes) -> str:
+    def agora(self) -> datetime:
+        """O relógio do registro: a rota o lê quando o pedido chega, antes de ler o corpo."""
+        return self._agora()
+
+    def quase(self, meta: Quase, wav: bytes, chegou: datetime | None = None) -> str:
         """Guarda o clipe e a linha: `guardado`, `sem_clipe` (o teto do dia: só a linha) ou
-        `desligado` (nada escrito). `ClipeInvalido` antes de qualquer coisa se o WAV não serve."""
+        `desligado` (nada escrito). `ClipeInvalido` antes de qualquer coisa se o WAV não serve.
+
+        A hora do cruzamento é `chegou` (a chegada do pedido) menos o `idade_ms` que a placa mediu
+        ao montá-lo: tomada depois de ler o corpo, ela atrasaria o tempo do envio (medido no C3 da
+        H2r: 1 a 4 s)."""
         conferir_wav(wav)
         if not self._ligado():
             return DESLIGADO
-        hora = self._agora() - timedelta(milliseconds=meta.idade_ms)
+        hora = (chegou or self._agora()) - timedelta(milliseconds=meta.idade_ms)
         dia = hora.astimezone(self.fuso).date().isoformat()
         with self._trava:
             pasta_do_dia = self.pasta / dia
@@ -330,7 +338,12 @@ class Registro:
 
     def ouvindo(self, boot: int, s: int) -> str:
         """O acumulado da placa desde o boot. Ligado: soma o que andou (`contado`); desligado ou o
-        HA fora: só move a marca do boot (`desligado`). Um `s` menor que a marca não soma nada."""
+        HA fora: só move a marca do boot (`desligado`). Um `s` menor que a marca não soma nada.
+
+        Limite declarado (a revisão da H2r): com a ponte fora do ar, o atraso entra de uma vez no
+        primeiro envio da volta, conforme o interruptor **naquela hora**; se ele esteve desligado em
+        parte da queda, essas horas contam (ou o contrário). Para a taxa de disparos falsos, o erro
+        é pequeno e só existe quando a ponte cai."""
         ligado = self._ligado()
         with self._trava:
             dados = self._ler_estado()

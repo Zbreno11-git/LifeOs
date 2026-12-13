@@ -1039,7 +1039,7 @@ void tarefaDoRegistro(void *) {
     if (ouvindoVenceu) {
       ultimoOuvindo = millis();
       snprintf(corpo, sizeof(corpo), "{\"boot\":%lu,\"s\":%lu}", (unsigned long)bootId,
-               (unsigned long)(blocosOuvidos * BLOCO_MS / 1000));
+               (unsigned long)((uint64_t)blocosOuvidos * BLOCO_MS / 1000));
       pedirPonte(clienteDoRegistro, "/ouvindo", (const uint8_t *)corpo, strlen(corpo),
                  "application/json", false);
     } else {
@@ -1081,7 +1081,7 @@ void atenderPalavra(uint8_t media) {
   float piso = pisoDoRuido();
   float limiar = max(piso * fimDaFala.fatorX10 / 10.0f, (float)FIM_PISO_MIN);
   snprintf(avisoCorpo, sizeof(avisoCorpo), "{\"prob\":%u,\"ouvindo_s\":%lu}",
-           (unsigned)(media * 1000u / 255u), (unsigned long)(blocosOuvidos * BLOCO_MS / 1000));
+           (unsigned)(media * 1000u / 255u), (unsigned long)((uint64_t)blocosOuvidos * BLOCO_MS / 1000));
   avisoEstado = AvisoEsperando;
   avisoRodando = true;
   if (xTaskCreatePinnedToCore(tarefaDoAviso, "aviso", 10240, nullptr, 1, nullptr, 0) != pdPASS) {

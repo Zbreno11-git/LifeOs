@@ -57,11 +57,9 @@
   no trecho "antes" do clipe. Nos `a1`, o bipe aparece depois de ~2,5 s.
 - **O clipe `a0` foi tocado pelo Windows** (SoundPlayer, direto da pasta pelo `wslpath`, sem copiar). O dono confere
   de ouvido.
-- **Achado para o C4:**
-  - o `quandoMs` do clipe `a0` é a hora em que ele entra na fila, ~1 s **depois** do cruzamento (31 blocos);
-  - a hora no log fica, por isso, 1 s atrasada;
-  - no `a1` a hora é a do disparo;
-  - o conserto, no C4: o episódio guarda o `millis()` do cruzamento.
+- **Achado para o C4** (a causa foi corrigida no C4: eu culpei a fila sem abrir o código, e está em `docs/erros.md`,
+  classe 2): a hora do `a0` no log saiu ~1 s atrasada. O firmware já guarda o `millis()` do cruzamento (`episodioMs`).
+  O atraso era o do envio, porque a ponte tomava a hora depois de ler o corpo (o achado 1 do passo 6).
 - **A linha de status:** heap de 195.608, estável desde o passo 3; `voltas_longas=0`; `maior_volta_us` de 18.945.
 
 **Entre os passos 4 e 5 (16:55–17:37Z, uso normal):** 3 cruzamentos guardados sozinhos.
@@ -113,9 +111,10 @@ e foi reaberto às 17:37:47Z em `serial-c3b.txt`, PID do `serial_log` novo, até
      envio. Por isso ela atrasa o tempo da transferência: ~3 a 4 s nos clipes que esperaram na fila, e <1 s nos
      passos 3 e 4. Somado ao achado do passo 4, que é ~1 s no `a0`. O conserto: a rota tomar a hora ao chegar, e a
      placa marcar o cruzamento.
-  2. Um envio de clipe em curso atrasa o `/acordou` de uma ativação, como o plano mandou ("um TLS por vez"). Com a
-     ponte no ar, o atraso é o tempo de um envio (~1 s). O cruzamento da própria palavra nunca é enviado antes dela,
-     porque a ativação cancela o episódio. Fica declarado, sem mudança.
+  2. (Corrigido pela revisão.) Com um envio de clipe em curso, o aviso da palavra corre num 2º TLS, em paralelo. O
+     plano proíbe três, não dois. Quem espera o envio acabar é o `/falar`. O `aviso 4 em 10019 ms` do passo 6 foi a
+     ponte fora, não a espera. O cruzamento da própria palavra nunca é enviado antes dela, porque a ativação cancela
+     o episódio. Fica declarado, sem mudança.
 
 **C3, passo 7 ✅ (17:49:57Z):** `viking casa --registro` saiu com 0 e mostrou:
 - `Horas ouvindo (com o "Viking voz" ligado): 1 h 06 min`;
@@ -131,11 +130,37 @@ do dia deu 956.856 B. As 4 últimas linhas de status: heap **195.612** parado, `
 **O C3 fechou.** A placa ficou estável a sessão inteira: heap de ~195,6 K, 15 K abaixo da referência de antes, a pilha
 e o cliente da tarefa nova; nenhuma volta longa. O plano B (o cliente principal com trava) não foi preciso.
 
-**Próximo: o C4.**
-- **Os consertos dos achados 1 do passo 4 e do passo 6:**
-  - a rota toma a hora ao chegar;
-  - a placa marca o `millis()` do cruzamento no episódio;
-  - eventualmente, o rótulo "cruzamentos".
+**C4 em curso (17:50Z →):**
+- **Feito:**
+  - a rota `/quase` toma a hora ao chegar (`reg.agora()` antes do corpo, e `Registro.quase(..., chegou)`). O teste
+    `test_a_hora_do_cruzamento_conta_da_chegada_e_nao_do_fim_do_envio` cai sem o conserto, com 5 s de atraso, e há uma
+    mutação nova. **O firmware não muda** (já tinha o `episodioMs`), e a placa não se grava de novo;
+  - a coluna do `--registro` virou "cruzamentos";
+  - a linha do `casa/` no `AGENTS.md`, o diário, a linha do C3 no `sessoes.md`, a barra, o `docs/erros.md` (classe 2)
+    e a memória `h2-wake-word`;
+  - ruff, format, mypy e o lock limpos.
+- **A revisão independente** (um subagente Sonnet no diff `2494a98..HEAD`; ~18:00Z) achou 8 itens. Nenhum vaza voz e
+  nenhum grava com a voz desligada.
+  - **Consertados:**
+    - (1) duas âncoras de mutação mortas pelo conserto da hora (a suíte também as pegou);
+    - (5) `blocosOuvidos * BLOCO_MS` em 32 bits estourava em 49,7 dias. Agora é `uint64_t`, com
+      `test_os_segundos_ouvidos_nao_estouram_em_49_dias` e uma mutação "voz:". **Gravar pede o "vai".**
+  - **Declarados:**
+    - (2) o aviso corre em paralelo a um clipe em envio (dois TLS, nunca três);
+    - (3) uma resposta perdida duplica o clipe na ponte (`_2`). O conserto é um id do clipe, na próxima gravação da
+      placa;
+    - (4) as horas de uma queda da ponte entram conforme o interruptor na volta (docstring de `ouvindo`).
+  - **Sem mudança:**
+    - (6) o texto "nada se escreve" vale para os clipes, e as horas movem a marca;
+    - (7) o `pacote` no mesmo segundo e o temporário das horas numa falha de disco;
+    - (8) o `VKC1 LIMIAR` abaixo do `registro` só desliga o registro até o boot.
+- **Falta:**
+  - os consertos da revisão;
+  - a suíte inteira num arquivo;
+  - as mutações "casa:" (sem `timeout`);
+  - o gitleaks;
+  - o commit e o CI pelo SHA;
+  - **reiniciar a ponte com o conserto, só com o "vai" do dono.**
 - **Depois:**
   - a revisão em duas passadas (um subagente no diff `2494a98..HEAD`, sem a minha conclusão);
   - os portões;

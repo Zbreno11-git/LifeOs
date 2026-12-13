@@ -171,3 +171,11 @@ def test_o_registro_nunca_disputa_a_rede_com_uma_palavra_ou_o_botao():
     assert principal is not None and "while (registroEnviando" in principal.group(1)
     fonte = FIRMWARE.read_text()
     assert fonte.count("Atendendo emCurso;") == 2  # a palavra e o botão
+
+
+def test_os_segundos_ouvidos_nao_estouram_em_49_dias():
+    # a revisão da H2r: `blocosOuvidos * BLOCO_MS` em 32 bits estoura em 2^32 ms (~49,7 dias ligada),
+    # e a ponte pararia de somar as horas daquele boot (`max(0, s - anterior)`)
+    fonte = FIRMWARE.read_text()
+    moldes = re.findall(r"(\(\w+\))?blocosOuvidos \* BLOCO_MS", fonte)
+    assert moldes == ["(uint64_t)", "(uint64_t)"]  # o /ouvindo e o /acordou

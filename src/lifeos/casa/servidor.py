@@ -169,6 +169,7 @@ async def quase(request: Request) -> JSONResponse:
     reg = _registro(request)
     if reg is None:
         return JSONResponse({"estado": "erro", "erro": "sem registro"}, 503)
+    chegou = reg.agora()  # antes do corpo: a idade que a placa mandou conta até aqui
     itens = request.query_params.multi_items()
     try:
         if len(itens) != len(dict(itens)):
@@ -181,7 +182,7 @@ async def quase(request: Request) -> JSONResponse:
         return JSONResponse({"estado": "erro", "erro": "clipe grande demais"}, 413)
     # o disco e o interruptor do HA esperam: fora do laço do servidor, e sem a vez da ponte
     try:
-        estado = await run_in_threadpool(reg.quase, meta, wav)
+        estado = await run_in_threadpool(reg.quase, meta, wav, chegou)
     except registro.ClipeInvalido:
         return JSONResponse({"estado": "erro", "erro": "fora da régua"}, 400)
     except OSError as exc:

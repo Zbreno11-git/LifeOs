@@ -1046,6 +1046,45 @@ calendário passaram a fixar Brasília no dublê. 5 mutações novas, 5 mortas; 
 **Erro meu:** a rodada de mutações do conserto foi com o `timeout` da ferramenta (classe 6,
 segunda vez; terminou sem estrago).
 
+### 2026-12-13 — H2r até o C3: a placa guarda o que quase a acorda, e as horas ouvindo somam
+
+**O que é (D93):** a cada vez que a média do modelo passa de 0,5, a placa manda à ponte um clipe de 3 s, com 2 s antes
+e 1 s depois. A ponte o guarda em `~/viking-wakeword/quase/`, até 200 por dia, e escreve uma linha no `quase.jsonl`.
+A placa também manda o acumulado ouvido a cada 60 s, e as horas somam entre boots. Desligar o "Viking voz" para tudo.
+Os clipes são os negativos que o v2 do modelo precisa (D91).
+
+**A bancada com o dono (C3, 16:36–17:50Z), 7 passos com a saída:**
+- **A placa gravada:** heap de ~195,6 K, estável a sessão inteira (−15 K da tarefa nova) e `voltas_longas=0`. O plano
+  B não foi preciso.
+- **A palavra:** fala como na V3, com o 1º som em 2,51 s. O clipe da ativação só sai depois do fim da conversa.
+- **As parecidas:**
+  - "Hey King" quase-ativou (0,823);
+  - "Ei, Vi…" **ativou duas vezes** (0,98): disparos falsos, agora guardados;
+  - um áudio que o dono gravava para outra pessoa ativou sozinho às 17:36Z.
+- **O interruptor:** desligado (eu o virei pela API, a pedido do dono, sem endereço nem token na tela), nada se
+  escreve e as horas param; religado, voltam do mesmo total.
+- **A ponte parada 2 min:** os clipes esperam na fila da placa e chegam na volta, com 0 perdidos, e as horas pegam o
+  atraso num envio só.
+- **No fim:** `viking casa --registro` mostrou 1 h 06 min, 10 clipes (1,0 MB), 6 ativações e 0 perdidos.
+
+**Achado e conserto (C4):** a hora do cruzamento era a da ponte **depois** de ler o clipe, menos a idade que a placa
+mediu antes do envio. Por isso atrasava o tempo da transferência: <1 s com a ponte no ar, e 3 a 4 s com a fila
+esperando. Agora a rota toma a hora ao chegar, com um teste em que o corpo chega 5 s depois e uma mutação. Achei
+primeiro que o `a0` carimbava a hora da fila, mas o firmware já guardava o `millis()` do cruzamento: o atraso era
+só o do envio. A placa não precisou ser gravada de novo.
+
+**A revisão independente** (um subagente no diff, sem a minha conclusão):
+- **Consertado:**
+  - duas âncoras de mutação que o conserto da hora deixara mortas;
+  - `blocosOuvidos * 32` em 32 bits estourava em 49,7 dias ligada. Agora é `uint64_t`, com um teste e uma mutação;
+    está compilado, e gravar na placa espera o "vai" do dono.
+- **Declarado:**
+  - **Um clipe em envio quando a palavra dispara:** o aviso (o bipe) corre em paralelo, num 2º TLS. O plano proíbe
+    três, nunca dois. Quem espera o envio acabar é o `/falar`.
+  - **Uma resposta perdida faz a placa reenviar, e a ponte guarda o clipe duas vezes** (com `_2`). O conserto é um id
+    do clipe na query, que pede gravar a placa: fica para a próxima vez que ela for gravada.
+  - **As horas de uma queda da ponte** entram conforme o interruptor na volta.
+
 ### 2026-12-13 — V3 e T1 fechadas com o dono: fala-se depois do bipe, e os lembretes moram no Tasker
 
 - **O C5 ao vivo.** Os 10 pedidos pela palavra deram todos certo (do fim da fala ao 1º som, mediana ~3,1 s), mas um

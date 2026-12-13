@@ -10,7 +10,7 @@ import stat
 import threading
 import wave
 import zipfile
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -537,6 +537,24 @@ def test_a_rota_guarda_o_clipe_e_conta_as_horas(tmp_path):
     assert _total(r) == 60
 
 
+def test_a_hora_do_cruzamento_conta_da_chegada_e_nao_do_fim_do_envio(tmp_path):
+    # C3 da H2r: tomada depois de ler o corpo, a hora atrasava o tempo do envio (1 a 4 s)
+    atraso = timedelta(0)
+
+    def corpo():
+        nonlocal atraso
+        yield CLIPE[:40_000]
+        atraso = timedelta(seconds=5)  # o resto do clipe chega 5 s depois
+        yield CLIPE[40_000:]
+
+    r, _ = _reg(tmp_path, agora=lambda: AGORA + atraso)
+    app, _ = _servidor(r)
+    resposta = _cliente(app).post(f"/quase?{QUERY}", content=corpo(), headers=AUTH)
+    assert resposta.json() == {"estado": "guardado"}
+    assert atraso == timedelta(seconds=5)  # o corpo foi lido depois da chegada
+    assert _linhas(r)[0]["hora"] == "2026-12-13T14:59:58.800Z"  # AGORA − idade_ms (1.200)
+
+
 def test_o_clipe_grande_demais_e_413_sem_escrever(tmp_path):
     r, ha = _reg(tmp_path)
     app, _ = _servidor(r)
@@ -605,7 +623,10 @@ def test_o_disco_lento_nao_segura_o_estado_da_fala(tmp_path):
     ordem: list[str] = []
 
     class _Lento:
-        def quase(self, meta, wav):
+        def agora(self):
+            return AGORA
+
+        def quase(self, meta, wav, chegou):
             entrou.set()
             solta.wait(3)
             ordem.append("quase")
@@ -680,7 +701,7 @@ def test_o_registro_mostra_as_horas_os_dias_e_os_clipes(tmp_path, capsys):
     saida = capsys.readouterr().out
     assert "Horas ouvindo" in saida and "3 h 05 min" in saida
     assert "Clipes guardados: 1" in saida
-    assert "2026-12-13      1       0       1          0" in saida
+    assert "2026-12-13            1       0       1          0" in saida
     assert not (r.pasta.parent / "pacotes").exists()  # sem --pacote, nada se cria
 
 
