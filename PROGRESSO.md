@@ -30,8 +30,25 @@
 - **heap=195872** fixo em 6 linhas seguidas, `voltas_longas=0` e `maior_volta_us` entre 13.206 e 17.653;
 - `maior_media` entre 0 e 3 (em q/255), sem nenhum cruzamento, e a pasta `quase/` ainda nem existe.
 
-**Próximo:** o passo 3 ("Hey Viking, que horas são"). O serial fecha às ~17:08Z: se o passo 3 vier depois disso,
-reabra com o mesmo comando (abrir reinicia a placa, e o boot novo ganha outro `boot`).
+**C3, passo 3 ✅ (2026-12-13 16:48Z, "Hey Viking, que horas são"):**
+- **1ª ativação (16:48:16Z, 0,984):** o dono falou antes do bipe (ele disse). Deu `fim: ninguem falou`, e o clipe
+  `164816Z_p984_a1.wav`, de 96.300 B (3,01 s, o anel cheio), foi para a fila com `desfecho=ninguem` e chegou
+  `guardado` em 1 s.
+- **2ª ativação (16:48:24Z, 0,984):** a fala saiu certa, com `fala_inicio=2510` ms (dentro dos 2,2 a 2,6 s da V3) e
+  `total=6477`.
+- **O clipe da 2ª ativação:** `164824Z_p984_a1.wav`, de 90.156 B (2,82 s), com `desfecho=silencio`.
+  - **Só chegou depois de a conversa acabar:** às 16:48:38Z, depois do `/estado ok` das 16:48:36Z. O `atendendo`
+    segurou a entrega.
+  - **Saiu 2,82 s, e não 3,01 s:** o anel tinha sido zerado ~2 s antes, quando a placa voltou a ouvir. Isso é
+    esperado.
+- **O `quase.jsonl`:** 2 linhas, com a hora tirada do `idade_ms` (16:48:16.443Z), `dia` igual a 2026-12-13 e
+  `motivo` null.
+- **As permissões:** a pasta com 700, os arquivos com 600.
+- **A linha de status:** `maior_volta_us=27759` durante a ativação, `voltas_longas=0` e heap de 195.608 (−264 B depois
+  da 2ª ativação; vigiar).
+
+**Próximo:** o passo 4 (três parecidas). O serial fecha às ~17:08Z: se o passo 4 vier depois disso, reabra com o
+mesmo comando (abrir reinicia a placa, e o boot novo ganha outro `boot`).
 
 **O plano:** `sessoes.md`, "### H2r" (a tabela C0–C5), e a D93. O plano detalhado (as decisões técnicas, as etapas, o
 roteiro da bancada) está em `~/.claude/plans/mensagem-do-mac-referencias-floofy-valley-of-1a675742-8012-4722-9f62-684542de554b.md`.
