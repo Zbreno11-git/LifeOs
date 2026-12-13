@@ -5,7 +5,127 @@
 > sessão fecha, o que era narrativa vai para o diário, lição para `docs/erros.md`, decisão para
 > `docs/decisoes.md`, e este bloco passa a apontar para a próxima sessão.
 
-## ▶️ RETOMAR AQUI — 2026-12-13 (pelo `date -u`) — a **H2r**: C1 a **C4 ✅**; o **C5 (um dia de uso) em curso desde 18:10Z**
+## ▶️ RETOMAR AQUI — 2026-12-13, 18:56Z (pelo `date -u`) — antes de um compact; a **H2r** com o C1–C4 no ar e o **C5 (um dia de uso) correndo até ~2026-12-14 18:10Z**; o Aparelho e a ponte no `systemd --user` feitos; depois, a **V3b**
+
+**Estado do repositório:**
+- HEAD = o commit deste bloco. O anterior, `1ca2909`, tem CI `success` pelo SHA, e o `48615f0` também.
+- Árvore limpa, menos `viking.md` e `viking-prompt-wsl.md` (do dono, nunca commitar). Sem `.mutacao.lock`.
+- **Em background:** só o servidor da placa (abaixo), uma tarefa Bash da conversa anterior. Nenhuma medição em curso, e
+  o serial está fechado.
+
+**Estado do mundo (medido às 18:55Z):**
+- `bash scripts/painel_servicos.sh estado`: `viking-ha-tunel`, `viking-painel` e **`viking-casa`** `active`, linger
+  `yes`, 8124 e 8765 escutando, 8770 com 200.
+- **A ponte é o serviço `viking-casa`** (PID 90277): **reiniciar é `systemctl --user restart viking-casa`, nunca mais
+  `kill` + `nohup`**. O log segue em `~/.local/state/viking-casa/ponte.log`, com a hora local (−03). Ela volta sozinha
+  quando o WSL liga.
+- **A placa** está com o firmware do C4 (`73adb19`, gravado às 18:10Z, boot `6156fdb4`), o registro em 0,500 e a fila
+  de 8. Na NVS, `FIM 1200 5000 300 30`. Heap ~195,9 K e `voltas_longas=0`.
+- O **servidor da placa (4000)** está de pé (os `python.exe` 23368 e 16800, de um `powershell.exe` da conversa
+  anterior), sem cliente no serial. A placa **não precisa** dele para funcionar: ele só serve para gravar e para ler
+  o serial.
+- **O registro:** 13 linhas no `quase.jsonl` e 13 clipes em `~/viking-wakeword/quase/2026-12-13/`. As horas ouvindo
+  estão em 7.819 s, com 3 boots no `ouvindo.json`.
+- **O painel:** `aparelho: ok`. A "Tomada - Natal" segue sem resposta no HA, desde o PC desligado de manhã; o dono
+  confere a tomada.
+
+**Objetivo em curso:** fechar a H2r com um dia de uso (o C5): as horas, os cruzamentos e os disparos falsos de um
+dia real, medidos pelo `viking casa --registro`.
+
+**Próximo passo exato:** **depois de 2026-12-14 18:10Z (15:10 em São Paulo):**
+1. Rode `cd ~/LifeOs && .venv/bin/viking casa --registro`. Esperado:
+   - as horas acima de 2 h 10 min (7.819 s agora, mais ~24 h só se o "Viking voz" ficou ligado);
+   - a tabela com 2026-12-13 e 2026-12-14;
+   - `Perdidos: 0` ou o número.
+2. Leia o `quase.jsonl` em Python (sem tocar nos WAV) e conte por dia:
+   - `ativou`;
+   - o `desfecho`, com os `ninguem` (provável disparo falso) e os `silencio`/`teto` (fala de verdade);
+   - os picos dos `a0`.
+3. Confira as linhas de status, se o serial for aberto (ele **reinicia a placa**: só com o "vai"); ou o `ponte.log`
+   (`acordou:` e `quase:`).
+4. Escreva a linha do C5 no `sessoes.md` ("### H2r", a tabela), feche a H2r (C5 ✅) e leve a barra a 6 de 11. Ponha os
+   números no diário e na memória `h2-wake-word`.
+5. Pergunte ao dono se quer o `--pacote` para o Colab. Só ele sobe ao Drive.
+
+Depois da H2r: **a V3b** (`sessoes.md`, linha ~117 da tabela do roteiro: "Ouvir enquanto o dono fala: o áudio em fluxo
+da placa para a ponte, a transcrição em paralelo; a casa perto de ~1 s, medida contra a V3"). Ela **abre com um plano**
+(a skill `software-build`, `referencia/plano-de-sessao.md`), mostrado ao dono antes de qualquer código.
+
+**Checkpoints da H2r:**
+
+| C | Fecha quando | Estado |
+|---|---|---|
+| C0 | a D93, a seção, a barra | ✅ `f22fddf` |
+| C1 | a ponte: `registro.py`, `/quase`, `/ouvindo`, os comandos | ✅ `b9880da` |
+| C2 | o firmware compilado | ✅ `b9880da` |
+| C3 | a bancada, 7 passos com o dono | ✅ 2026-12-13 16:36–17:50Z (detalhe abaixo) |
+| C4 | a revisão em duas passadas, os consertos, os portões, os docs, gravado | ✅ `73adb19`, no ar às 18:10Z |
+| C5 | um dia de uso: o `--registro` | 🔵 desde 2026-12-13 18:10Z |
+
+Depois da H2r, na ordem do dono:
+- ✅ o Aparelho do painel (`05c9f3a`);
+- ✅ a ponte no `systemd --user` (`48615f0`, `1ca2909`);
+- ⬜ a V3b.
+
+**Reler, nesta ordem:**
+1. `CLAUDE.md` e `AGENTS.md`: as regras do PC, a linha do `casa/` com o `registro.py`, e o `painel_servicos.sh` com a
+   ponte.
+2. Este bloco.
+3. `sessoes.md`: o bloco "Começar a próxima sessão por aqui" (a ordem), "### H2r" (a tabela C0–C5) e a tabela do
+   roteiro novo (V3b, linha ~117), mais as seções da V3 (o que a V3b mede contra).
+4. `docs/decisoes.md`: a D93 (o registro), e a D85, D88, D89 e D92 (a voz no PC, a palavra, a fala depois do bipe) para
+   a V3b.
+5. As memórias `h2-wake-word`, `testes-com-o-dono-no-hardware` e `fluxo-de-trabalho-do-dono`.
+6. As skills `software-build` (o plano da V3b) e `esp32-development`.
+7. O código, para a V3b:
+   - em `firmware/viking-voz/src/main.cpp`: `gravarPalavra`, `atenderPalavra`, `pedirPonte` e `tarefaDoAviso`;
+   - em `src/lifeos/casa/`: `servidor.py` (`/falar`, `_corpo`), `ponte.py` (`PonteDoPC`) e `ouvir.py` (o Whisper);
+   - para o C5, só `casa/registro.py` (`resumo`).
+
+**Não pode ser esquecido:**
+- **Os disparos falsos medidos com o dono (2026-12-13):**
+  - "Ei, Vi…" **ativa** (0,973 a 0,984, três vezes);
+  - um áudio de WhatsApp gravado no estúdio ativou (0,968, às 17:36Z);
+  - "Hey King" quase ativa (0,600 e 0,823);
+  - uma frase com "Viking" no meio não passou de 0,5.
+- **A hora do cruzamento** é a da **chegada** do pedido menos o `idade_ms`, desde o C4. Antes atrasava 1 a 4 s.
+- **Declarados no C4 e não consertados:**
+  - **(a)** Uma resposta perdida faz a ponte guardar o clipe duas vezes (`_2`). O conserto é um id do clipe na query,
+    **na próxima vez que a placa for gravada**.
+  - **(b)** O aviso da palavra corre em paralelo a um clipe em envio: dois TLS, nunca três.
+  - **(c)** As horas de uma queda da ponte entram conforme o interruptor na volta.
+- **Ninguém apaga o registro:** `--apagar-registro` é só do dono, num TTY, com `apagar`. Os testes nunca tocam
+  `~/viking-wakeword/`.
+- **O interruptor "Viking voz" foi virado por mim pela API, a pedido do dono, no C3.** O script ficou no scratchpad
+  (`interruptor.py`), não no repo, e carrega a pasta da ponte dentro do processo. **Não é ferramenta do Viking:** sem
+  pedido do dono, nada vira o interruptor.
+- Um `--conferir` do painel e um `estado` dos serviços não gastam nada.
+- O WSL pode desligar se ficar sem nenhum terminal; as unidades voltam quando ele ligar de novo (o linger está `yes`).
+
+**Depende do dono:**
+- usar a voz no dia (o C5);
+- dizer, se quiser, a hora de um disparo à toa (ajuda a rotular);
+- decidir sobre o `--pacote` para o Colab;
+- aprovar o plano da V3b.
+
+**Riscos:**
+- um `wsl --shutdown` ou o PC desligado durante o C5 tira horas do denominador. As horas param e não zeram;
+- o "Viking voz" desligado no dia também (é o freio de privacidade, D93).
+
+**Antes de confiar neste bloco, confira:**
+- `git status --short` (só os dois do dono);
+- HEAD = `origin/master`, e o CI do HEAD pelo SHA inteiro (`gh run list --commit $(git rev-parse HEAD)`);
+- `bash scripts/painel_servicos.sh estado` (os três `active`, a 8765 e a 8770);
+- `systemctl --user show viking-casa -p MainPID -p NRestarts`;
+- `tail -n 5 ~/.local/state/viking-casa/ponte.log`;
+- `wc -l ~/viking-wakeword/quase/quase.jsonl` (13 às 18:55Z) e o `ouvindo.json` (7.819 s às 18:55Z);
+- os `python.exe` do `rfc2217` pelo `Get-CimInstance` (23368 e 16800; se o PC reiniciou, nenhum, e a placa segue
+  funcionando sem eles);
+- `free -m`.
+
+---
+
+## (atendido: o C4, o Aparelho e o serviço da ponte fecharam) RETOMAR AQUI — 2026-12-13 (pelo `date -u`) — a **H2r**: C1 a **C4 ✅**; o **C5 (um dia de uso) em curso desde 18:10Z**
 
 **C4 ✅ (`73adb19`, CI `success` pelo SHA):**
 - os consertos estão no ar desde 18:08–18:10Z, com o "vai" do dono;
