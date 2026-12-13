@@ -92,8 +92,32 @@ e foi reaberto às 17:37:47Z em `serial-c3b.txt`, PID do `serial_log` novo, até
 - **Heap:** a 1ª linha de status do boot novo deu 155.808, porque coincidiu com o TLS do `/ouvindo` em curso. A
   seguinte voltou a 195.612. `voltas_longas=0`.
 
-**Próximo:** o passo 6 (a ponte parada 2 min, duas parecidas; na volta, a fila chega). Com a ponte fora, a placa
-recebe "sem-rede" (`codigo <= 0`) e tenta de 10 em 10 s, sem descartar.
+**C3, passo 6 ✅ (17:42:32–17:45:09Z, a ponte parada):**
+- **A ponte saiu** às 17:42:32Z (`kill 58704`) e voltou às 17:44:46Z como **PID 71159**, com `tasker: aberto`.
+- **Com a ponte fora:**
+  - "Hey King" quase-ativou (0,600) e entrou na fila;
+  - "Ei, Vi…" **ativou** (0,973; um disparo falso). O `/acordou` deu `connection refused`, com `aviso 4 em 10019 ms`
+    (o cliente principal esperou o envio do clipe em curso), e o clipe entrou na fila com `desfecho=erro`;
+  - ficaram `fila=2` e `perdidos=0`;
+  - cada tentativa falhou como `connection refused`, que é "sem-rede" para a placa: nenhuma foi descartada. As
+    tentativas saíram de ~20 em 20 s, porque o connect leva ~10 s a recusar, e a espera soma mais 10 s.
+- **Na volta:**
+  - o `/ouvindo` das 17:45:01Z foi `contado`;
+  - os 2 clipes chegaram `guardado` às 17:45:08Z e às 17:45:09Z (`174240Z_p600_a0.wav` e `174245Z_p972_a1.wav`);
+  - ficaram `fila=0`, `perdidos=0` e 10 linhas no `quase.jsonl`.
+- **As horas:** a marca do boot foi de 237 a 475 (+238 s, o tempo todo fora) e o `total_s` foi a 3.796. O atraso entrou
+  num envio só.
+- **Heap:** 195.152 com a fila cheia e 195.612 com ela vazia. `voltas_longas=0`.
+- **Achados para o C4:**
+  1. A hora do log é a da ponte **ao terminar de ler o corpo**, menos o `idade_ms` calculado **antes** do TLS e do
+     envio. Por isso ela atrasa o tempo da transferência: ~3 a 4 s nos clipes que esperaram na fila, e <1 s nos
+     passos 3 e 4. Somado ao achado do passo 4, que é ~1 s no `a0`. O conserto: a rota tomar a hora ao chegar, e a
+     placa marcar o cruzamento.
+  2. Um envio de clipe em curso atrasa o `/acordou` de uma ativação, como o plano mandou ("um TLS por vez"). Com a
+     ponte no ar, o atraso é o tempo de um envio (~1 s). O cruzamento da própria palavra nunca é enviado antes dela,
+     porque a ativação cancela o episódio. Fica declarado, sem mudança.
+
+**Próximo:** o passo 7 (`viking casa --registro`; os números batem; o heap e as `voltas_longas`).
 
 **O plano:** `sessoes.md`, "### H2r" (a tabela C0–C5), e a D93. O plano detalhado (as decisões técnicas, as etapas, o
 roteiro da bancada) está em `~/.claude/plans/mensagem-do-mac-referencias-floofy-valley-of-1a675742-8012-4722-9f62-684542de554b.md`.
