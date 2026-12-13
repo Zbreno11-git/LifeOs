@@ -1085,6 +1085,13 @@ só o do envio. A placa não precisou ser gravada de novo.
     do clipe na query, que pede gravar a placa: fica para a próxima vez que ela for gravada.
   - **As horas de uma queda da ponte** entram conforme o interruptor na volta.
 
+**No mesmo dia, durante o C5:**
+- **O Aparelho do painel:** o dono rodou o `viking painel --preparar` (a ponte em `https://<nome curto>:8765`, o
+  certificado da própria ponte). Deu `aparelho: ok`, e o cartão mostra a ponte e o interruptor da voz.
+- **A ponte deixou de ser um `nohup`:** virou a unidade `viking-casa` do `systemd --user` (`painel_servicos.sh`, com
+  o `powershell.exe` no PATH). Provada com `systemctl --user restart viking-casa`: um PID novo, a 8765, o Tasker
+  aberto, e a placa sem perceber. O PC não foi reiniciado.
+
 ### 2026-12-13 — V3 e T1 fechadas com o dono: fala-se depois do bipe, e os lembretes moram no Tasker
 
 - **O C5 ao vivo.** Os 10 pedidos pela palavra deram todos certo (do fim da fala ao 1º som, mediana ~3,1 s), mas um

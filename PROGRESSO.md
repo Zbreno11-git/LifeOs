@@ -33,7 +33,15 @@
    - a página do painel (o serviço de pé, sem reiniciar, porque ele relê a configuração a cada pedido) mostra o cartão
      Aparelho "Estúdio ligado · Ponte de casa respondeu · Interruptor da voz ligada";
    - o "Tomada - Natal sem resposta" segue, desde o PC desligado (o dono confere a tomada);
-2. a ponte no `systemd --user`, provada com `systemctl --user restart`, sem reiniciar o PC;
+2. ✅ **a ponte no `systemd --user` (2026-12-13 18:19–18:22Z):**
+   - a unidade `viking-casa` no `scripts/painel_servicos.sh` (`48615f0`, com 4 testes);
+   - o `nohup` 86942 saiu às 18:19:54Z por `kill`, e o `instalar` ligou o serviço: o PID 90097, `tasker: aberto`
+     às 18:20:02Z;
+   - o `estado` dá túnel, painel e casa `active`, linger `yes`, 8124 e 8765 escutando e 8770 com 200;
+   - **a prova:** `systemctl --user restart viking-casa` às 18:20:36Z levou a ponte ao PID **90277**, com NRestarts 0,
+     a 8765 de pé, `tasker: aberto` às 18:20:43Z e o `powershell.exe` no PATH do processo. Sem reiniciar o PC;
+   - a placa seguiu sem perceber: os `/ouvindo` das 18:20:32Z e 18:21:32Z deram `contado`;
+   - **a partir de agora, reiniciar a ponte é `systemctl --user restart viking-casa`** (nunca mais `kill` + `nohup`);
 3. a V3b.
 
 **O C5 pode correr junto do item 2:** a troca da ponte para o serviço derruba a voz ~20 s.

@@ -161,8 +161,8 @@ A 1ª entrega que o dono pediu é V1 + V2 + V3. Cada sessão abre com o plano de
     começo da conversa);
   - a fala quebrava pelo som do WSLg: agora sai pelo Windows (`casa/som_windows.py`).
 - **Dívida:** ~~as mutações da V2 fora do `scripts/mutacoes.py`~~ (feito: 22 novas no grupo "casa:", 52 de 52
-  mortas, 2026-12-12); a ponte segue num
-  `nohup` (não volta sozinha com o PC); o tempo do 1º som **de verdade** (o Windows toca a frase inteira) não
+  mortas, 2026-12-12); ~~a ponte segue num
+  `nohup` (não volta sozinha com o PC)~~ (feito em 2026-12-13: o serviço `viking-casa` do `systemd --user`); o tempo do 1º som **de verdade** (o Windows toca a frase inteira) não
   é medido.
 
 A ponte da 8765 deixa de mandar a fala à nuvem: ouve no PC, pensa no Haiku, age no HA e fala pelo TTS do

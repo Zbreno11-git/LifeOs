@@ -241,8 +241,9 @@ a auditoria que saiu dele estão em `docs/historico/` (entregues e respondidos; 
     `POST /acao/pedido` aprova pelo mesmo `executar_aprovado` do `viking aprovar` ou recusa só aquele: a
     página conhece só o id da proposta, e o código **nunca sai do processo** (`acoes.py` o acha entre os
     abertos na hora; `tests/test_painel_pedidos.py` com um sentinela). O painel não é tool: o modelo não
-    alcança nada dali. `scripts/painel_servicos.sh instalar` faz o painel e o túnel SSH do HA (`127.0.0.1:8124`, o
-    mesmo da ponte da W2) voltarem sozinhos pelo `systemd --user`
+    alcança nada dali. `scripts/painel_servicos.sh instalar` faz o painel, o túnel SSH do HA (`127.0.0.1:8124`, o
+    mesmo da ponte da W2) e, desde 2026-12-13, a ponte da voz (`viking-casa`, com o `powershell.exe` no PATH do som)
+    voltarem sozinhos pelo `systemd --user`. Reiniciar a ponte é `systemctl --user restart viking-casa`
   - `tasker/` — os lembretes do dono moram no **Tasker**, o organizador dele no Windows (T1, D90): o Viking
     abre o servidor MCP dele, perfil `viking`, por stdio, direto do PC (o `python.exe` da venv do Tasker pelo
     interop do WSL). `contrato.py` (as 12 ferramentas que o Haiku vê, escritas aqui com os nomes da spec do dono;

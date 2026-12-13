@@ -100,8 +100,9 @@ extensão WSL). A placa e o som ficam do lado do Windows.
     na seção do Mac, valem igual.
   - **A Scarlett 2i2 está no PC desde 2026-12-03.** O laptop ficou sem saída de som, e o `aplay` de lá
     sai com 0 numa saída vazia do PulseAudio: a ponte diz `fala: ok` e ninguém ouve.
-  - **Desde 2026-12-04 (a W2, D78) a ponte da voz roda no WSL do PC**, na 8765 (por enquanto num `nohup`;
-    o log em `~/.local/state/viking-casa/`), e a placa fala com ela pelo nome curto do PC. A Wi-Fi do Windows
+  - **Desde 2026-12-04 (a W2, D78) a ponte da voz roda no WSL do PC**, na 8765 (desde 2026-12-13 o serviço `viking-casa`
+    do `systemd --user`, do `scripts/painel_servicos.sh`: volta sozinha com o WSL, reinicia com `systemctl --user
+    restart viking-casa`, nunca mais `kill` + `nohup`; o log em `~/.local/state/viking-casa/ponte.log`), e a placa fala com ela pelo nome curto do PC. A Wi-Fi do Windows
     é privada, com duas regras de entrada só da 8765 e só da rede local (`Viking-ponte-8765` e
     `Viking-ponte-8765-wsl`). A ponte do laptop segue ligada até o C6; ninguém fala com ela.
   - A pasta `~/.config/viking-casa/` do PC é da ponte: só `stat`, como a do laptop.
