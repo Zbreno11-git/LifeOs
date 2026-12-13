@@ -64,8 +64,36 @@
   - o conserto, no C4: o episódio guarda o `millis()` do cruzamento.
 - **A linha de status:** heap de 195.608, estável desde o passo 3; `voltas_longas=0`; `maior_volta_us` de 18.945.
 
-**Próximo:** o passo 5 (o "Viking voz" desligado, 2 min, uma parecida, religar). O serial fecha às ~17:08Z: se o passo 4 vier depois disso, reabra com o
-mesmo comando (abrir reinicia a placa, e o boot novo ganha outro `boot`).
+**Entre os passos 4 e 5 (16:55–17:37Z, uso normal):** 3 cruzamentos guardados sozinhos.
+
+| Hora | Pico | Ativou | Desfecho |
+|---|---|---|---|
+| 16:55:37Z | 0,733 | 0 | — |
+| 17:11:49Z | 0,600 | 0 | — |
+| 17:36:21Z | 0,968 | **1** | `ninguem` |
+
+O de 17:36Z foi um **disparo falso**: o dono gravava um áudio para outra pessoa (ele disse). O serial fechou às 17:08Z,
+e foi reaberto às 17:37:47Z em `serial-c3b.txt`, PID do `serial_log` novo, até ~18:07Z. A placa reiniciou com o boot
+`ee668fad` (= 3999698861).
+
+**C3, passo 5 ✅ (17:37–17:41Z, o interruptor):**
+- **O dono pediu que eu virasse o "Viking voz" pela API.** Usei um script de scratchpad (`interruptor.py`): ele
+  carrega a pasta da ponte dentro do processo e mostra só o código HTTP e o estado relido. O endereço e o token
+  nunca foram à tela. Desliguei às 17:37:35Z (HTTP 200, relido `ligado: False`).
+- **"Ei, Vi…" com a voz desligada (17:39:18Z):**
+  - a ponte respondeu `acordou: desligado`;
+  - a placa enfileirou o clipe com `desfecho=desligado` (2,62 s), a ponte respondeu `quase: desligado`, e ele saiu
+    da fila;
+  - **nenhum arquivo e nenhuma linha nova** (o `quase.jsonl` ficou em 8 linhas, com 8 WAV).
+- **As horas com a voz desligada:** dois `/ouvindo` responderam `estado desligado`. O `total_s` ficou parado em 3.438,
+  e a marca do boot novo andou (59 → 117) sem somar.
+- **Religado às 17:40:06Z** (HTTP 200, relido `ligado: True`). O `/ouvindo` das 17:40:47Z respondeu `contado`, e o
+  `total_s` foi a **3.498**: só o minuto depois de religar.
+- **Heap:** a 1ª linha de status do boot novo deu 155.808, porque coincidiu com o TLS do `/ouvindo` em curso. A
+  seguinte voltou a 195.612. `voltas_longas=0`.
+
+**Próximo:** o passo 6 (a ponte parada 2 min, duas parecidas; na volta, a fila chega). Com a ponte fora, a placa
+recebe "sem-rede" (`codigo <= 0`) e tenta de 10 em 10 s, sem descartar.
 
 **O plano:** `sessoes.md`, "### H2r" (a tabela C0–C5), e a D93. O plano detalhado (as decisões técnicas, as etapas, o
 roteiro da bancada) está em `~/.claude/plans/mensagem-do-mac-referencias-floofy-valley-of-1a675742-8012-4722-9f62-684542de554b.md`.
