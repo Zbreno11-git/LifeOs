@@ -5,7 +5,30 @@
 > sessão fecha, o que era narrativa vai para o diário, lição para `docs/erros.md`, decisão para
 > `docs/decisoes.md`, e este bloco passa a apontar para a próxima sessão.
 
-## ▶️ RETOMAR AQUI — 2026-12-13 (pelo `date -u`) — a **H2r**: C1, C2 e **C3 ✅** (a bancada, 7 passos com o dono); o próximo é o C4
+## ▶️ RETOMAR AQUI — 2026-12-13 (pelo `date -u`) — a **H2r**: C1 a **C4 ✅**; o **C5 (um dia de uso) em curso desde 18:10Z**
+
+**C4 ✅ (`73adb19`, CI `success` pelo SHA):**
+- os consertos estão no ar desde 18:08–18:10Z, com o "vai" do dono;
+- **a ponte** foi reiniciada: o 71159 saiu, e a nova é o **PID 86942** (`nohup`), com `tasker: aberto`;
+- **a placa** foi gravada em 114,6 s, com 4 × "Hash of data verified". O boot `6156fdb4` mostrou `registro: T 0.500
+  (padrão), fila de 8 clipes` e `fim da fala: silencio=1200`;
+- **heap:** a 1ª linha de status deu 155.812, de novo junto do TLS do `/ouvindo` (como no passo 5). A seguinte deu
+  **195.872**. `voltas_longas=0`;
+- `/ouvindo` deu `contado`, e o `total_s` está em 5.236 com 3 boots;
+- o serial `serial-c4.txt` fica aberto até ~18:40Z e fecha sozinho.
+
+**Próximo — o C5 (um dia de uso, até ~2026-12-14 18:10Z):**
+- o dono usa a voz normalmente;
+- depois, `viking casa --registro`: as horas, os cruzamentos e as ativações por dia, e os clipes;
+- o `--pacote`, se o dono quiser mandar ao Colab;
+- a linha do C5 no `sessoes.md`, com os números. Só aí a H2r fecha, e a barra vai a 6 de 11.
+
+**Depois da H2r, na ordem do dono:**
+1. o Aparelho do painel: o dono roda `viking painel --preparar`, e eu confiro com `--conferir`;
+2. a ponte no `systemd --user`, provada com `systemctl --user restart`, sem reiniciar o PC;
+3. a V3b.
+
+**O C5 pode correr junto do item 2:** a troca da ponte para o serviço derruba a voz ~20 s.
 
 **C3, passo 1 ✅ (2026-12-13 16:36–16:39Z):**
 - a ponte foi reiniciada: o 4150 saiu por `kill`, e a nova é o **PID 58704** (`nohup`), com a 8765 de pé e
