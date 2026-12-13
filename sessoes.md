@@ -18,7 +18,7 @@ com o freio de clique destrutivo — ver Sessão 4b).
 
 - **Desde 2026-12-12 o roteiro vigente é o novo, V0 a V7** (D84 a D87; a seção "O roteiro novo — o Viking de
   casa e do dia a dia", logo abaixo deste bloco). V0, V1 e V2 fechadas em 2026-12-12 (o Viking novo responde
-  pela voz em ~2 a 3 s e liga a casa); **a V3 ("Hey Viking" abre a conversa; D89, D92) e a T1 (os lembretes no Tasker; D90) fecharam em 2026-12-13, com o dono** (as seções "### V3 … e T1", abaixo da V2). **A ordem decidida pelo dono em 2026-12-13:** (1) **a H2r** (os disparos falsos como negativos e o registro das quase-ativações; D72, D91; a seção "### H2r" e "Depois do modelo na placa"), (2) **o Aparelho do painel** (`viking painel --preparar`, com ele: falta o endereço da ponte), (3) **a ponte voltar sozinha quando o PC liga** (um `systemd --user` como o do painel; o N7 da W2; "não quero reiniciar o PC tão cedo"), e depois a V3b. Um agente só no clone. **Tudo o que segue neste bloco é o estado de 2026-12-04, estacionado:** não
+  pela voz em ~2 a 3 s e liga a casa); **a V3 ("Hey Viking" abre a conversa; D89, D92) e a T1 (os lembretes no Tasker; D90) fecharam em 2026-12-13, com o dono** (as seções "### V3 … e T1", abaixo da V2). **A ordem decidida pelo dono em 2026-12-13:** (1) **a H2r** (os disparos falsos como negativos e o registro das quase-ativações; D72, D91, D93; **aberta em 2026-12-13**, a seção "### H2r" com o plano e os checkpoints), (2) **o Aparelho do painel** (`viking painel --preparar`, com ele: falta o endereço da ponte), (3) **a ponte voltar sozinha quando o PC liga** (um `systemd --user` como o do painel; o N7 da W2; "não quero reiniciar o PC tão cedo"), e depois a V3b. Um agente só no clone. **Tudo o que segue neste bloco é o estado de 2026-12-04, estacionado:** não
   se abre nenhuma sessão de lá sem o dono pedir.
 - **Sessão:** a **W1** (o PC Windows como máquina principal, D74) **fechou em 2026-12-03**: a placa na USB
   do PC, gravada de lá com o v1, um "Hey Viking" a acordou, e os docs ("Quando a sessão roda no PC", no
@@ -113,6 +113,7 @@ As finanças, o Gmail, o navegador automático e o MCP ficam congelados (o códi
 | **V2** ✅ 2026-12-12 | **O cérebro no PC e a casa visível** (D85). O turno enxuto da voz (texto de sistema curto, raciocínio mínimo, streaming), as ferramentas da casa (ver os estados; ligar, desligar, ajustar: só a lista fechada), o atalho local, a fala começando na 1ª frase, o "confirma?" dos aparelhos marcados, a memória e o gasto em segundo plano | pelo botão, ao vivo: "liga a luz de natal" e "ficou algo ligado?" dentro da meta medida |
 | **V3** ✅ 2026-12-13 (D89, D92) | **"Hey Viking" abre a conversa.** O firmware grava ao acordar, acha o fim da fala e manda; um sinal de que ouviu. Gravar a placa só com o "vai" | ao vivo: 10 pedidos seguidos sem o botão, com o tempo de cada um |
 | **T1** ✅ 2026-12-13 (D90) | **Os lembretes no Tasker.** O cérebro do PC e o painel falam direto com o Tasker (o organizador do dono no Windows) pelo MCP dele, perfil `viking`: lê tudo, escreve só lembretes. Feita intercalada com a V3 | pela voz, no banco real: criar, mudar, desfazer, "o que eu tenho hoje?" e as recusas; o painel mostra o Hoje do Tasker |
+| **H2r** (D72, D91, D93) | **O registro das quase-ativações:** um clipe de 3 s a cada vez que o modelo passa de 0,5, guardado no PC até o dono apagar, e as horas ouvindo somadas; os negativos do v2 do Colab | na bancada e num dia de uso: os clipes, o log e as horas batendo |
 | **V3b** | **Ouvir enquanto o dono fala:** o áudio em fluxo da placa para a ponte, a transcrição em paralelo | a casa perto de ~1 s, medida contra a V3 |
 | **V4** | **Mais aparelhos.** A tomada e os módulos NovaDigital no HA (sem a nuvem do fabricante, se der); a NEEWER RGB62 na bancada com uma ESP32 e o ESPHome; brilho e cor; a lista e o "confirmar antes" no painel. Os módulos MINI vão na caixa do interruptor: a instalação elétrica é do dono | cada aparelho responde pela voz e pelo painel |
 | **V5** | **Cenas por uma frase:** "modo gravação", "vou dormir"; criar uma cena falando; a lista no painel | ao vivo |
@@ -1851,10 +1852,35 @@ leitura em `~/viking-wakeword/h2v1/uso_2026-12-03.txt` (fora do repo), até o do
   Colab na coleta 3, que ele não treinou.
 - O "no máximo 1 ativação falsa por dia" da H2 é a **meta de afinação**, não um portão do v1.
 
-### H2r — o registro das quase-ativações
+### H2r — o registro das quase-ativações (aberta em 2026-12-13, com o dono; D72, D91, D93)
 
-A seção "Depois do modelo na placa", mais abaixo (D72), com o teto por dia, o interruptor, o contador que
-para sem zerar e o comando que apaga tudo.
+O pedido do Colab está em "Depois do modelo na placa", mais abaixo (D72). **Por quê agora:** com a palavra abrindo a
+conversa (V3), um disparo falso vira resposta em voz alta, e nenhum limiar separa o falso do verdadeiro (D91). O v2
+precisa dos negativos de verdade, e a taxa precisa das horas ouvindo somadas (hoje zeram a cada boot).
+
+**Entrega:** cada vez que a média do modelo passa de 0,5, a placa manda um clipe de 3 s (2 s antes, 1 s depois) à
+ponte, que o guarda em `~/viking-wakeword/quase/` (até 200 por dia) e escreve uma linha no `quase.jsonl` (a hora, o
+pico, se ativou, o desfecho; nunca texto). As horas ouvindo somam entre boots e param, sem zerar, com o "Viking voz"
+desligado. `viking casa --registro` resume (e `--pacote` monta o `.zip` para o Colab); `viking casa --apagar-registro`
+apaga os clipes e o log, só pelo dono.
+
+**Respostas do dono (2026-12-13):** no PC, em `~/viking-wakeword/quase/`; até ele apagar; 200 por dia; o mesmo
+"Viking voz" (D93).
+
+**Medido na abertura (2026-12-13 13:22Z):** 55 ativações desde 2026-12-12 18:47Z, todas com prob de 0,949 a 1,000; 46
+viraram fala; o `ouvindo_s` maior foi 13.469 s (zera no boot). Não há como saber quantas foram falsas.
+
+**Não faz:** treinar o v2 e rotular os clipes (o agente do Colab, com os metadados de cada clipe; o dono leva o
+pacote ao Drive); mudar o limiar de ativação (D91, até o v2).
+
+| C | Faz | ✅ Fecha quando |
+|---|---|---|
+| C0 | a D93, esta seção, a barra (5 de 11), o `PROGRESSO.md` | commit, push, CI pelo SHA |
+| C1 | a ponte: `casa/registro.py`, as rotas `/quase` e `/ouvindo` (o token primeiro, sem tomar a vez), os comandos | testes e mutações "casa:" |
+| C2 | o firmware, só compilar: `T_registro` (`VKC1 REGISTRO`), o anel de 3 s, o episódio, o clipe da ativação, a fila de 8 na PSRAM, a tarefa do registro com o `/ouvindo` a cada 60 s | `pio run -e xiao_s3 -j 4`; `test_firmware_voz.py` |
+| C3 ⏸ "vai" | gravar a placa e reiniciar a ponte; a bancada: silêncio, a palavra, as parecidas, o interruptor, a ponte parada 2 min | os 7 passos com a saída; o heap estável; `voltas_longas=0` |
+| C4 | revisão, mutações, portões, docs | CI pelo SHA |
+| C5 ⏸ um dia | ~24 h de uso | o `--registro` com as horas, os cruzamentos e os clipes |
 
 ## Sessões H2c1–H2c4 — a coleta grande da wake word (planejadas em 2026-11-22; D71)
 

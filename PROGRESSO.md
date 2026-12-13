@@ -5,7 +5,64 @@
 > sessão fecha, o que era narrativa vai para o diário, lição para `docs/erros.md`, decisão para
 > `docs/decisoes.md`, e este bloco passa a apontar para a próxima sessão.
 
-## ▶️ RETOMAR AQUI — 2026-12-13, 13:11Z (pelo `date -u`) — antes de um compact; a V3 e a T1 fechadas (`2494a98`); a próxima é **planejar e implementar a H2r**, depois o Aparelho do painel e a ponte voltar sozinha
+## ▶️ RETOMAR AQUI — 2026-12-13 (pelo `date -u`) — a **H2r** aberta e o plano aprovado pelo dono; em curso: o C1 (a ponte)
+
+**O plano:** `sessoes.md`, "### H2r" (a tabela C0–C5), e a D93. O plano detalhado (as decisões técnicas, as etapas, o
+roteiro da bancada) está em `~/.claude/plans/mensagem-do-mac-referencias-floofy-valley-of-1a675742-8012-4722-9f62-684542de554b.md`.
+
+**Respostas do dono (2026-12-13 ~13:30Z):** os clipes no PC em `~/viking-wakeword/quase/`; até ele apagar; 200 por dia;
+o mesmo interruptor "Viking voz" (D93).
+
+**Checkpoints:** C0 ✅ (este commit) · C1 ⬜ a ponte (`casa/registro.py`, `/quase`, `/ouvindo`, `--registro`,
+`--apagar-registro`) · C2 ⬜ o firmware (só compilar) · C3 ⏸ o "vai" do dono (gravar a placa, a bancada) · C4 ⬜ ·
+C5 ⏸ um dia de uso. Depois, na ordem do dono: o Aparelho do painel (`--preparar`) e a ponte no `systemd --user`.
+
+**Próximo passo exato (C1, etapa 1.1):** criar `src/lifeos/casa/registro.py` (a classe `Registro(pasta, estado, ha,
+agora, fuso)`: `quase(meta, wav)` → `guardado`/`sem_clipe`/`desligado`; `ouvindo(boot, s)`; `resumo()`; `apagar()`;
+o `MAX_CLIPE` de ~3,5 s de WAV 16 kHz mono 16 bits; o log `quase/quase.jsonl` só com a lista fechada de chaves; as
+horas em `~/.local/state/viking-casa/ouvindo.json` por `os.replace`; `VIKING_QUASE_DIR` troca a pasta) e
+`tests/test_casa_registro.py` com os casos do plano (desligado e HA fora sem escrever nada, o 201º do dia sem clipe, o
+dia do dono, o WAV errado recusado, 600/700, o delta por boot sem negativo, uma instância nova lendo o total). Esperado:
+todos passam. Depois, a etapa 1.2 (as rotas, sem tomar `_uma_por_vez`, o token primeiro), a 1.3 (os comandos) e a
+1.4 (as mutações "casa:"). O C2 (o firmware) pode vir antes ou junto; o C3 só com o "vai".
+
+**Reler, nesta ordem:** `CLAUDE.md` e `AGENTS.md`; este bloco; o plano em `~/.claude/plans/…1a675742….md` (as decisões
+técnicas declaradas e as etapas: é o contrato da sessão); `sessoes.md` "### H2r" e "Depois do modelo na placa"; a D93
+(e D72, D89, D91, D92) em `docs/decisoes.md`; as memórias `h2-wake-word`, `testes-com-o-dono-no-hardware`,
+`fluxo-de-trabalho-do-dono`; as skills `software-build` e `esp32-development`; o código: `src/lifeos/casa/palavra.py`
+(o padrão de escrita 600/700 e a lista fechada), `casa/servidor.py` (`_conferir`, `_corpo`, `acordou`), `casa/ponte.py`
+(`acordou`, o `ha.ligado()`), `casa/terminal.py` (`_montar`, `_ponte_do_pc`), `tests/test_casa_v2.py` (o padrão do
+`Fake`), `firmware/viking-voz/src/main.cpp` (`ouvirUmBloco`, `gravarPalavra`, `atenderPalavra`, `tarefaDoAviso`, o
+`VKC1 LIMIAR`/`FIM`) e `escuta.cpp` (`invocar`, `escutaOuvir`).
+
+**Não pode ser esquecido:**
+- o "dia" do teto é o do dono (`VIKING_TIMEZONE`); a hora do cruzamento é a da ponte menos o `idade_ms`;
+- desligado ou o HA fora: nenhum clipe, **nenhuma linha**, e as horas não contam (erra para o lado pessimista);
+- `--apagar-registro` só pelo dono, num TTY, com `apagar` digitado; apaga só `quase/` (as horas e o `ativacoes.jsonl`
+  ficam). Eu nunca rodo;
+- a placa não manda nada ao registro enquanto atende uma palavra (`atendendo`); nunca três TLS juntos (o plano B:
+  o cliente principal com trava);
+- o anel de 3 s substitui a `preGravacao`, mas o `/falar` segue com só 10 blocos antes;
+- testes nunca tocam `~/viking-wakeword/` (usar `tmp_path`); dado de voz nunca no repo;
+- a ponte é um `nohup` (o PC reiniciado a derruba); reiniciá-la para o código novo é parte do C3, com o "vai".
+
+**Depende do dono:** o "vai" do C3 (gravar a placa, estar no estúdio, a ponte parada 2 min no passo 6); o C5 (um dia de
+uso); depois, rodar o `viking painel --preparar`.
+
+**Riscos:** o heap com o 3º cliente TLS na placa (medir na linha de status; referência 210.584); o `memcpy` de 96 KB
+numa volta do laço (`voltas_longas`); a privacidade (D93: o freio é o "Viking voz").
+
+**Estado do mundo (2026-12-13 13:22Z):** ponte PID 4150 (`nohup`); painel e túnel no `systemd --user`; o servidor da
+placa de pé (os `python.exe` 23368 e 16800, a tarefa Bash desta conversa); a placa com o firmware da D92 e o
+`FIM 1200 5000 300 30` na NVS.
+
+**Antes de confiar neste bloco, confira:** `git status --short` (só os dois do dono); HEAD = `origin/master`, CI do SHA;
+`ss -ltn` com 8765, 8770 e 8124; `pgrep -af "[b]in/viking casa"`; os `python.exe` do `rfc2217`; nenhum cliente do
+serial; `free -m`.
+
+---
+
+## (atendido: a H2r abriu) RETOMAR AQUI — 2026-12-13, 13:11Z (pelo `date -u`) — antes de um compact; a V3 e a T1 fechadas (`2494a98`); a próxima é **planejar e implementar a H2r**, depois o Aparelho do painel e a ponte voltar sozinha
 
 **Estado do repositório:** HEAD = o commit deste bloco (o anterior, `2494a98`, fechou a V3 e a T1; CI `success` pelo
 SHA) · árvore limpa, menos `viking.md` e `viking-prompt-wsl.md` (do dono, nunca commitar) · sem `.mutacao.lock`.
