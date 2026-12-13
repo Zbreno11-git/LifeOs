@@ -47,7 +47,24 @@
 - **A linha de status:** `maior_volta_us=27759` durante a ativação, `voltas_longas=0` e heap de 195.608 (−264 B depois
   da 2ª ativação; vigiar).
 
-**Próximo:** o passo 4 (três parecidas). O serial fecha às ~17:08Z: se o passo 4 vier depois disso, reabra com o
+**C3, passo 4 ✅ (2026-12-13 16:51–16:53Z, as parecidas; o dono disse o que falou):**
+- **"Hey King":** quase-ativou com 0,823. Foi para a fila como `ativou=0 nenhum (3.01 s)` e virou
+  `165149Z_p823_a0.wav`, guardado em 1 s.
+- **"Ei, Vi…", duas vezes:** **ativou as duas**, com 0,984 e 0,980. São disparos falsos, gravados com `ativou=1`,
+  `desfecho=ninguem` e o anel inteiro (3,01 s). São os negativos que o v2 precisa.
+- **A frase com "Viking" no meio:** nada passou de 0,5.
+- **O volume por quarto de segundo** (um script local que só lê os WAV): nos 5 clipes, a fala está entre 1,25 e 2,0 s,
+  no trecho "antes" do clipe. Nos `a1`, o bipe aparece depois de ~2,5 s.
+- **O clipe `a0` foi tocado pelo Windows** (SoundPlayer, direto da pasta pelo `wslpath`, sem copiar). O dono confere
+  de ouvido.
+- **Achado para o C4:**
+  - o `quandoMs` do clipe `a0` é a hora em que ele entra na fila, ~1 s **depois** do cruzamento (31 blocos);
+  - a hora no log fica, por isso, 1 s atrasada;
+  - no `a1` a hora é a do disparo;
+  - o conserto, no C4: o episódio guarda o `millis()` do cruzamento.
+- **A linha de status:** heap de 195.608, estável desde o passo 3; `voltas_longas=0`; `maior_volta_us` de 18.945.
+
+**Próximo:** o passo 5 (o "Viking voz" desligado, 2 min, uma parecida, religar). O serial fecha às ~17:08Z: se o passo 4 vier depois disso, reabra com o
 mesmo comando (abrir reinicia a placa, e o boot novo ganha outro `boot`).
 
 **O plano:** `sessoes.md`, "### H2r" (a tabela C0–C5), e a D93. O plano detalhado (as decisões técnicas, as etapas, o
