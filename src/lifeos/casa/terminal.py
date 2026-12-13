@@ -488,12 +488,88 @@ def conferir_som(tocador: str, saida: str, saida_windows: str = "") -> int:
     return falhas
 
 
+class _SemInterruptor:
+    """O `--registro` e o `--apagar-registro` não guardam clipe: o interruptor fica fechado."""
+
+    def ligado(self) -> Any:
+        from lifeos.casa.ha import Interruptor
+
+        return Interruptor(False, "fora da ponte")
+
+
+def _mb(n: int) -> str:
+    return f"{n / 1_000_000:.1f} MB".replace(".", ",")
+
+
+def _horas(segundos: int) -> str:
+    return f"{segundos // 3600} h {segundos % 3600 // 60:02d} min"
+
+
+def mostrar_registro(pacote: bool = False, reg: Any = None) -> int:
+    """`viking casa --registro` (H2r, D93): as horas ouvindo, os últimos 7 dias do dono e os clipes;
+    com `--pacote`, um `.zip` para o dono levar ao Colab. Só lê (e o pacote só cria o `.zip`)."""
+    from lifeos.casa import palavra, registro
+
+    reg = reg or registro.Registro.padrao(_SemInterruptor())
+    try:
+        resumo = reg.resumo(palavra.Ativacoes.padrao().caminho)
+    except registro.EstadoInvalido as exc:
+        print(f"❌ as horas ouvindo: {exc}", file=sys.stderr)
+        return 1
+    print(f'Horas ouvindo (com o "Viking voz" ligado): {_horas(resumo.total_s)}')
+    print(f"Clipes guardados: {resumo.clipes} ({_mb(resumo.bytes)}) em {reg.pasta}")
+    print(f"Perdidos na fila da placa: {resumo.perdidos}")
+    print()
+    print("dia          quase  ativou  clipes  sem clipe  ativações (log)")
+    for dia, conta in resumo.dias.items():
+        print(
+            f"{dia}  {conta.quase:>5}  {conta.ativou:>6}  {conta.clipes:>6}  "
+            f"{conta.sem_clipe:>9}  {resumo.ativacoes.get(dia, 0):>15}"
+        )
+    if pacote:
+        if not resumo.clipes:
+            print("\nNenhum clipe ainda: nada a empacotar.")
+            return 0
+        caminho = reg.pacote(reg.pasta.parent / "pacotes")
+        print(f"\n📦 {caminho} ({_mb(caminho.stat().st_size)}): suba ao Drive para o Colab.")
+    return 0
+
+
+def apagar_registro(
+    reg: Any = None,
+    interativo: Any = None,
+    perguntar: Any = input,
+) -> int:
+    """`viking casa --apagar-registro` (D93 (3)): só num terminal, com `apagar` digitado. Apaga a
+    `quase/` inteira (os clipes e o log); as horas ouvindo e o `ativacoes.jsonl` ficam. O agente
+    nunca roda isto sem o dono pedir."""
+    from lifeos.casa import registro
+
+    interativo = interativo or (lambda: sys.stdin.isatty() and sys.stdout.isatty())
+    if not interativo():
+        print("❌ só num terminal interativo: quem apaga é o dono", file=sys.stderr)
+        return 1
+    reg = reg or registro.Registro.padrao(_SemInterruptor())
+    if not reg.pasta.exists():
+        print("Nada a apagar: a pasta dos clipes não existe.")
+        return 0
+    clipes, tamanho = reg.contar()
+    print(f"Vai apagar {reg.pasta}: {clipes} clipes ({_mb(tamanho)}) e o quase.jsonl.")
+    print("As horas ouvindo e o log das ativações ficam. Não tem volta.")
+    if perguntar('Digite "apagar" para confirmar: ').strip() != "apagar":
+        print("Nada apagado.")
+        return 1
+    reg.apagar()
+    print("✅ apagado.")
+    return 0
+
+
 def servir() -> int:
     import logging
 
     import uvicorn
 
-    from lifeos.casa import servidor
+    from lifeos.casa import registro, servidor
 
     try:
         cfg = config.carregar()
@@ -504,9 +580,9 @@ def servir() -> int:
         print("❌ falta `viking casa --chave-id ID` (depois do casa-chave no VPS)", file=sys.stderr)
         return 1
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
-    _motor, _ha, ponte = _montar(cfg)
+    _motor, ha, ponte = _montar(cfg)
     uvicorn.run(
-        servidor.app(ponte, cfg.aparelho_token),
+        servidor.app(ponte, cfg.aparelho_token, registro.Registro.padrao(ha)),
         host="0.0.0.0",  # a rede de casa; nada é encaminhado para fora
         port=cfg.porta,
         ssl_keyfile=str(cfg.caminho(config.TLS_CHAVE)),

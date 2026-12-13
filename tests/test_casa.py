@@ -587,7 +587,7 @@ def test_o_erro_da_ponte_vira_estado_e_o_log_so_o_tipo(caplog, erro, estado):
 def test_toda_rota_da_ponte_comeca_pelo_token():
     arvore = ast.parse(Path(servidor.__file__).read_text())
     funcoes = {n.name: n for n in ast.walk(arvore) if isinstance(n, ast.AsyncFunctionDef)}
-    assert len(servidor.ROTAS) == 5
+    assert len(servidor.ROTAS) == 7  # a H2r (D93) somou /quase e /ouvindo
     for rota in servidor.ROTAS:
         corpo = funcoes[rota.endpoint.__name__].body
         if isinstance(corpo[0], ast.Expr) and isinstance(corpo[0].value, ast.Constant):

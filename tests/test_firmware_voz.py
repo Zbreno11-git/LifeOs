@@ -59,3 +59,115 @@ def test_so_o_som_depois_do_bipe_comeca_a_fala():
     assert fonte.count("somMs += BLOCO_MS;") == 1
     bloco = re.search(r"if \(bipeTocou\) \{\n\s*somMs \+= BLOCO_MS;\n\s*if \(somMs >= ", fonte)
     assert bloco is not None
+
+
+# --- H2r (D93): o registro das quase-ativações -------------------------------------------------
+
+ESCUTA_H = FIRMWARE.with_name("escuta.h")
+
+
+def _da_escuta(nome: str) -> int:
+    achados = re.findall(rf"constexpr \w+ {nome} = (\d+);", ESCUTA_H.read_text())
+    assert len(achados) == 1, f"{nome}: {achados}"
+    return int(achados[0])
+
+
+def _funcao(nome: str) -> str:
+    """O corpo de uma função do `main.cpp` (até a chave que fecha na coluna 0)."""
+    fonte = FIRMWARE.read_text()
+    inicio = re.search(rf"^\S[^\n]*[ *]{nome}\([^)]*\) \{{\n", fonte, re.MULTILINE)
+    assert inicio is not None, nome
+    fim = fonte.index("\n}\n", inicio.end())
+    return fonte[inicio.end() : fim]
+
+
+def test_o_clipe_do_anel_cabe_na_regua_da_ponte():
+    from lifeos.casa import registro
+
+    taxa, bloco, anel = _constante("TAXA"), _constante("BLOCO"), _constante("ANEL_BLOCOS")
+    assert taxa == registro.TAXA
+    segundos = anel * bloco / taxa
+    assert registro.MIN_CLIPE_S <= segundos <= registro.MAX_CLIPE_S
+    assert CABECALHO_WAV + anel * bloco * 2 <= registro.MAX_CLIPE
+    assert anel >= _constante("PRE_BLOCOS")  # a fala da palavra sai do fim do anel
+
+
+def test_o_clipe_tem_2s_antes_e_1s_depois():
+    taxa, bloco = _constante("TAXA"), _constante("BLOCO")
+    depois = _constante("DEPOIS_BLOCOS") * bloco / taxa
+    antes = (_constante("ANEL_BLOCOS") - _constante("DEPOIS_BLOCOS")) * bloco / taxa
+    assert 0.95 <= depois <= 1.05
+    assert 1.95 <= antes <= 2.05
+    assert "constexpr int ANTES_BLOCOS = ANEL_BLOCOS - DEPOIS_BLOCOS;" in FIRMWARE.read_text()
+
+
+def test_o_registro_padrao_e_0_5_e_nunca_passa_do_menor_limiar():
+    assert _da_escuta("ESCUTA_REGISTRO_PADRAO") == 500  # D93: a média passou de 0,5
+    assert _da_escuta("ESCUTA_REGISTRO_MIN") < _da_escuta("ESCUTA_REGISTRO_PADRAO")
+    assert _da_escuta("ESCUTA_REGISTRO_PADRAO") <= _da_escuta("ESCUTA_LIMIAR_MIN")
+
+
+def test_as_horas_ouvindo_vao_a_cada_minuto_no_maximo():
+    """D93 (6): num reinício da placa perde-se no máximo o último envio."""
+    assert 0 < _constante("OUVINDO_A_CADA_MS") <= 60_000
+
+
+def test_toda_rota_que_a_placa_chama_existe_na_ponte():
+    from lifeos.casa import servidor
+
+    fonte = FIRMWARE.read_text()
+    chamadas = set(re.findall(r'pedirPonte\((?:\w+, )?"(/[a-z]+)', fonte))
+    chamadas |= {m.split("?")[0] for m in re.findall(r'"(/[a-z]+\?)[a-z=%&_]+"', fonte)}
+    assert {"/quase", "/ouvindo", "/acordou", "/falar", "/toque", "/estado", "/saude"} <= chamadas
+    assert chamadas <= {rota.path for rota in servidor.ROTAS}
+
+
+def test_a_query_do_clipe_e_a_que_a_ponte_le():
+    from lifeos.casa import registro
+
+    (formato,) = re.findall(r'"/quase\?([^"]+)"', FIRMWARE.read_text())
+    nomes = {par.split("=")[0] for par in formato.split("&")}
+    assert set(registro.ler_quase.__code__.co_consts) >= nomes  # os seis nomes da ponte
+    params = {nome: "0" for nome in nomes} | {"desfecho": "nenhum"}
+    assert registro.ler_quase(params).desfecho == "nenhum"
+
+
+def test_os_desfechos_da_placa_sao_a_lista_fechada_da_ponte():
+    from lifeos.casa import registro
+
+    da_palavra = set(re.findall(r'return "([a-z0-9_]+)";', _funcao("desfechoDaPalavra")))
+    fonte = FIRMWARE.read_text()
+    avulsos = set(re.findall(r'registrarAtivacao\([^;]*"([a-z]+)"\);', fonte))
+    avulsos |= set(re.findall(r'fecharNaFila\([^;]*"([a-z]+)", \w+\);', fonte))
+    assert avulsos == {"ignorada", "nenhum"}
+    assert da_palavra | avulsos == set(registro.DESFECHOS)
+
+
+def test_a_placa_tira_da_fila_so_o_que_a_ponte_disse_que_chegou():
+    from lifeos.casa import registro
+
+    corpo = _funcao("tarefaDoRegistro")
+    (linha,) = re.findall(r"bool chegou = ([^;]+);", corpo)
+    assert set(re.findall(r'"([a-z_]+)"', linha)) == {
+        registro.GUARDADO,
+        registro.SEM_CLIPE,
+        registro.DESLIGADO,
+    }
+
+
+def test_o_registro_nunca_disputa_a_rede_com_uma_palavra_ou_o_botao():
+    """Nunca três TLS juntos: a tarefa não começa com `atendendo`, e o cliente principal espera a
+    entrega que estiver no meio (lido do código: a placa se confere na bancada, C3)."""
+    corpo = _funcao("tarefaDoRegistro")
+    assert corpo.count("if (atendendo) continue;") == 1
+    assert corpo.index("registroEnviando = true;") < corpo.index("if (atendendo) {")
+    assert "clienteDoRegistro" in corpo and "cliente," not in corpo
+    principal = re.search(
+        r"String pedirPonte\(const char \*rota, const uint8_t \*corpo, size_t tamanho\) \{\n"
+        r"(.*?)\n\}\n",
+        FIRMWARE.read_text(),
+        re.DOTALL,
+    )
+    assert principal is not None and "while (registroEnviando" in principal.group(1)
+    fonte = FIRMWARE.read_text()
+    assert fonte.count("Atendendo emCurso;") == 2  # a palavra e o botão

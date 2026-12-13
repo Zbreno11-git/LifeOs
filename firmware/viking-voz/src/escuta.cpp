@@ -57,6 +57,8 @@ int ignorar = AQUECIMENTO;
 
 uint16_t limiar = MODELO_LIMIAR_MILESIMOS;
 const char *origem = "do modelo";
+uint16_t registro = ESCUTA_REGISTRO_PADRAO;
+const char *origemDoRegistro = "padrão";
 char marca[9];  // o começo do sha256 do modelo: o limiar do NVS só vale para ele
 EstadoDaEscuta estado;
 
@@ -105,10 +107,19 @@ void lerLimiarGuardado() {
       origem = "do NVS";
     }
   }
+  // O registro tem a marca própria: gravar um não pode validar o outro de um modelo antigo.
+  if (nvs.getString("modelo_reg", "") == marca && nvs.isKey("registro")) {
+    uint16_t guardado = nvs.getUShort("registro", registro);
+    if (guardado >= ESCUTA_REGISTRO_MIN && guardado < limiar) {
+      registro = guardado;
+      origemDoRegistro = "do NVS";
+    }
+  }
   nvs.end();
 }
 
-// Uma invocação com os 3 quadros guardados; verdadeiro = acordou.
+// Uma invocação com os 3 quadros guardados; verdadeiro = acordou. `media` só muda quando a média se
+// calcula (depois de `MODELO_JANELA` saídas e fora da espera).
 bool invocar(uint8_t &media) {
   TfLiteTensor *entrada = interpretador->input(0);
   memcpy(entrada->data.int8, quadros, sizeof(quadros));
@@ -190,8 +201,9 @@ void escutaRecomecar() {
   ignorar = AQUECIMENTO;
 }
 
-bool escutaOuvir(const int16_t *amostras, int n, uint8_t &media) {
+bool escutaOuvir(const int16_t *amostras, int n, uint8_t &media, uint8_t &maiorMedia) {
   bool acordou = false;
+  maiorMedia = 0;
   for (int i = 0; i < n; i++) {
     pendente[nPendente++] = amostras[i];
     if (nPendente < PEDACO) continue;
@@ -205,7 +217,12 @@ bool escutaOuvir(const int16_t *amostras, int n, uint8_t &media) {
     for (int j = 0; j < CANAIS; j++) quadros[nQuadros][j] = int8DoRaw(fo.values[j]);
     if (++nQuadros < PASSO) continue;
     nQuadros = 0;
-    if (invocar(media)) acordou = true;
+    uint8_t calculada = 0;
+    if (invocar(calculada)) {
+      acordou = true;
+      media = calculada;
+    }
+    if (calculada > maiorMedia) maiorMedia = calculada;
   }
   return acordou;
 }
@@ -231,6 +248,26 @@ bool escutaMudarLimiar(uint16_t milesimos) {
   if (ok) {
     limiar = milesimos;
     origem = "do NVS";
+  }
+  return ok;
+}
+
+uint16_t escutaRegistro() { return registro; }
+const char *escutaOrigemDoRegistro() { return origemDoRegistro; }
+
+bool escutaAcimaDoRegistro(uint8_t media) {
+  return (uint32_t)media * 1000u > (uint32_t)registro * 255u;
+}
+
+bool escutaMudarRegistro(uint16_t milesimos) {
+  if (milesimos < ESCUTA_REGISTRO_MIN || milesimos >= limiar) return false;
+  Preferences nvs;
+  if (!nvs.begin("escuta", false)) return false;
+  bool ok = nvs.putString("modelo_reg", marca) > 0 && nvs.putUShort("registro", milesimos) > 0;
+  nvs.end();
+  if (ok) {
+    registro = milesimos;
+    origemDoRegistro = "do NVS";
   }
   return ok;
 }

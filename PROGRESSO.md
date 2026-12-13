@@ -5,7 +5,7 @@
 > sessão fecha, o que era narrativa vai para o diário, lição para `docs/erros.md`, decisão para
 > `docs/decisoes.md`, e este bloco passa a apontar para a próxima sessão.
 
-## ▶️ RETOMAR AQUI — 2026-12-13 (pelo `date -u`) — a **H2r** aberta e o plano aprovado pelo dono; em curso: o C1 (a ponte)
+## ▶️ RETOMAR AQUI — 2026-12-13 (pelo `date -u`) — a **H2r**: o C1 (a ponte) e o C2 (o firmware, compilado) fechados; o próximo é o C3, só com o "vai" do dono
 
 **O plano:** `sessoes.md`, "### H2r" (a tabela C0–C5), e a D93. O plano detalhado (as decisões técnicas, as etapas, o
 roteiro da bancada) está em `~/.claude/plans/mensagem-do-mac-referencias-floofy-valley-of-1a675742-8012-4722-9f62-684542de554b.md`.
@@ -13,18 +13,39 @@ roteiro da bancada) está em `~/.claude/plans/mensagem-do-mac-referencias-floofy
 **Respostas do dono (2026-12-13 ~13:30Z):** os clipes no PC em `~/viking-wakeword/quase/`; até ele apagar; 200 por dia;
 o mesmo interruptor "Viking voz" (D93).
 
-**Checkpoints:** C0 ✅ (este commit) · C1 ⬜ a ponte (`casa/registro.py`, `/quase`, `/ouvindo`, `--registro`,
-`--apagar-registro`) · C2 ⬜ o firmware (só compilar) · C3 ⏸ o "vai" do dono (gravar a placa, a bancada) · C4 ⬜ ·
-C5 ⏸ um dia de uso. Depois, na ordem do dono: o Aparelho do painel (`--preparar`) e a ponte no `systemd --user`.
+**Checkpoints:** C0 ✅ (`f22fddf`) · **C1 ✅** a ponte · **C2 ✅** o firmware compilado (este commit) · C3 ⏸ o "vai" do
+dono (gravar a placa, a bancada) · C4 ⬜ · C5 ⏸ um dia de uso. Depois, na ordem do dono: o Aparelho do painel
+(`--preparar`) e a ponte no `systemd --user`.
 
-**Próximo passo exato (C1, etapa 1.1):** criar `src/lifeos/casa/registro.py` (a classe `Registro(pasta, estado, ha,
-agora, fuso)`: `quase(meta, wav)` → `guardado`/`sem_clipe`/`desligado`; `ouvindo(boot, s)`; `resumo()`; `apagar()`;
-o `MAX_CLIPE` de ~3,5 s de WAV 16 kHz mono 16 bits; o log `quase/quase.jsonl` só com a lista fechada de chaves; as
-horas em `~/.local/state/viking-casa/ouvindo.json` por `os.replace`; `VIKING_QUASE_DIR` troca a pasta) e
-`tests/test_casa_registro.py` com os casos do plano (desligado e HA fora sem escrever nada, o 201º do dia sem clipe, o
-dia do dono, o WAV errado recusado, 600/700, o delta por boot sem negativo, uma instância nova lendo o total). Esperado:
-todos passam. Depois, a etapa 1.2 (as rotas, sem tomar `_uma_por_vez`, o token primeiro), a 1.3 (os comandos) e a
-1.4 (as mutações "casa:"). O C2 (o firmware) pode vir antes ou junto; o C3 só com o "vai".
+**O que o C1 entregou (2026-12-13, ~14:20Z):** `src/lifeos/casa/registro.py` (a classe `Registro`: `quase`, `ouvindo`,
+`resumo`, `pacote`, `contar`, `apagar`; `ler_quase` lê a query, `ler_ouvindo` o corpo, `conferir_wav` o clipe); as rotas
+`POST /quase` e `POST /ouvindo` no `casa/servidor.py` (o token primeiro, o corpo com teto, fora do laço por
+`run_in_threadpool`, **sem a vez**), e o `servir` monta `Registro.padrao(ha)`; `viking casa --registro [--pacote]` e
+`--apagar-registro` (`casa/terminal.py`, `cli.py`); o `tests/conftest.py` põe `VIKING_QUASE_DIR` e `XDG_STATE_HOME` em
+pastas temporárias (nenhum teste toca a pasta real). `tests/test_casa_registro.py`: 90 testes. Mutações: 24 novas
+"casa:", e o grupo inteiro **92 de 92 mortas** pelo teste esperado (`python scripts/mutacoes.py "casa:"`, saída 0).
+
+**O que o C2 entregou:** `escuta.h/.cpp` (`escutaOuvir` devolve a maior média do bloco; `escutaRegistro`,
+`escutaMudarRegistro`, `escutaAcimaDoRegistro`; o NVS com a marca própria, `modelo_reg`; recusa um `T_registro` ≥ o
+limiar em uso); `main.cpp` (o anel de 94 blocos no lugar da `preGravacao`, e a fala segue com só os 10 do fim; o
+episódio em `registrarBloco`; o clipe da ativação em `registrarAtivacao`, com o desfecho de `desfechoDaPalavra`; a fila de
+8 na PSRAM; a `tarefaDoRegistro` no núcleo 0 com o `clienteDoRegistro` sem reusar a conexão; o `Atendendo` na palavra e no
+botão, e o cliente principal espera a entrega em curso; `VKC1 REGISTRO`; a linha de status com `fila` e `perdidos`).
+`pio run -e xiao_s3 -j 4`: SUCCESS, **sem aviso**, RAM 27,1% (88.860 B), flash 41,1% (1.372.456 B) (antes: 27,0% e
+41,0%). `tests/test_firmware_voz.py`: 14 testes (a placa presa à ponte: o tamanho do clipe, os 2 s/1 s, o padrão 0,5, o
+`/ouvindo` ≤ 60 s, as rotas, a query, os desfechos, o que sai da fila, o `atendendo`); 8 mutações "voz:" mortas.
+
+**Escolhas de detalhe, declaradas (não estavam no plano):** os metadados do clipe vão na query (como o `?origem=` do
+`/falar`); o desfecho é uma lista fechada de 9 (`nenhum` só com `ativou=0`); a pasta do dia é o dia do dono e o nome do
+arquivo leva a hora UTC; um clipe que a ponte recusou sai da fila depois de 3 tentativas (10 s entre elas), e um sem rede
+espera para sempre (a fila enche e conta `perdidos`).
+
+**Próximo passo exato (C3, só com o "vai"):** mostrar ao dono o roteiro da bancada (o plano, Fase 3) **com uma mudança
+de ordem: reiniciar a ponte antes de gravar a placa** (a ponte nova serve a placa velha; a placa nova com a ponte velha
+levaria 404 no `/quase` e jogaria os clipes fora em 3 tentativas). Passo 1 = parar a ponte 4150 pelo PID e subir de novo
+(`setsid nohup .venv/bin/viking casa >> ~/.local/state/viking-casa/ponte.log 2>&1 < /dev/null &`), conferir a 8765 e o
+`tasker: aberto`; passo 2 = `env -u ESPTOOL_CFGFILE pio run -e xiao_s3 -j 4 -t upload` pelo servidor da 4000, e o boot
+log com `registro: T 0.500 (padrão), fila de 8 clipes, boot …`.
 
 **Reler, nesta ordem:** `CLAUDE.md` e `AGENTS.md`; este bloco; o plano em `~/.claude/plans/…1a675742….md` (as decisões
 técnicas declaradas e as etapas: é o contrato da sessão); `sessoes.md` "### H2r" e "Depois do modelo na placa"; a D93

@@ -14,9 +14,13 @@ encaminha porta, e o túnel que ele tem não deve apontar para cá.
   trabalha numa thread — o turno e a fala podem levar minutos, e o `HTTPClient` do Arduino espera
   no máximo ~65 s (o prazo dele é `uint16_t` em ms: medido na compilação em 2026-11-21);
 - `POST /toque`: os dois toques no botão (a aprovação aberta, se houver), do mesmo jeito;
-- `GET /estado`: o aparelho pergunta a cada segundo até sair do "pensando" (o LED do resultado).
+- `GET /estado`: o aparelho pergunta a cada segundo até sair do "pensando" (o LED do resultado);
+- `POST /quase` e `POST /ouvindo` (H2r, D93): o clipe de uma quase-ativação (o WAV, com o pico, se
+  ativou e o desfecho na query; `registro.ler_quase`) e o tempo que a placa ouviu desde o boot.
+  **Nenhuma das duas toma a vez** (`_uma_por_vez`): um clipe nunca atrasa nem recusa uma fala.
 
-O áudio nunca vai a disco nem ao log; o log leva só o estado e o tipo de erro.
+O áudio da fala nunca vai a disco nem ao log; o log leva só o estado e o tipo de erro. Os clipes das
+quase-ativações são a exceção da D93: vão à `~/viking-wakeword/quase/`, nunca ao log.
 
 Pode ter `from __future__ import annotations`: nada daqui é tool do Gemini.
 """
@@ -34,7 +38,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 from starlette.routing import Route
 
-from lifeos.casa import palavra
+from lifeos.casa import palavra, registro
 from lifeos.casa.ponte import POR, Ocupada, Ponte, Resultado
 
 log = logging.getLogger("viking.casa")
@@ -156,6 +160,57 @@ async def estado(request: Request) -> JSONResponse:
     return JSONResponse({"estado": trabalho.estado, "origem": trabalho.origem})
 
 
+def _registro(request: Request) -> registro.Registro | None:
+    return request.app.state.registro
+
+
+async def quase(request: Request) -> JSONResponse:
+    _conferir(request)
+    reg = _registro(request)
+    if reg is None:
+        return JSONResponse({"estado": "erro", "erro": "sem registro"}, 503)
+    itens = request.query_params.multi_items()
+    try:
+        if len(itens) != len(dict(itens)):
+            raise registro.ClipeInvalido("parâmetro repetido")
+        meta = registro.ler_quase(dict(itens))
+    except registro.ClipeInvalido:
+        return JSONResponse({"estado": "erro", "erro": "fora da régua"}, 400)
+    wav = await _corpo(request, registro.MAX_CLIPE)
+    if wav is None:
+        return JSONResponse({"estado": "erro", "erro": "clipe grande demais"}, 413)
+    # o disco e o interruptor do HA esperam: fora do laço do servidor, e sem a vez da ponte
+    try:
+        estado = await run_in_threadpool(reg.quase, meta, wav)
+    except registro.ClipeInvalido:
+        return JSONResponse({"estado": "erro", "erro": "fora da régua"}, 400)
+    except OSError as exc:
+        log.error("o registro das quase-ativações falhou: %s", type(exc).__name__)
+        return JSONResponse({"estado": "erro"}, 500)
+    log.info("quase: %s p=%d a=%d", estado, meta.pico, int(meta.ativou))
+    return JSONResponse({"estado": estado})
+
+
+async def ouvindo(request: Request) -> JSONResponse:
+    _conferir(request)
+    reg = _registro(request)
+    if reg is None:
+        return JSONResponse({"estado": "erro", "erro": "sem registro"}, 503)
+    corpo = await _corpo(request, registro.MAX_OUVINDO)
+    if corpo is None:
+        return JSONResponse({"estado": "erro", "erro": "corpo grande demais"}, 413)
+    try:
+        boot, segundos = registro.ler_ouvindo(corpo)
+    except registro.ClipeInvalido:
+        return JSONResponse({"estado": "erro", "erro": "fora da régua"}, 400)
+    try:
+        estado = await run_in_threadpool(reg.ouvindo, boot, segundos)
+    except (registro.EstadoInvalido, OSError) as exc:
+        log.error("as horas ouvindo falharam: %s", type(exc).__name__)
+        return JSONResponse({"estado": "erro"}, 500)
+    return JSONResponse({"estado": estado})
+
+
 async def _recusado(_request: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, _Recusado)
     return exc.resposta
@@ -167,13 +222,16 @@ ROTAS = [
     Route("/falar", falar, methods=["POST"]),
     Route("/toque", toque, methods=["POST"]),
     Route("/estado", estado, methods=["GET"]),
+    Route("/quase", quase, methods=["POST"]),
+    Route("/ouvindo", ouvindo, methods=["POST"]),
 ]
 
 
-def app(ponte: Ponte, token: str) -> Starlette:
+def app(ponte: Ponte, token: str, reg: registro.Registro | None = None) -> Starlette:
     if len(token) < 32:
         raise ValueError("o token do aparelho é curto demais")
     aplicacao = Starlette(routes=ROTAS, exception_handlers={_Recusado: _recusado})
     aplicacao.state.trabalho = Trabalho(ponte)
     aplicacao.state.token = token
+    aplicacao.state.registro = reg
     return aplicacao

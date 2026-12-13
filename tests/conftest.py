@@ -33,6 +33,11 @@ os.environ["VIKING_STORE"] = "sqlite"
 # A memória do chat da nuvem (Sessão 13): o cliente falso dos testes de antes não tem o embedding.
 # `tests/test_na_nuvem_memoria.py` liga `config.MEMORIA` nos dela.
 os.environ["VIKING_MEMORIA"] = "0"
+# A voz do estúdio (H2r, D93): os clipes das quase-ativações moram em `~/viking-wakeword/quase/`, e
+# as horas ouvindo e o log das ativações no estado da ponte. Nenhum teste toca nenhum dos dois, nem
+# um que montasse o `Registro.padrao()` ou o `Ativacoes.padrao()` por engano.
+os.environ["VIKING_QUASE_DIR"] = str(Path(tempfile.mkdtemp(prefix="viking-quase-")) / "quase")
+os.environ["XDG_STATE_HOME"] = tempfile.mkdtemp(prefix="viking-estado-")
 
 import httplib2
 import pytest

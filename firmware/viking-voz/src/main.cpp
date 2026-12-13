@@ -18,6 +18,10 @@
 // A ponte toca um bipe de "ouvi" (o POST /acordou sai numa tarefa à parte, sem parar a gravação) e
 // confere o interruptor do HA; sem o "ouvindo" dela, nada vai. A palavra nunca aprova: os dois toques
 // são só do botão.
+// O registro das quase-ativações (H2r, D93): cada vez que a média do modelo passa do `T_registro`
+// (0,5), um clipe de 3 s (2 s antes, 1 s depois) vai à ponte (`POST /quase`), ativando ou não, por uma
+// tarefa à parte que nunca manda nada com uma palavra ou o botão em curso; e, a cada 60 s, o tempo
+// ouvido desde o boot (`POST /ouvindo`). A ponte guarda só com o "Viking voz" ligado.
 // O LED: aceso = gravando; piscando bem rápido com o botão apertado = a gravação está acabando (ou
 // acabou: o resto não entra); piscando rápido = esperando a resposta; piscando devagar = esperando
 // os dois toques; 1 piscada = ok; 2 longas = a voz está desligada no HA; 3 rápidas = erro.
@@ -78,6 +82,16 @@ constexpr uint32_t MAX_PALAVRA_S = 15;
 constexpr uint32_t MAX_PALAVRA_AMOSTRAS = TAXA * MAX_PALAVRA_S;
 constexpr uint32_t BLOCO_MS = BLOCO * 1000 / TAXA;  // 32
 constexpr int PRE_BLOCOS = 10;   // ~0,32 s antes do disparo: o começo do pedido logo depois da palavra
+// O registro (H2r, D93): o anel de 3 s guarda o que a escuta ouviu (o `/falar` segue com só os
+// `PRE_BLOCOS` do fim dele); um cruzamento do `T_registro` vira um clipe do anel inteiro, ~2 s antes
+// e ~1 s depois.
+constexpr int ANEL_BLOCOS = 94;    // 3,008 s: o clipe inteiro
+constexpr int DEPOIS_BLOCOS = 31;  // ~1 s depois do cruzamento (ou do disparo)
+constexpr int ANTES_BLOCOS = ANEL_BLOCOS - DEPOIS_BLOCOS;  // 63: ~2 s antes
+constexpr int FILA_CLIPES = 8;                  // na PSRAM; cheia, o clipe novo vira `perdidos`
+constexpr uint32_t OUVINDO_A_CADA_MS = 60000;   // o `/ouvindo`: num reinício perde-se até 1 min
+constexpr uint32_t REGISTRO_ESPERA_MS = 10000;  // depois de uma entrega que não chegou
+constexpr int REGISTRO_TENTATIVAS = 3;          // a ponte respondeu erro: o clipe sai da fila
 constexpr int PISO_BLOCOS = 48;  // ~1,5 s de RMS: o ruído de antes da palavra (o p20 deles)
 // O fim da fala: os padrões medidos nas gravações das coletas de 2026-11-23 (`scripts/medir_silencio.py`):
 // no estúdio quieto o RMS de um bloco tem mediana 120 e p20 78; com música, mediana 420 e p90 816; a
@@ -317,12 +331,9 @@ uint32_t gravarDecidindo(uint32_t apertouEm) {
   return amostras;
 }
 
-// O WAV (PCM 16 kHz, mono, 16 bits): o cabeçalho e as amostras, num buffer novo da PSRAM.
-uint8_t *montarWav(uint32_t amostras, size_t &tamanho) {
+// O cabeçalho de 44 bytes do WAV (PCM 16 kHz, mono, 16 bits) de `amostras` amostras.
+void escreverCabecalho(uint8_t *wav, uint32_t amostras) {
   uint32_t dados = amostras * 2;
-  tamanho = 44 + dados;
-  uint8_t *wav = (uint8_t *)ps_malloc(tamanho);
-  if (!wav) return nullptr;
   auto u32 = [&](int off, uint32_t v) { memcpy(wav + off, &v, 4); };
   auto u16 = [&](int off, uint16_t v) { memcpy(wav + off, &v, 2); };
   memcpy(wav, "RIFF", 4);
@@ -337,15 +348,34 @@ uint8_t *montarWav(uint32_t amostras, size_t &tamanho) {
   u16(34, 16);
   memcpy(wav + 36, "data", 4);
   u32(40, dados);
-  memcpy(wav + 44, gravacao, dados);
+}
+
+// O WAV da gravação: o cabeçalho e as amostras, num buffer novo da PSRAM.
+uint8_t *montarWav(uint32_t amostras, size_t &tamanho) {
+  tamanho = 44 + amostras * 2;
+  uint8_t *wav = (uint8_t *)ps_malloc(tamanho);
+  if (!wav) return nullptr;
+  escreverCabecalho(wav, amostras);
+  memcpy(wav + 44, gravacao, amostras * 2);
   return wav;
 }
+
+// Uma palavra ou o botão em curso (o aviso, a gravação, o /falar, o /estado): a tarefa do registro
+// não começa nenhuma entrega, e o cliente principal espera a que estiver no meio acabar. Nunca três
+// TLS ao mesmo tempo, e a conversa não disputa a Wi-Fi com um clipe.
+volatile bool atendendo = false;
+volatile bool registroEnviando = false;
+struct Atendendo {
+  Atendendo() { atendendo = true; }
+  ~Atendendo() { atendendo = false; }
+};
 
 // --- a rede e a ponte ----------------------------------------------------------------------------
 
 #if TEM_SEGREDOS
 NetworkClientSecure cliente;
 NetworkClientSecure clienteDoAviso;
+NetworkClientSecure clienteDoRegistro;  // a tarefa do registro (H2r): um cliente TLS por tarefa
 
 bool garantirWifi() {
   if (WiFi.status() == WL_CONNECTED) return true;
@@ -367,10 +397,12 @@ bool garantirWifi() {
 // "erro"), ou "sem-rede"/"http-N" quando nem chegou lá. A resposta é pequena: sem biblioteca JSON.
 // `tipo` é o Content-Type do corpo; o aviso da palavra usa outro cliente (`clienteDoAviso`): ele corre
 // numa tarefa à parte enquanto o laço grava, e um cliente TLS não se divide entre duas tarefas.
+// `reusar` = falso fecha a conexão no fim: o registro não segura um 3º TLS aberto entre entregas.
 String pedirPonte(NetworkClientSecure &conexao, const char *rota, const uint8_t *corpo,
-                  size_t tamanho, const char *tipo = "audio/wav") {
+                  size_t tamanho, const char *tipo = "audio/wav", bool reusar = true) {
   if (!garantirWifi()) return "sem-rede";
   HTTPClient http;
+  http.setReuse(reusar);
   http.setTimeout(PRAZO_HTTP_MS);
   http.setConnectTimeout(10000);
   if (!http.begin(conexao, PONTE_HOST, PONTE_PORTA, rota, true)) return "sem-rede";
@@ -400,7 +432,14 @@ String pedirPonte(NetworkClientSecure &conexao, const char *rota, const uint8_t 
   return estado;
 }
 
+// O cliente principal (a fala, o toque, o estado): antes, a entrega do registro que estiver no meio
+// acaba (com `atendendo` ligado, nenhuma outra começa).
 String pedirPonte(const char *rota, const uint8_t *corpo, size_t tamanho) {
+  uint32_t inicio = millis();
+  while (registroEnviando && millis() - inicio < PRAZO_HTTP_MS + 2000) {
+    delay(10);
+    esp_task_wdt_reset();
+  }
   return pedirPonte(cliente, rota, corpo, tamanho);
 }
 
@@ -457,6 +496,10 @@ bool limiarPendente = false;
 constexpr char PEDIDO_FIM[] = "VKC1 FIM ";
 char fimPedido[24] = "";
 bool fimPendente = false;
+// O `T_registro` pela USB: `VKC1 REGISTRO 0.50` (H2r, D93). Como o limiar: o laço trata.
+constexpr char PEDIDO_REGISTRO[] = "VKC1 REGISTRO ";
+float registroPedido = -1;
+bool registroPendente = false;
 #endif
 enum class Pedido : uint8_t { Nenhum, Coleta, Uso };
 Pedido lerPedido() {
@@ -478,6 +521,13 @@ Pedido lerPedido() {
         float v = strtof(numero, &fim);
         limiarPedido = (fim != numero && *fim == 0) ? v : -1;
         limiarPendente = true;
+      }
+      if (coube && strncmp(linha, PEDIDO_REGISTRO, sizeof(PEDIDO_REGISTRO) - 1) == 0) {
+        const char *numero = linha + sizeof(PEDIDO_REGISTRO) - 1;
+        char *fim = nullptr;
+        float v = strtof(numero, &fim);
+        registroPedido = (fim != numero && *fim == 0) ? v : -1;
+        registroPendente = true;
       }
       if (coube && strncmp(linha, PEDIDO_FIM, sizeof(PEDIDO_FIM) - 1) == 0) {
         strncpy(fimPedido, linha + sizeof(PEDIDO_FIM) - 1, sizeof(fimPedido) - 1);
@@ -590,15 +640,114 @@ constexpr uint32_t STATUS_ESCUTA_MS = 60000;
 bool escutaLigada = false;
 bool escutaRecomeca = false;  // depois de um aperto ou de um turno: o áudio velho não conta
 int16_t blocoEscuta[BLOCO];
-// O que a fala da palavra usa (V3): os últimos blocos (a pré-gravação, na PSRAM), o RMS dos últimos
-// ~1,5 s (o ruído de antes da palavra) e os blocos ouvidos desde o boot (as horas ouvindo, no log).
-int16_t *preGravacao = nullptr;
-int preProximo = 0, preCheios = 0;
+// O que a fala da palavra e o registro usam: o anel dos últimos 3 s (na PSRAM; a fala leva só os
+// `PRE_BLOCOS` do fim), o RMS dos últimos ~1,5 s (o ruído de antes da palavra) e os blocos ouvidos
+// desde o boot (as horas ouvindo).
+int16_t *anel = nullptr;
+int anelProximo = 0, anelCheios = 0;
 float rmsRecentes[PISO_BLOCOS];
 int rmsProximo = 0, rmsCheios = 0;
 uint32_t blocosOuvidos = 0;
 bool acordouAgora = false;
 uint8_t mediaDoDisparo = 0;
+
+// Os últimos `blocos` do anel (no máximo os que ele tem), do mais velho ao mais novo, em `destino`.
+// Devolve as amostras copiadas.
+uint32_t copiarDoAnel(int16_t *destino, int blocos) {
+  if (!anel) return 0;
+  if (blocos > anelCheios) blocos = anelCheios;
+  for (int i = 0; i < blocos; i++) {
+    int indice = (anelProximo - blocos + i + ANEL_BLOCOS) % ANEL_BLOCOS;
+    memcpy(destino + i * BLOCO, anel + indice * BLOCO, BLOCO * sizeof(int16_t));
+  }
+  return (uint32_t)blocos * BLOCO;
+}
+
+// --- o registro das quase-ativações (H2r, D93) ---
+// A fila na PSRAM: cada lugar já é um WAV inteiro (o cabeçalho e até 3 s), mandado sem cópia. O laço
+// escreve no fim; a tarefa do registro manda o da frente e só depois o tira. Cheia: o clipe novo se
+// perde, e a conta (`perdidos`) vai na próxima entrega.
+constexpr size_t CLIPE_BYTES = 44 + (size_t)ANEL_BLOCOS * BLOCO * sizeof(int16_t);
+struct Clipe {
+  uint8_t *wav;
+  size_t tamanho;
+  uint32_t quandoMs;  // o cruzamento (ou o disparo): a ponte tira a idade da hora dela
+  uint16_t pico;      // em milésimos, como o limiar
+  bool ativou;
+  const char *desfecho;
+};
+Clipe fila[FILA_CLIPES];
+volatile int filaInicio = 0, filaN = 0;
+volatile uint32_t perdidos = 0;
+portMUX_TYPE travaDaFila = portMUX_INITIALIZER_UNLOCKED;
+bool filaPronta = false;
+uint32_t bootId = 0;  // o `esp_random()` do boot: a ponte soma as horas por boot
+int episodioBlocos = 0;  // 0 = fora de um episódio; senão, os blocos desde o cruzamento (ele é o 1º)
+uint8_t episodioPico = 0;
+uint32_t episodioMs = 0;
+bool esperarCair = false;  // o último episódio acabou com a média ainda acima: rearma quando cair
+
+bool prepararFila() {
+  for (int i = 0; i < FILA_CLIPES; i++) {
+    fila[i].wav = (uint8_t *)ps_malloc(CLIPE_BYTES);
+    if (!fila[i].wav) return false;
+  }
+  return true;
+}
+
+// O lugar no fim da fila, ou nullptr (cheia: um perdido). Só o laço escreve: o lugar é dele até o
+// `fecharNaFila`, e a tarefa só lê os `filaN` da frente.
+Clipe *lugarNaFila() {
+  if (!filaPronta) return nullptr;
+  Clipe *c = nullptr;
+  portENTER_CRITICAL(&travaDaFila);
+  if (filaN < FILA_CLIPES) {
+    c = &fila[(filaInicio + filaN) % FILA_CLIPES];
+  } else {
+    perdidos = perdidos + 1;
+  }
+  portEXIT_CRITICAL(&travaDaFila);
+  return c;
+}
+
+void fecharNaFila(Clipe *c, uint32_t amostras, uint8_t media, bool ativou, const char *desfecho,
+                  uint32_t quandoMs) {
+  escreverCabecalho(c->wav, amostras);
+  c->tamanho = 44 + amostras * sizeof(int16_t);
+  c->quandoMs = quandoMs;
+  c->pico = (uint16_t)(media * 1000u / 255u);
+  c->ativou = ativou;
+  c->desfecho = desfecho;
+  int n;
+  portENTER_CRITICAL(&travaDaFila);
+  n = filaN + 1;
+  filaN = n;
+  portEXIT_CRITICAL(&travaDaFila);
+  Serial.printf("registro: quase p=%.3f ativou=%d %s (%.2f s) -> fila %d\n", c->pico / 1000.0f,
+                ativou ? 1 : 0, desfecho, amostras / (float)TAXA, n);
+}
+
+// O episódio: cruzou o `T_registro`, ouve mais `DEPOIS_BLOCOS` guardando o pico e enfileira o anel
+// inteiro. Um episódio por cruzamento: só rearma quando a média volta para baixo do `T_registro`.
+void registrarBloco(uint8_t maior) {
+  bool acima = escutaAcimaDoRegistro(maior);
+  if (episodioBlocos > 0) {
+    if (maior > episodioPico) episodioPico = maior;
+    if (++episodioBlocos > DEPOIS_BLOCOS) {
+      episodioBlocos = 0;
+      esperarCair = true;
+      if (Clipe *c = lugarNaFila()) {
+        uint32_t n = copiarDoAnel((int16_t *)(c->wav + 44), ANEL_BLOCOS);
+        fecharNaFila(c, n, episodioPico, false, "nenhum", episodioMs);
+      }
+    }
+  } else if (acima && !esperarCair) {
+    episodioBlocos = 1;
+    episodioPico = maior;
+    episodioMs = millis();
+  }
+  if (!acima && episodioBlocos == 0) esperarCair = false;
+}
 
 float rmsDe(const int16_t *amostras, int n) {
   double s2 = 0;
@@ -621,7 +770,9 @@ void ouvirUmBloco() {
   if (escutaRecomeca) {
     escutaRecomeca = false;
     escutaRecomecar();
-    preCheios = preProximo = rmsCheios = rmsProximo = 0;
+    anelCheios = anelProximo = rmsCheios = rmsProximo = 0;
+    episodioBlocos = 0;  // um episódio no meio de um aperto ou de um turno se perde
+    esperarCair = false;
     for (int i = 0; i < BLOCOS_VELHOS; i++) {
       i2s.readBytes((char *)bloco, sizeof(bloco));
       esp_task_wdt_reset();
@@ -642,32 +793,37 @@ void ouvirUmBloco() {
   }
   converter(bloco, BLOCO, blocoEscuta, saturadas);
   blocosOuvidos++;
-  if (preGravacao) {
-    memcpy(preGravacao + preProximo * BLOCO, blocoEscuta, sizeof(blocoEscuta));
-    preProximo = (preProximo + 1) % PRE_BLOCOS;
-    if (preCheios < PRE_BLOCOS) preCheios++;
+  if (anel) {
+    memcpy(anel + anelProximo * BLOCO, blocoEscuta, sizeof(blocoEscuta));
+    anelProximo = (anelProximo + 1) % ANEL_BLOCOS;
+    if (anelCheios < ANEL_BLOCOS) anelCheios++;
   }
   rmsRecentes[rmsProximo] = rmsDe(blocoEscuta, BLOCO);
   rmsProximo = (rmsProximo + 1) % PISO_BLOCOS;
   if (rmsCheios < PISO_BLOCOS) rmsCheios++;
-  uint8_t media = 0;
-  if (escutaOuvir(blocoEscuta, BLOCO, media)) {
+  uint8_t media = 0, maior = 0;
+  if (escutaOuvir(blocoEscuta, BLOCO, media, maior)) {
     led = Led::Acordou;
     Serial.printf("escuta: acordou (media %u/255 = %.3f; limiar %.3f %s)\n", media, media / 255.0f,
                   escutaLimiar() / 1000.0f, escutaOrigemDoLimiar());
     acordouAgora = true;
     mediaDoDisparo = media;
+    episodioBlocos = 0;  // o clipe da ativação (`registrarAtivacao`) cobre este cruzamento
+    esperarCair = true;
+  } else {
+    registrarBloco(maior);
   }
   if (millis() - ultimoStatus >= STATUS_ESCUTA_MS) {
     ultimoStatus = millis();
     EstadoDaEscuta e = escutaEstado();
     Serial.printf("escuta: status invocacoes=%lu media_us=%lu maior_us=%lu maior_volta_us=%lu "
-                  "voltas_longas=%lu curtas=%lu acordou=%lu maior_media=%u heap=%u\n",
+                  "voltas_longas=%lu curtas=%lu acordou=%lu maior_media=%u heap=%u fila=%d "
+                  "perdidos=%lu\n",
                   (unsigned long)e.invocacoes,
                   (unsigned long)(e.invocacoes ? e.somaUs / e.invocacoes : 0),
                   (unsigned long)e.maiorUs, (unsigned long)maiorVolta, (unsigned long)voltasLongas,
                   (unsigned long)curtas, (unsigned long)e.acordou, e.maiorMedia,
-                  (unsigned)ESP.getFreeHeap());
+                  (unsigned)ESP.getFreeHeap(), (int)filaN, (unsigned long)perdidos);
     maiorVolta = voltasLongas = curtas = 0;
   }
 }
@@ -754,6 +910,7 @@ void tarefaDoAviso(void *) {
 }
 
 enum class Fim : uint8_t { Silencio, Ninguem, Teto, Aviso, I2s };
+uint32_t antesNaGravacao = 0;  // as amostras do anel no começo da gravação (o disparo vem depois)
 const char *nomeDoFim(Fim f) {
   switch (f) {
     case Fim::Silencio: return "silencio";
@@ -770,12 +927,8 @@ const char *nomeDoFim(Fim f) {
 // e o som até o bipe vão no áudio, mas não contam, e o silêncio e o "ninguém falou" também só contam
 // depois dele. Devolve as amostras.
 uint32_t gravarPalavra(float limiar, Fim &fim) {
-  uint32_t n = 0;
-  for (int i = 0; i < preCheios; i++) {  // do mais velho ao mais novo
-    int indice = (preProximo - preCheios + i + PRE_BLOCOS) % PRE_BLOCOS;
-    memcpy(gravacao + n, preGravacao + indice * BLOCO, BLOCO * sizeof(int16_t));
-    n += BLOCO;
-  }
+  uint32_t n = copiarDoAnel(gravacao, PRE_BLOCOS);  // só o fim do anel: o Whisper não ouve 3 s a mais
+  antesNaGravacao = n;
   uint32_t somMs = 0, silencioMs = 0, desdeMs = 0, saturadas = 0;
   int curtas = 0;
   bool falando = false;
@@ -837,10 +990,91 @@ uint32_t gravarPalavra(float limiar, Fim &fim) {
   return n;
 }
 
+// O que a palavra virou, para o clipe da ativação (a lista fechada da ponte, `registro.DESFECHOS`).
+const char *desfechoDaPalavra(int aviso, Fim fim, uint32_t amostras) {
+  if (aviso == AvisoDesligado) return "desligado";
+  if (aviso == AvisoOcupado) return "ocupado";
+  if (aviso != AvisoOuvindo) return "erro";
+  if (fim == Fim::I2s || amostras == 0) return "i2s";
+  if (fim == Fim::Ninguem) return "ninguem";
+  if (fim == Fim::Silencio) return "silencio";
+  return "teto";
+}
+
+// O clipe da ativação: os ~2 s do anel até o disparo e o ~1 s da gravação logo depois dele (desde a
+// D92, quase só o bipe). É assim que um disparo falso vira um negativo rotulado.
+void registrarAtivacao(uint8_t media, uint32_t quandoMs, uint32_t amostras, const char *desfecho) {
+  if (!anel) return;  // sem o anel não há o antes: nenhum clipe
+  Clipe *c = lugarNaFila();
+  if (!c) return;
+  int16_t *destino = (int16_t *)(c->wav + 44);
+  uint32_t n = copiarDoAnel(destino, ANTES_BLOCOS);
+  if (amostras > antesNaGravacao) {
+    uint32_t depois = amostras - antesNaGravacao;
+    if (depois > (uint32_t)DEPOIS_BLOCOS * BLOCO) depois = (uint32_t)DEPOIS_BLOCOS * BLOCO;
+    memcpy(destino + n, gravacao + antesNaGravacao, depois * sizeof(int16_t));
+    n += depois;
+  }
+  fecharNaFila(c, n, media, true, desfecho, quandoMs);
+}
+
+// A tarefa do registro (núcleo 0, o próprio cliente TLS): o `/ouvindo` a cada minuto e os clipes da
+// fila, um por vez, nunca com `atendendo` ligado. Um clipe que não chegou espera e tenta de novo; um
+// que a ponte recusou sai da fila depois de `REGISTRO_TENTATIVAS`.
+void tarefaDoRegistro(void *) {
+  uint32_t ultimoOuvindo = millis(), esperarAte = millis();
+  int tentativas = 0;
+  char rota[160], corpo[48];
+  for (;;) {
+    vTaskDelay(pdMS_TO_TICKS(200));
+    if (atendendo) continue;
+    bool ouvindoVenceu = millis() - ultimoOuvindo >= OUVINDO_A_CADA_MS;
+    bool clipePronto = filaN > 0 && (int32_t)(millis() - esperarAte) >= 0;
+    if (!ouvindoVenceu && !clipePronto) continue;
+    registroEnviando = true;
+    if (atendendo) {  // a palavra chegou entre as duas linhas: ela vai primeiro
+      registroEnviando = false;
+      continue;
+    }
+    if (ouvindoVenceu) {
+      ultimoOuvindo = millis();
+      snprintf(corpo, sizeof(corpo), "{\"boot\":%lu,\"s\":%lu}", (unsigned long)bootId,
+               (unsigned long)(blocosOuvidos * BLOCO_MS / 1000));
+      pedirPonte(clienteDoRegistro, "/ouvindo", (const uint8_t *)corpo, strlen(corpo),
+                 "application/json", false);
+    } else {
+      Clipe &c = fila[filaInicio];
+      uint32_t p = perdidos;
+      snprintf(rota, sizeof(rota),
+               "/quase?pico=%u&ativou=%d&desfecho=%s&idade_ms=%lu&boot=%lu&perdidos=%lu",
+               (unsigned)c.pico, c.ativou ? 1 : 0, c.desfecho,
+               (unsigned long)(millis() - c.quandoMs), (unsigned long)bootId, (unsigned long)p);
+      String e = pedirPonte(clienteDoRegistro, rota, c.wav, c.tamanho, "audio/wav", false);
+      bool chegou = e == "guardado" || e == "sem_clipe" || e == "desligado";
+      if (chegou || (e != "sem-rede" && ++tentativas >= REGISTRO_TENTATIVAS)) {
+        Serial.printf("registro: quase p=%.3f ativou=%d -> %s\n", c.pico / 1000.0f,
+                      c.ativou ? 1 : 0, e.c_str());
+        portENTER_CRITICAL(&travaDaFila);
+        if (chegou) perdidos -= p;
+        filaInicio = (filaInicio + 1) % FILA_CLIPES;
+        filaN = filaN - 1;
+        portEXIT_CRITICAL(&travaDaFila);
+        tentativas = 0;
+      } else {
+        esperarAte = millis() + REGISTRO_ESPERA_MS;
+      }
+    }
+    registroEnviando = false;
+  }
+}
+
 // A palavra acordou a placa: avisa a ponte (o bipe), grava até o fim da fala e manda.
 void atenderPalavra(uint8_t media) {
-  if (!preGravacao || avisoRodando) {  // um aviso velho ainda preso na rede: esta não vale
+  uint32_t disparoMs = millis();
+  if (!anel || avisoRodando) {  // um aviso velho ainda preso na rede: esta não vale
     Serial.println("palavra: ignorada (o aviso anterior ainda não voltou)");
+    antesNaGravacao = 0;
+    registrarAtivacao(media, disparoMs, 0, "ignorada");
     led = Led::Erro;
     return;
   }
@@ -865,6 +1099,7 @@ void atenderPalavra(uint8_t media) {
   int aviso = avisoEstado;
   Serial.printf("palavra: piso %.0f, limiar %.0f; aviso %d em %lu ms; heap %u\n", piso, limiar,
                 aviso, (unsigned long)avisoMs, (unsigned)ESP.getFreeHeap());
+  registrarAtivacao(media, disparoMs, amostras, desfechoDaPalavra(aviso, fim, amostras));
   if (aviso == AvisoDesligado) {
     led = Led::Desligado;
     return;
@@ -890,6 +1125,18 @@ void atenderPalavra(uint8_t media) {
   mostrar(esperarResultado(estado));
 }
 #endif
+
+void tratarRegistro() {
+  float v = registroPedido;
+  uint16_t m = v > 0 ? (uint16_t)(v * 1000.0f + 0.5f) : 0;
+  if (v > 0 && escutaMudarRegistro(m)) {
+    Serial.printf("registro: T %.3f (gravado)\n", m / 1000.0f);
+  } else {
+    Serial.printf("registro: recusado (entre %.3f e abaixo do limiar %.3f; segue %.3f)\n",
+                  ESCUTA_REGISTRO_MIN / 1000.0f, escutaLimiar() / 1000.0f,
+                  escutaRegistro() / 1000.0f);
+  }
+}
 
 void tratarLimiar() {
   float v = limiarPedido;
@@ -952,6 +1199,7 @@ void setup() {
   WiFi.setAutoReconnect(true);
   cliente.setCACert(PONTE_CERTIFICADO);
   clienteDoAviso.setCACert(PONTE_CERTIFICADO);
+  clienteDoRegistro.setCACert(PONTE_CERTIFICADO);
   if (garantirWifi()) {
     configTime(0, 0, "pool.ntp.org", "time.google.com");  // a validade do certificado
     struct tm agora;
@@ -963,7 +1211,7 @@ void setup() {
 #endif
 #if TEM_ESCUTA
   escutaLigada = escutaComecar();
-  preGravacao = (int16_t *)ps_malloc(PRE_BLOCOS * BLOCO * sizeof(int16_t));
+  anel = (int16_t *)ps_malloc((size_t)ANEL_BLOCOS * BLOCO * sizeof(int16_t));
   lerFimDaFala();
   mostrarFimDaFala("fim da fala:");
   if (escutaLigada) {
@@ -972,6 +1220,20 @@ void setup() {
                   escutaLimiar() / 1000.0f, escutaOrigemDoLimiar(), (unsigned)e.arena,
                   escutaMarcaDoModelo());
   }
+#if TEM_SEGREDOS
+  bootId = esp_random();  // depois do Wi-Fi ligado: o gerador é de verdade
+  filaPronta = anel && prepararFila();
+  if (escutaLigada && filaPronta &&
+      xTaskCreatePinnedToCore(tarefaDoRegistro, "registro", 10240, nullptr, 1, nullptr, 0) ==
+          pdPASS) {
+    Serial.printf("registro: T %.3f (%s), fila de %d clipes, boot %08lx\n",
+                  escutaRegistro() / 1000.0f, escutaOrigemDoRegistro(), FILA_CLIPES,
+                  (unsigned long)bootId);
+  } else {
+    filaPronta = false;
+    Serial.println("registro: desligado (sem PSRAM para a fila ou sem a tarefa)");
+  }
+#endif
   escutaRecomeca = true;
 #endif
   Serial.println(">>> PRONTO: segure o botão para falar; dois toques para aprovar <<<");
@@ -996,11 +1258,16 @@ void loop() {
     fimPendente = false;
     tratarFim();
   }
+  if (registroPendente) {
+    registroPendente = false;
+    tratarRegistro();
+  }
   if (escutaLigada && !apertado()) {
     ouvirUmBloco();
     if (acordouAgora) {
       acordouAgora = false;
 #if TEM_SEGREDOS
+      Atendendo emCurso;
       atenderPalavra(mediaDoDisparo);
       // A resposta não acorda a placa: o /estado já esperou a fala inteira; mais 1 s surdo, e a
       // escuta recomeça com o aquecimento de 1 s dela.
@@ -1018,6 +1285,7 @@ void loop() {
 #else
   if (!esperarBotao(true, 1000)) return;  // nada apertado
 #endif
+  Atendendo emCurso;  // o botão: o registro espera até a resposta
   uint32_t apertouEm = millis();
   // Grava já; depois decide: segurou (>= SEGURAR_MS) é fala, soltou antes é toque (talvez o
   // primeiro de dois). O LED só acende de "gravando" se passou do toque.

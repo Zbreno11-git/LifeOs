@@ -822,6 +822,19 @@ def main() -> None:
     )
     modo_casa.add_argument("--conferir", action="store_true", help="Mede tudo, sem gastar")
     modo_casa.add_argument("--chave-id", metavar="ID", help="O id que o casa-chave do VPS mostrou")
+    modo_casa.add_argument(
+        "--registro",
+        action="store_true",
+        help="As quase-ativações (H2r): as horas ouvindo, os cruzamentos por dia e os clipes",
+    )
+    modo_casa.add_argument(
+        "--apagar-registro",
+        action="store_true",
+        help="Apaga os clipes e o log das quase-ativações (pede 'apagar' digitado)",
+    )
+    casa_cli.add_argument(
+        "--pacote", action="store_true", help="Com --registro: um .zip dos clipes para o Colab"
+    )
     casa_cli.add_argument(
         "--nome",
         action="append",
@@ -891,8 +904,14 @@ def main() -> None:
 
         if args.preparar:
             sys.exit(casa.preparar(args.nome))
+        if args.pacote and not args.registro:
+            casa_cli.error("--pacote só com --registro")
         if args.chave_id:
             sys.exit(casa.gravar_chave_id(args.chave_id))
+        if args.registro:
+            sys.exit(casa.mostrar_registro(args.pacote))
+        if args.apagar_registro:
+            sys.exit(casa.apagar_registro())
         sys.exit(casa.conferir() if args.conferir else casa.servir())
     elif args.command == "painel":
         sys.exit(_painel(args))

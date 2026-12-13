@@ -33,7 +33,9 @@ bool escutaComecar();
 // Depois de cada aperto ou turno: o frontend e o modelo do zero, e 1 s de aquecimento sem decidir.
 void escutaRecomecar();
 // Um bloco já convertido. Verdadeiro = acordou; `media` é a média das saídas que decidiu (q/255).
-bool escutaOuvir(const int16_t *amostras, int n, uint8_t &media);
+// `maiorMedia` é a maior média calculada no bloco, acordando ou não (H2r: o registro das
+// quase-ativações); 0 no aquecimento e na espera depois de acordar, quando nenhuma se calcula.
+bool escutaOuvir(const int16_t *amostras, int n, uint8_t &media, uint8_t &maiorMedia);
 // O estado desde a última chamada (e zera a contagem da janela).
 EstadoDaEscuta escutaEstado();
 uint16_t escutaLimiar();  // em milésimos da probabilidade (q/255)
@@ -45,4 +47,14 @@ const char *escutaMarcaDoModelo();
 bool escutaMudarLimiar(uint16_t milesimos);
 constexpr uint16_t ESCUTA_LIMIAR_MIN = 500;
 constexpr uint16_t ESCUTA_LIMIAR_MAX = 999;
+// O `T_registro` (H2r, D93): uma média acima dele vira um clipe para a ponte, ativando ou não. Em
+// milésimos, como o limiar; pela USB com `VKC1 REGISTRO 0.50` (NVS, ligado a este modelo). O padrão
+// nunca passa do menor limiar possível, e um pedido acima do limiar em uso é recusado.
+uint16_t escutaRegistro();
+const char *escutaOrigemDoRegistro();
+bool escutaMudarRegistro(uint16_t milesimos);
+// A média (q/255) passou do `T_registro`, na mesma conta sem float do limiar.
+bool escutaAcimaDoRegistro(uint8_t media);
+constexpr uint16_t ESCUTA_REGISTRO_PADRAO = 500;
+constexpr uint16_t ESCUTA_REGISTRO_MIN = 200;
 #endif
