@@ -24,8 +24,14 @@
 - `ponte /ouvindo: HTTP 200, estado contado`, e o `ouvindo.json` com `total_s` 59 para o boot `3726343831`
   (= `de1b7e97`).
 
-**Próximo:** o passo 2 (silêncio, 2 min). O serial fecha às ~17:08Z: se o passo 2 vier depois disso, reabra com o
-mesmo comando (abrir reinicia a placa, e o boot novo ganha outro `boot`).
+**C3, passo 2 ✅ (2026-12-13 16:44–16:47Z, silêncio):**
+- um `ponte /ouvindo: HTTP 200, estado contado` por minuto, sem falhar nenhum;
+- o `ouvindo.json` foi de 299 a 479 s em 2:22. O total de 479 s bate com os ~8 min desde o boot (16:38:42Z);
+- **heap=195872** fixo em 6 linhas seguidas, `voltas_longas=0` e `maior_volta_us` entre 13.206 e 17.653;
+- `maior_media` entre 0 e 3 (em q/255), sem nenhum cruzamento, e a pasta `quase/` ainda nem existe.
+
+**Próximo:** o passo 3 ("Hey Viking, que horas são"). O serial fecha às ~17:08Z: se o passo 3 vier depois disso,
+reabra com o mesmo comando (abrir reinicia a placa, e o boot novo ganha outro `boot`).
 
 **O plano:** `sessoes.md`, "### H2r" (a tabela C0–C5), e a D93. O plano detalhado (as decisões técnicas, as etapas, o
 roteiro da bancada) está em `~/.claude/plans/mensagem-do-mac-referencias-floofy-valley-of-1a675742-8012-4722-9f62-684542de554b.md`.
