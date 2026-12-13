@@ -18,7 +18,7 @@ com o freio de clique destrutivo — ver Sessão 4b).
 
 - **Desde 2026-12-12 o roteiro vigente é o novo, V0 a V7** (D84 a D87; a seção "O roteiro novo — o Viking de
   casa e do dia a dia", logo abaixo deste bloco). V0, V1 e V2 fechadas em 2026-12-12 (o Viking novo responde
-  pela voz em ~2 a 3 s e liga a casa); **a V3 ("Hey Viking" abre a conversa; D89, D92) e a T1 (os lembretes no Tasker; D90) fecharam em 2026-12-13, com o dono** (as seções "### V3 … e T1", abaixo da V2). **A próxima, na ordem do roteiro: a V3b** (ouvir enquanto o dono fala); a escolher com o dono antes dela: a ponte voltar sozinha quando o PC liga (hoje é um `nohup`: com o PC desligado e ligado, a voz fica muda até alguém subi-la; o N7 da W2), a H2r (os disparos falsos como negativos, D91) e o Aparelho do painel (`viking painel --preparar`: falta o endereço da ponte). Um agente só no clone. **Tudo o que segue neste bloco é o estado de 2026-12-04, estacionado:** não
+  pela voz em ~2 a 3 s e liga a casa); **a V3 ("Hey Viking" abre a conversa; D89, D92) e a T1 (os lembretes no Tasker; D90) fecharam em 2026-12-13, com o dono** (as seções "### V3 … e T1", abaixo da V2). **A ordem decidida pelo dono em 2026-12-13:** (1) **a H2r** (os disparos falsos como negativos e o registro das quase-ativações; D72, D91; a seção "### H2r" e "Depois do modelo na placa"), (2) **o Aparelho do painel** (`viking painel --preparar`, com ele: falta o endereço da ponte), (3) **a ponte voltar sozinha quando o PC liga** (um `systemd --user` como o do painel; o N7 da W2; "não quero reiniciar o PC tão cedo"), e depois a V3b. Um agente só no clone. **Tudo o que segue neste bloco é o estado de 2026-12-04, estacionado:** não
   se abre nenhuma sessão de lá sem o dono pedir.
 - **Sessão:** a **W1** (o PC Windows como máquina principal, D74) **fechou em 2026-12-03**: a placa na USB
   do PC, gravada de lá com o v1, um "Hey Viking" a acordou, e os docs ("Quando a sessão roda no PC", no
@@ -207,7 +207,7 @@ prendem as listas deles não mudam. A conta do gasto sai do caminho: confere uma
 
 **Não faz:**
 - o áudio em fluxo (→ a V3b, no roteiro);
-- o registro das quase-ativações (a H2r, estacionada);
+- o registro das quase-ativações (a H2r; desde 2026-12-13, a próxima sessão, por decisão do dono);
 - a fila da nuvem da spec do Tasker (o dono escolheu "direto do PC");
 - mexer nos chats do Gemini, na nuvem, no IAM ou no Scheduler.
 

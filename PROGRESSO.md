@@ -5,36 +5,78 @@
 > sessão fecha, o que era narrativa vai para o diário, lição para `docs/erros.md`, decisão para
 > `docs/decisoes.md`, e este bloco passa a apontar para a próxima sessão.
 
-## ▶️ RETOMAR AQUI — 2026-12-13, 13:04Z (pelo `date -u`) — **a V3 e a T1 fechadas com o dono**; a próxima é escolher com ele entre a V3b (a ordem do roteiro) e os três pequenos abaixo
+## ▶️ RETOMAR AQUI — 2026-12-13, 13:11Z (pelo `date -u`) — antes de um compact; a V3 e a T1 fechadas (`2494a98`); a próxima é **planejar e implementar a H2r**, depois o Aparelho do painel e a ponte voltar sozinha
 
-**Estado do repositório:** HEAD = o commit deste bloco (a V3 e a T1 fechadas) · árvore limpa, menos `viking.md` e
-`viking-prompt-wsl.md` (do dono, nunca commitar) · sem `.mutacao.lock` · nada em background além do servidor da placa.
+**Estado do repositório:** HEAD = o commit deste bloco (o anterior, `2494a98`, fechou a V3 e a T1; CI `success` pelo
+SHA) · árvore limpa, menos `viking.md` e `viking-prompt-wsl.md` (do dono, nunca commitar) · sem `.mutacao.lock`.
+**Em background:** só o servidor da placa (abaixo), uma tarefa Bash desta conversa; nenhuma medição em curso.
 
 **Estado do mundo (medido em 2026-12-13, ~13:05Z):**
-- o PC foi desligado e ligado de manhã (o WSL subiu ~12:34Z, agora com ~6 GB);
-- **a ponte**, PID 4150, subida à mão às 12:37Z (`setsid nohup .venv/bin/viking casa >> ~/.local/state/viking-casa/ponte.log`):
-  **não volta sozinha** quando o PC liga; fala com o Tasker real;
-- o painel e o túnel do HA voltaram sozinhos (`systemd --user`); o painel diz "Aparelho fora do ar" (falta o
-  endereço da ponte na configuração dele: `viking painel --preparar`, com o dono) e "Tomada - Natal sem resposta"
-  (o HA responde; a tomada não, depois do PC desligado);
-- o servidor da placa (4000) de pé, de um `powershell.exe` subido por esta sessão às 12:49Z;
+- o PC foi desligado e ligado de manhã (o WSL subiu ~12:34Z; agora com ~6 GB de RAM);
+- **a ponte**, PID 4150, subida à mão às 12:37Z (`setsid nohup .venv/bin/viking casa >> ~/.local/state/viking-casa/ponte.log
+  2>&1 < /dev/null &`): **não volta sozinha** quando o PC liga; fala com o Tasker real (`tasker: aberto`);
+- o painel e o túnel do HA voltaram sozinhos (`systemd --user`); o painel diz "Aparelho fora do ar" (`viking painel
+  --conferir`: "falta o endereço da ponte: viking painel --preparar") e "Tomada - Natal sem resposta" (o HA responde,
+  a tomada não, depois do PC desligado; o dono confere a tomada);
+- **o servidor da placa (4000)** de pé, de um `powershell.exe` subido por esta conversa às 12:49Z (os `python.exe`
+  23368 e 16800 no Windows); nenhum cliente do serial;
 - **a placa com o firmware da D92** (gravado em 2026-12-12 23:41Z) e, na NVS, `VKC1 FIM 1200 5000 300 30` (o silêncio
-  que fecha em 1.200 ms, pedido do dono; o padrão do código é 800);
-- o Firestore com 0 lembretes pendentes.
+  que fecha em 1.200 ms, pedido do dono em 2026-12-13; o padrão do código é 800);
+- o Firestore com 0 lembretes pendentes; o registro com as ações `tasker.*` do roteiro (ids 54–60).
 
-**O que fechou:** a V3 e a T1 (`sessoes.md`, "### V3 … e T1", a linha do C5 com todos os números; a barra em 5 de 10;
-o diário de 2026-12-13).
+**O que fechou:** a V3 e a T1, com o dono (`sessoes.md`, "### V3 … e T1", a linha do C5 com os números; a barra em 5
+de 10; o diário de 2026-12-13; a memória `viking-rumo-casa-e-dia-a-dia`).
 
-**Próximo passo:** perguntar ao dono o que vem antes da V3b:
-1. a ponte voltar sozinha quando o PC liga (um serviço `systemd --user` como o do painel; o N7 da W2);
-2. o Aparelho do painel (`viking painel --preparar`, ele responde);
-3. a H2r (os disparos falsos como negativos no treino, D91).
-Depois, abrir a V3b com o plano (`software-build`).
+**A ordem decidida pelo dono (2026-12-13, ~13:10Z; escrita no topo de `sessoes.md`):**
+1. **a H2r** — o registro das quase-ativações e os disparos falsos como negativos (D72, D91). **Abrir com o plano**
+   (`software-build`, `referencia/plano-de-sessao.md`), mostrado ao dono antes de implementar.
+2. **o Aparelho do painel** — `viking painel --preparar` rodado pelo dono (pergunta o HA sem eco), depois
+   `viking painel --conferir` com "aparelho: ok".
+3. **a ponte voltar sozinha** — um serviço `systemd --user` como o do painel (`scripts/painel_servicos.sh`), sem
+   reiniciar o PC ("não quero reiniciar o PC tão cedo": provar com `systemctl --user restart`, não com um reboot).
+Depois, a V3b.
 
-**Não pode ser esquecido:** a ponte é um `nohup` (um reinício do PC a derruba); a NVS guarda o `FIM 1200`; o painel
-guarda os lembretes 2 min e o clique de concluir espera 5 s.
+**Próximo passo exato:** ler a H2r (`sessoes.md` "### H2r" → "### Depois do modelo na placa", linha ~2010; D72; D91;
+a memória `h2-wake-word`), medir o que a placa e a ponte já guardam hoje (`~/.local/state/viking-casa/ativacoes.jsonl`:
+hora, probabilidade, desfecho; o firmware não guarda áudio) e escrever o plano da H2r com as perguntas ao dono.
+**Pergunta que é dele, antes de código:** a H2r guarda **áudio** (clipes de ~3 s do que quase ativou, D72 item c),
+mas a D89 (item 5) e a regra da ponte dizem "nunca o áudio". Onde ficam os clipes (a D72 dizia "no laptop de casa";
+a ponte agora mora no PC), por quanto tempo, o teto por dia, o interruptor, e quem apaga — tudo decisão dele.
+
+**Reler, nesta ordem:**
+1. `CLAUDE.md` e `AGENTS.md` (as regras do PC; "A placa só conta o silêncio depois do bipe")
+2. este bloco
+3. `sessoes.md`: o bloco "Começar a próxima sessão por aqui", "### H2r", "### Depois do modelo na placa" e "O novo
+   roteiro da H2" (a tabela, linha ~1709)
+4. `docs/decisoes.md` D71, D72, D73, D89, D91 e D92
+5. as memórias `h2-wake-word`, `testes-com-o-dono-no-hardware`, `fluxo-de-trabalho-do-dono`; a skill `software-build`
+   e a `esp32-development`
+6. `firmware/viking-voz/src/main.cpp` (a escuta, `atenderPalavra`, `gravarPalavra`) e `src/lifeos/casa/palavra.py`
+
+**Não pode ser esquecido:**
+- a ponte é um `nohup`: um reinício do PC a derruba, e a voz fica muda até subi-la à mão (o comando acima);
+- a NVS guarda o `FIM 1200`; a gravação da placa não a apaga; abrir o serial reinicia a placa;
+- um cliente por vez na 4000; `pio` com `-j 4` e `env -u ESPTOOL_CFGFILE`; a placa só com o "vai" do dono;
+- o painel guarda os lembretes 2 min, e o clique de concluir espera 5 s de "Desfazer";
+- o modelo da palavra e qualquer dado de voz ficam **fora do repo** (`~/viking-wakeword/`; o `.gitignore` recusa);
+- a ponte e o painel escrevem no Tasker real: nada de teste automático contra eles.
+
+**Depende do dono:** as decisões do plano da H2r (o áudio guardado, onde, quanto tempo, o teto); estar no estúdio
+para o que for na placa; rodar o `viking painel --preparar`.
+
+**Riscos:** a H2r grava voz da casa (privacidade: por isso é decisão dele); gravar a placa não é irreversível (o
+firmware da D92 está no git). O treino do v2 é do agente do Colab (as mensagens chegam coladas pelo dono).
+
+**Antes de confiar neste bloco, confira:** `git status --short` (só os dois do dono); HEAD = `origin/master`, CI do SHA
+`success` (`gh run list --commit <sha>`); `ss -ltn` com 8765, 8770 e 8124; `pgrep -af "[b]in/viking casa"` → o 4150;
+os `python.exe` do `rfc2217` pelo `Get-CimInstance` (23368 e 16800; se o PC reiniciou, nenhum, e a ponte também não);
+nenhum cliente do serial (`pgrep -af "[s]erial_log|[v]kc1"`); `free -m` acima de ~1 GB.
 
 ---
+
+## (atendido) RETOMAR AQUI — 2026-12-13, 13:04Z — a V3 e a T1 fechadas
+
+(substituído pelo bloco acima.)
 
 ## (atendido: a V3 e a T1 fecharam em 2026-12-13) RETOMAR AQUI — 2026-12-12, 23:05Z (pelo `date -u`) — no meio do C5
 
