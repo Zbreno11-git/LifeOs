@@ -13,7 +13,7 @@ roteiro da bancada) está em `~/.claude/plans/mensagem-do-mac-referencias-floofy
 **Respostas do dono (2026-12-13 ~13:30Z):** os clipes no PC em `~/viking-wakeword/quase/`; até ele apagar; 200 por dia;
 o mesmo interruptor "Viking voz" (D93).
 
-**Checkpoints:** C0 ✅ (`f22fddf`) · **C1 ✅** a ponte · **C2 ✅** o firmware compilado (este commit) · C3 ⏸ o "vai" do
+**Checkpoints:** C0 ✅ (`f22fddf`) · **C1 ✅** a ponte · **C2 ✅** o firmware compilado (`b9880da`) · C3 ⏸ o "vai" do
 dono (gravar a placa, a bancada) · C4 ⬜ · C5 ⏸ um dia de uso. Depois, na ordem do dono: o Aparelho do painel
 (`--preparar`) e a ponte no `systemd --user`.
 
@@ -40,12 +40,41 @@ botão, e o cliente principal espera a entrega em curso; `VKC1 REGISTRO`; a linh
 arquivo leva a hora UTC; um clipe que a ponte recusou sai da fila depois de 3 tentativas (10 s entre elas), e um sem rede
 espera para sempre (a fila enche e conta `perdidos`).
 
-**Próximo passo exato (C3, só com o "vai"):** mostrar ao dono o roteiro da bancada (o plano, Fase 3) **com uma mudança
-de ordem: reiniciar a ponte antes de gravar a placa** (a ponte nova serve a placa velha; a placa nova com a ponte velha
-levaria 404 no `/quase` e jogaria os clipes fora em 3 tentativas). Passo 1 = parar a ponte 4150 pelo PID e subir de novo
-(`setsid nohup .venv/bin/viking casa >> ~/.local/state/viking-casa/ponte.log 2>&1 < /dev/null &`), conferir a 8765 e o
-`tasker: aberto`; passo 2 = `env -u ESPTOOL_CFGFILE pio run -e xiao_s3 -j 4 -t upload` pelo servidor da 4000, e o boot
-log com `registro: T 0.500 (padrão), fila de 8 clipes, boot …`.
+**Próximo passo exato (C3):** **o dono já deu o "vai" do passo 1** (2026-12-13 ~14:00Z: "tem meu ok para reiniciar a
+ponte e gravar"). Os passos 2 a 7 pedem, cada um, um "vai" novo, numa mensagem por passo.
+
+Passo 1, na ordem: **reiniciar a ponte antes de gravar a placa.** A ponte nova atende a placa velha, mas a placa nova com
+a ponte velha levaria 404 no `/quase` e jogaria os clipes fora em 3 tentativas.
+1. `kill 4150` (pelo PID, nunca `pkill -f`), e depois `cd ~/LifeOs && setsid nohup .venv/bin/viking casa >>
+   ~/.local/state/viking-casa/ponte.log 2>&1 < /dev/null &`.
+2. Conferir a 8765 no `ss -ltn` e o `tasker: aberto` no fim do `ponte.log`.
+3. `cd firmware/viking-voz && env -u ESPTOOL_CFGFILE ~/.platformio/penv/bin/pio run -e xiao_s3 -j 4 -t upload`. Grava
+   pelo servidor da 4000; em 2026-12-03 levou ~94 s, com os blocos em "Hash of data verified".
+4. Abrir o serial em segundo plano para os passos seguintes: `setsid nohup env -u ESPTOOL_CFGFILE
+   ~/.platformio/penv/bin/python serial_log.py 1800 --reset > <scratchpad>/serial-c3.txt 2>&1 < /dev/null &`. É um
+   cliente só; abrir reinicia a placa.
+5. O boot tem de mostrar `registro: T 0.500 (padrão), fila de 8 clipes, boot …`, o `fim da fala: … silencio=1200` (da
+   NVS) e `escuta: ligada`.
+
+**O roteiro do C3 (mostrado ao dono em 2026-12-13 ~13:58Z):**
+
+| # | O dono faz | O que tem de acontecer |
+|---|---|---|
+| 1 | nada; a voz fica fora ~2 min | o passo acima |
+| 2 | silêncio, 2 min | duas linhas `ponte /ouvindo: … contado` no serial; o `~/.local/state/viking-casa/ouvindo.json` sobe ~120 s |
+| 3 | "Hey Viking, que horas são" | a resposta de sempre, com o 1º som em 2,2–2,6 s; um clipe `…_a1.wav` com `desfecho=silencio` em `~/viking-wakeword/quase/<dia>/` |
+| 4 | três parecidas ("Hey King", "Ei, Vi…", uma frase com "Viking" no meio) | clipes `ativou=0`; tocar um pelo Windows (`som_windows`/PowerShell) para o dono ouvir se os 2 s antes têm a fala |
+| 5 | desligar o "Viking voz" no HA, 2 min, uma parecida, religar | nenhum clipe, nenhuma linha, as horas paradas; religado, voltam do mesmo total |
+| 6 | a ponte parada 2 min (eu paro pelo PID), duas parecidas | na volta, os clipes da fila chegam (`registro: … -> guardado`) e as horas pegam o atraso |
+| 7 | nada | `viking casa --registro` bate; o heap da linha de status estável (referência 210.584) e `voltas_longas=0` |
+
+Se o heap cair demais ou o laço atrasar (`maior_volta_us`, `voltas_longas`), o plano B é a tarefa usar o cliente
+principal com uma trava. A volta segura é o firmware de `2494a98`.
+
+**Depois do C3:**
+- o C4: a revisão em duas passadas (um subagente no diff, sem a minha conclusão), os portões, os docs (a linha do `casa/`
+  no `AGENTS.md`, o diário, a barra e a memória `h2-wake-word`), o commit e o CI pelo SHA;
+- o C5: um dia de uso.
 
 **Reler, nesta ordem:** `CLAUDE.md` e `AGENTS.md`; este bloco; o plano em `~/.claude/plans/…1a675742….md` (as decisões
 técnicas declaradas e as etapas: é o contrato da sessão); `sessoes.md` "### H2r" e "Depois do modelo na placa"; a D93
@@ -73,11 +102,11 @@ uso); depois, rodar o `viking painel --preparar`.
 **Riscos:** o heap com o 3º cliente TLS na placa (medir na linha de status; referência 210.584); o `memcpy` de 96 KB
 numa volta do laço (`voltas_longas`); a privacidade (D93: o freio é o "Viking voz").
 
-**Estado do mundo (2026-12-13 13:22Z):** ponte PID 4150 (`nohup`); painel e túnel no `systemd --user`; o servidor da
+**Estado do mundo (2026-12-13 13:59Z; igual ao de 13:22Z):** ponte PID 4150 (`nohup`); painel e túnel no `systemd --user`; o servidor da
 placa de pé (os `python.exe` 23368 e 16800, a tarefa Bash desta conversa); a placa com o firmware da D92 e o
 `FIM 1200 5000 300 30` na NVS.
 
-**Antes de confiar neste bloco, confira:** `git status --short` (só os dois do dono); HEAD = `origin/master`, CI do SHA;
+**Antes de confiar neste bloco, confira:** `git status --short` (só os dois do dono); HEAD = `origin/master`; o CI pelo SHA inteiro, deste commit e do `b9880da` (C1+C2; estava `in_progress` às 13:59Z), com `gh run list --commit <sha inteiro>`;
 `ss -ltn` com 8765, 8770 e 8124; `pgrep -af "[b]in/viking casa"`; os `python.exe` do `rfc2217`; nenhum cliente do
 serial; `free -m`.
 
