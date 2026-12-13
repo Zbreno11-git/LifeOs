@@ -5,7 +5,27 @@
 > sessão fecha, o que era narrativa vai para o diário, lição para `docs/erros.md`, decisão para
 > `docs/decisoes.md`, e este bloco passa a apontar para a próxima sessão.
 
-## ▶️ RETOMAR AQUI — 2026-12-13 (pelo `date -u`) — a **H2r**: o C1 (a ponte) e o C2 (o firmware, compilado) fechados; o próximo é o C3, só com o "vai" do dono
+## ▶️ RETOMAR AQUI — 2026-12-13 (pelo `date -u`) — a **H2r**: C1 e C2 fechados; **o C3 no passo 1 ✅**; o próximo é o passo 2, só com o "vai" do dono
+
+**C3, passo 1 ✅ (2026-12-13 16:36–16:39Z):**
+- a ponte foi reiniciada: o 4150 saiu por `kill`, e a nova é o **PID 58704** (`nohup`), com a 8765 de pé e
+  `tasker: aberto`;
+- a placa foi gravada pela 4000 em 99,8 s, com os 4 blocos em "Hash of data verified";
+- o serial está aberto em segundo plano: PID 59167, `serial_log.py 1800`, até ~17:08Z, saída no scratchpad
+  `serial-c3.txt`;
+- o boot mostrou:
+  - `fim da fala: silencio=1200` (da NVS);
+  - `escuta: ligada, limiar 0.950 (do modelo)`;
+  - `registro: T 0.500 (padrão), fila de 8 clipes, boot de1b7e97`;
+  - um `nvs_open failed: NOT_FOUND`, que é o namespace `escuta` nunca gravado (o limiar segue o do modelo).
+- 1ª linha de status:
+  - **heap=195244**, contra a referência de 210.584: −15 KB, a pilha e o cliente da tarefa nova;
+  - `voltas_longas=0`, `maior_volta_us=14335`;
+- `ponte /ouvindo: HTTP 200, estado contado`, e o `ouvindo.json` com `total_s` 59 para o boot `3726343831`
+  (= `de1b7e97`).
+
+**Próximo:** o passo 2 (silêncio, 2 min). O serial fecha às ~17:08Z: se o passo 2 vier depois disso, reabra com o
+mesmo comando (abrir reinicia a placa, e o boot novo ganha outro `boot`).
 
 **O plano:** `sessoes.md`, "### H2r" (a tabela C0–C5), e a D93. O plano detalhado (as decisões técnicas, as etapas, o
 roteiro da bancada) está em `~/.claude/plans/mensagem-do-mac-referencias-floofy-valley-of-1a675742-8012-4722-9f62-684542de554b.md`.
