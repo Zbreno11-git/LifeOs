@@ -5,7 +5,7 @@
 > sessão fecha, o que era narrativa vai para o diário, lição para `docs/erros.md`, decisão para
 > `docs/decisoes.md`, e este bloco passa a apontar para a próxima sessão.
 
-## ▶️ RETOMAR AQUI — 2026-12-13 (pelo `date -u`) — a **H2r**: C1 e C2 fechados; **o C3 no passo 1 ✅**; o próximo é o passo 2, só com o "vai" do dono
+## ▶️ RETOMAR AQUI — 2026-12-13 (pelo `date -u`) — a **H2r**: C1, C2 e **C3 ✅** (a bancada, 7 passos com o dono); o próximo é o C4
 
 **C3, passo 1 ✅ (2026-12-13 16:36–16:39Z):**
 - a ponte foi reiniciada: o 4150 saiu por `kill`, e a nova é o **PID 58704** (`nohup`), com a 8765 de pé e
@@ -117,7 +117,37 @@ e foi reaberto às 17:37:47Z em `serial-c3b.txt`, PID do `serial_log` novo, até
      ponte no ar, o atraso é o tempo de um envio (~1 s). O cruzamento da própria palavra nunca é enviado antes dela,
      porque a ativação cancela o episódio. Fica declarado, sem mudança.
 
-**Próximo:** o passo 7 (`viking casa --registro`; os números batem; o heap e as `voltas_longas`).
+**C3, passo 7 ✅ (17:49:57Z):** `viking casa --registro` saiu com 0 e mostrou:
+- `Horas ouvindo (com o "Viking voz" ligado): 1 h 06 min`;
+- `Clipes guardados: 10 (1,0 MB)`;
+- `Perdidos na fila da placa: 0`;
+- a linha de 2026-12-13: quase 10, ativou 6, clipes 10, sem clipe 0, ativações (log) 19. A coluna "quase" conta
+  **todo** cruzamento, ativações inclusive. Para o C4: o rótulo pode virar "cruzamentos".
+
+A conferência pelo `quase.jsonl` lido em Python deu 10 linhas: `a1`=6, `a0`=4 e nenhuma sem clipe. O `du -b` da pasta
+do dia deu 956.856 B. As 4 últimas linhas de status: heap **195.612** parado, `voltas_longas=0` e `maior_volta_us` ≤
+18.455.
+
+**O C3 fechou.** A placa ficou estável a sessão inteira: heap de ~195,6 K, 15 K abaixo da referência de antes, a pilha
+e o cliente da tarefa nova; nenhuma volta longa. O plano B (o cliente principal com trava) não foi preciso.
+
+**Próximo: o C4.**
+- **Os consertos dos achados 1 do passo 4 e do passo 6:**
+  - a rota toma a hora ao chegar;
+  - a placa marca o `millis()` do cruzamento no episódio;
+  - eventualmente, o rótulo "cruzamentos".
+- **Depois:**
+  - a revisão em duas passadas (um subagente no diff `2494a98..HEAD`, sem a minha conclusão);
+  - os portões;
+  - os docs: a linha do `casa/` no `AGENTS.md`, o diário, a barra e a memória `h2-wake-word`;
+  - commit e CI pelo SHA.
+- **Gravar a placa e reiniciar a ponte com os consertos pede um "vai" novo do dono.**
+
+**O estado do mundo agora:**
+- a ponte é o PID 71159 (`nohup`);
+- o serial está aberto até ~18:07Z (`serial-c3b.txt`; ele fecha sozinho);
+- o "Viking voz" está ligado;
+- há 10 clipes em `~/viking-wakeword/quase/2026-12-13/`.
 
 **O plano:** `sessoes.md`, "### H2r" (a tabela C0–C5), e a D93. O plano detalhado (as decisões técnicas, as etapas, o
 roteiro da bancada) está em `~/.claude/plans/mensagem-do-mac-referencias-floofy-valley-of-1a675742-8012-4722-9f62-684542de554b.md`.
@@ -125,7 +155,7 @@ roteiro da bancada) está em `~/.claude/plans/mensagem-do-mac-referencias-floofy
 **Respostas do dono (2026-12-13 ~13:30Z):** os clipes no PC em `~/viking-wakeword/quase/`; até ele apagar; 200 por dia;
 o mesmo interruptor "Viking voz" (D93).
 
-**Checkpoints:** C0 ✅ (`f22fddf`) · **C1 ✅** a ponte · **C2 ✅** o firmware compilado (`b9880da`) · C3 ⏸ o "vai" do
+**Checkpoints:** C0 ✅ (`f22fddf`) · **C1 ✅** a ponte · **C2 ✅** o firmware compilado (`b9880da`) · **C3 ✅** (2026-12-13 16:36–17:50Z) · antes: C3 ⏸ o "vai" do
 dono (gravar a placa, a bancada) · C4 ⬜ · C5 ⏸ um dia de uso. Depois, na ordem do dono: o Aparelho do painel
 (`--preparar`) e a ponte no `systemd --user`.
 
