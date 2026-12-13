@@ -24,7 +24,15 @@
 - a linha do C5 no `sessoes.md`, com os números. Só aí a H2r fecha, e a barra vai a 6 de 11.
 
 **Depois da H2r, na ordem do dono:**
-1. o Aparelho do painel: o dono roda `viking painel --preparar`, e eu confiro com `--conferir`;
+1. ✅ **o Aparelho do painel (2026-12-13 18:16Z, feito durante o C5):**
+   - o dono rodou `viking painel --preparar`: refazer, Enter no HA e no token, a mesma tomada, a ponte em
+     `https://<nome curto do PC>:8765` e o certificado da própria ponte em `~/.config/viking-casa/tls-certificado.pem`,
+     no mesmo PC;
+   - `painel.json` com 600;
+   - `viking painel --conferir` → `aparelho: ok (a ponte respondeu; o interruptor da voz: ligada)`;
+   - a página do painel (o serviço de pé, sem reiniciar, porque ele relê a configuração a cada pedido) mostra o cartão
+     Aparelho "Estúdio ligado · Ponte de casa respondeu · Interruptor da voz ligada";
+   - o "Tomada - Natal sem resposta" segue, desde o PC desligado (o dono confere a tomada);
 2. a ponte no `systemd --user`, provada com `systemctl --user restart`, sem reiniciar o PC;
 3. a V3b.
 
